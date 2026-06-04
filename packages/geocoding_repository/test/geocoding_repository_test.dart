@@ -1,22 +1,23 @@
-import 'package:flutter_test/flutter_test.dart';
 import 'package:geocoding_api_client/geocoding_api_client.dart';
 import 'package:geocoding_repository/geocoding_repository.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:storage/storage.dart';
+import 'package:test/test.dart';
 
 class _MockGeocodingApiClient extends Mock implements GeocodingApiClient {}
+
+class _MockStorage extends Mock implements Storage {}
 
 void main() {
   group('GeocodingRepository', () {
     late _MockGeocodingApiClient apiClient;
-    late Storage storage;
+    late _MockStorage storage;
 
-    setUp(() async {
+    setUp(() {
       apiClient = _MockGeocodingApiClient();
-      SharedPreferences.setMockInitialValues({});
-      storage = Storage(await SharedPreferences.getInstance());
+      storage = _MockStorage();
+      when(() => storage.write(any(), any())).thenAnswer((_) async {});
     });
 
     test('search returns cached result on network failure', () async {
@@ -29,15 +30,13 @@ void main() {
       when(() => apiClient.search(query)).thenThrow(
         const GeocodingException(GeocodingFailure.network),
       );
+      when(() => storage.read('geocode_buenos aires')).thenReturn(
+        '${cached.point.latitude}|${cached.point.longitude}|${cached.label}',
+      );
 
       final repository = GeocodingRepository(
         apiClient: apiClient,
         storage: storage,
-      );
-
-      await storage.write(
-        'geocode_buenos aires',
-        '${cached.point.latitude}|${cached.point.longitude}|${cached.label}',
       );
 
       final results = await repository.search(query);
@@ -51,15 +50,13 @@ void main() {
       when(() => apiClient.reverse(point)).thenThrow(
         const GeocodingException(GeocodingFailure.network),
       );
+      when(() => storage.read('geocode_rev_-34.6000_-58.4000')).thenReturn(
+        '${point.latitude}|${point.longitude}|${cached.label}',
+      );
 
       final repository = GeocodingRepository(
         apiClient: apiClient,
         storage: storage,
-      );
-
-      await storage.write(
-        'geocode_rev_-34.6000_-58.4000',
-        '${point.latitude}|${point.longitude}|${cached.label}',
       );
 
       final result = await repository.reverse(point);
