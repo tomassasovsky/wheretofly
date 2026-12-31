@@ -6,9 +6,10 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:http/http.dart' as http;
 import 'package:zones_api_client/src/geo.dart';
 import 'package:zones_api_client/zones_api_client.dart';
+
+import 'src/source_client.dart';
 
 /// Outlines are simplified so no removed point is further than this from the
 /// result.
@@ -26,32 +27,18 @@ final _included = RegExp(
   'Reserva Natural (Educativa|Estricta|Silvestre|Formosa)',
 );
 
-final _source = Uri.parse('https://wms.ign.gob.ar/geoserver/ows').replace(
-  queryParameters: {
-    'service': 'WFS',
-    'version': '2.0.0',
-    'request': 'GetFeature',
-    'typeNames': 'ign:area_protegida',
-    'srsName': 'EPSG:4326',
-    'outputFormat': 'application/json',
-  },
-);
-
 typedef _Ring = List<List<double>>;
 
 Future<void> main() async {
-  final response = await http.get(_source).timeout(const Duration(minutes: 3));
-  if (response.statusCode != 200) {
-    stderr.writeln('IGN fetch failed: HTTP ${response.statusCode}');
-    exitCode = 1;
-    return;
+  final client = SourceClient();
+  final List<Map<String, dynamic>> features;
+  try {
+    features = await client.ign('area_protegida');
+  } finally {
+    client.close();
   }
-
-  final collection =
-      jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
   final byName = <String, ZoneBoundary>{};
-  for (final feature
-      in (collection['features'] as List).cast<Map<String, dynamic>>()) {
+  for (final feature in features) {
     final props = feature['properties'] as Map<String, dynamic>;
     final name = _cleanName(props['fna'] as String? ?? '');
     if (props['jap'] != _nationalJurisdiction || !_included.hasMatch(name)) {

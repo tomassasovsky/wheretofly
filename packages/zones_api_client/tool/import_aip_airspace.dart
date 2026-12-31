@@ -12,9 +12,10 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:http/http.dart' as http;
 import 'package:zones_api_client/src/aip_zone_parser.dart';
 import 'package:zones_api_client/zones_api_client.dart';
+
+import 'src/source_client.dart';
 
 final _row = RegExp('<tr>(.*?)</tr>', dotAll: true);
 final _documentName = RegExp(r'(SA\w\w-AD-?2\.0|ENR-(?:2\.1|5\.1)\b)');
@@ -43,7 +44,15 @@ Future<void> main(List<String> args) async {
         .map((file) => file.lastModifiedSync())
         .reduce((a, b) => a.isBefore(b) ? a : b);
   } else {
-    pages = await Future.wait(['ad', 'enr'].map(_fetchIndex));
+    final client = SourceClient();
+    try {
+      // One at a time: ANAC stops answering an address that asks too often.
+      pages = [
+        for (final section in ['ad', 'enr']) await _fetchIndex(client, section),
+      ];
+    } finally {
+      client.close();
+    }
     checkedAt = DateTime.now();
   }
 
@@ -66,7 +75,11 @@ Future<void> main(List<String> args) async {
   ];
   if (changed.isNotEmpty) {
     stderr
-        .writeln('Changed in the AIP, read them again: ${changed.join(', ')}');
+      ..writeln('Changed in the AIP: ${changed.join(', ')}')
+      ..writeln('Read the new versions and correct aip_airspace.json. For an')
+      ..writeln('aerodrome (AD), also aip_thresholds.json and')
+      ..writeln('aip_instrument_runways.json. Then list the new documents in')
+      ..writeln('aip_airspace.json and run this again.');
     exitCode = 1;
     return;
   }
@@ -117,14 +130,11 @@ List<ZoneData> loadBundledAipAirspace() => ZoneGeoJson.decode(_snapshotGeoJson);
   stderr.writeln('Wrote ${zones.length} zones: ${file.path}');
 }
 
-Future<String> _fetchIndex(String section) async {
-  final response = await http.get(
+Future<String> _fetchIndex(SourceClient client, String section) async {
+  final bytes = await client.get(
     Uri.parse('https://ais.anac.gob.ar/aip/$section'),
     // The site answers 404 to anything but its own page scripts.
     headers: {'X-Requested-With': 'XMLHttpRequest'},
-  ).timeout(const Duration(minutes: 1));
-  if (response.statusCode != 200) {
-    throw HttpException('AIP $section index: HTTP ${response.statusCode}');
-  }
-  return utf8.decode(response.bodyBytes, allowMalformed: true);
+  );
+  return utf8.decode(bytes, allowMalformed: true);
 }

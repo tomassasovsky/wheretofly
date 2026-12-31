@@ -11,8 +11,9 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:http/http.dart' as http;
 import 'package:zones_api_client/src/madhel_zone_mapper.dart';
+
+import 'src/source_client.dart';
 
 Future<void> main(List<String> args) async {
   final String body;
@@ -23,14 +24,12 @@ Future<void> main(List<String> args) async {
     downloadedAt = file.lastModifiedSync();
   } else {
     const url = 'https://datos.anac.gob.ar/madhel/api/v2/airports/';
-    final response =
-        await http.get(Uri.parse(url)).timeout(const Duration(seconds: 30));
-    if (response.statusCode != 200) {
-      stderr.writeln('MADHEL fetch failed: HTTP ${response.statusCode}');
-      exitCode = 1;
-      return;
+    final client = SourceClient();
+    try {
+      body = utf8.decode(await client.get(Uri.parse(url)));
+    } finally {
+      client.close();
     }
-    body = response.body;
     downloadedAt = DateTime.now();
   }
 
@@ -44,6 +43,12 @@ Future<void> main(List<String> args) async {
   final results = decoded['results'];
   if (results is! List || results.isEmpty) {
     stderr.writeln('MADHEL results empty');
+    exitCode = 1;
+    return;
+  }
+
+  if (decoded['next'] != null) {
+    stderr.writeln('MADHEL now answers in pages; read them all');
     exitCode = 1;
     return;
   }

@@ -13,11 +13,12 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 
-import 'package:http/http.dart' as http;
 import 'package:zones_api_client/src/geo.dart';
 import 'package:zones_api_client/src/outline_buffer.dart';
 import 'package:zones_api_client/src/zone_permission_ids.dart';
 import 'package:zones_api_client/zones_api_client.dart';
+
+import 'src/source_client.dart';
 
 /// RAAC 100.17 (g).
 const _forcesDistanceMeters = 2000.0;
@@ -52,8 +53,6 @@ final _militaryName = RegExp(
 /// result.
 const _outlineToleranceMeters = 1.0;
 const _lineToleranceMeters = 3.0;
-
-final _overpass = Uri.parse('https://overpass-api.de/api/interpreter');
 
 const _queries = {
   'forces': 'nwr["landuse"="military"](area.a);nwr["military"](area.a);'
@@ -150,7 +149,7 @@ _Box _boxOf(Iterable<GeoPoint> points) => points.fold(
     );
 
 Future<void> main() async {
-  final client = http.Client();
+  final client = SourceClient();
   try {
     final osm = <Map<String, dynamic>>[];
     // One at a time: the public Overpass server allows two per address.
@@ -158,10 +157,10 @@ Future<void> main() async {
       osm.addAll(await _fetchOsm(client, query));
     }
     final [military, prisons, security, power] = await Future.wait([
-      _fetchIgn(client, 'instalacion_militar_SU001'),
-      _fetchIgn(client, 'estructuras_operativas_y_defensivas_090101'),
-      _fetchIgn(client, 'estructuras_operativas_y_defensivas_FA517'),
-      _fetchIgn(client, 'puntos_de_energia_AD010'),
+      client.ign('instalacion_militar_SU001'),
+      client.ign('estructuras_operativas_y_defensivas_090101'),
+      client.ign('estructuras_operativas_y_defensivas_FA517'),
+      client.ign('puntos_de_energia_AD010'),
     ]);
 
     final buildings = _footprints(
@@ -253,53 +252,14 @@ Future<void> main() async {
 }
 
 Future<List<Map<String, dynamic>>> _fetchOsm(
-  http.Client client,
+  SourceClient client,
   String query, {
   String before = '',
-}) async {
-  final response = await client.post(
-    _overpass,
-    headers: {'User-Agent': 'zone-import/1.0'},
-    body: {
-      'data': '[out:json][timeout:100];'
-          'area["ISO3166-1"="AR"][admin_level=2]->.a;$before($query);out geom;',
-    },
-  ).timeout(const Duration(minutes: 2));
-  if (response.statusCode != 200) {
-    throw HttpException('Overpass: HTTP ${response.statusCode}');
-  }
-  final body = jsonDecode(utf8.decode(response.bodyBytes)) as Map;
-  // Overpass reports a query that ran out of time or memory in `remark`.
-  if (body['remark'] case final Object remark) {
-    throw HttpException('Overpass: $remark');
-  }
-  return (body['elements'] as List).cast<Map<String, dynamic>>();
-}
-
-Future<List<Map<String, dynamic>>> _fetchIgn(
-  http.Client client,
-  String layer,
-) async {
-  final response = await client
-      .get(
-        Uri.parse('https://wms.ign.gob.ar/geoserver/ows').replace(
-          queryParameters: {
-            'service': 'WFS',
-            'version': '2.0.0',
-            'request': 'GetFeature',
-            'typeNames': 'ign:$layer',
-            'srsName': 'EPSG:4326',
-            'outputFormat': 'application/json',
-          },
-        ),
-      )
-      .timeout(const Duration(minutes: 2));
-  if (response.statusCode != 200) {
-    throw HttpException('IGN $layer: HTTP ${response.statusCode}');
-  }
-  final body = jsonDecode(utf8.decode(response.bodyBytes)) as Map;
-  return (body['features'] as List).cast<Map<String, dynamic>>();
-}
+}) =>
+    client.overpass(
+      '[out:json][timeout:100];'
+      'area["ISO3166-1"="AR"][admin_level=2]->.a;$before($query);out geom;',
+    );
 
 Map<String, dynamic> _properties(Map<String, dynamic> feature) =>
     feature['properties'] as Map<String, dynamic>;
