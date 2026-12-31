@@ -28,7 +28,7 @@ class WeatherRow extends StatelessWidget {
             return SheetRow(
               icon: CupertinoIcons.wind,
               title: l10n.weatherLoading,
-              subtitle: ' ',
+              subtitle: l10n.weatherLoadingBody,
               trailing: CupertinoActivityIndicator(
                 color: context.palette.secondary,
                 radius: 8,
@@ -88,6 +88,9 @@ class _LoadedRow extends StatelessWidget {
       'windHigh' => l10n.weatherReasonWindHigh,
       'windElevated' => l10n.weatherReasonWindElevated,
       'windModerate' => l10n.weatherReasonWindModerate,
+      'windUnknown' => l10n.weatherReasonWindUnknown,
+      'favorable' when !snapshot.alertsChecked =>
+        l10n.weatherReasonAlertsNotChecked,
       'favorable' => l10n.weatherReasonFavorable,
       _ => null,
     };

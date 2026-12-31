@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:backend/services/smn_alert_service.dart';
 import 'package:http/http.dart' as http;
-import 'package:xml/xml.dart';
 
 /// Drone flight advisory level derived from wind and SMN alerts.
 enum WeatherAdvisoryLevel {
@@ -30,6 +30,7 @@ class WeatherSnapshot {
     required this.current,
     required this.hourly,
     required this.alerts,
+    required this.alertsChecked,
     required this.advisory,
   });
 
@@ -43,13 +44,18 @@ class WeatherSnapshot {
   final DateTime fetchedAt;
 
   /// Current conditions (wind in m/s, compatible with the Flutter client).
+  /// A value the forecast does not have is null.
   final Map<String, dynamic> current;
 
   /// Hourly forecast entries (up to 24).
   final List<Map<String, dynamic>> hourly;
 
-  /// Active SMN alert payloads.
+  /// SMN warnings in force at the point.
   final List<Map<String, dynamic>> alerts;
+
+  /// Whether the SMN could be read. When false, [alerts] is empty but there may
+  /// be warnings.
+  final bool alertsChecked;
 
   /// Computed advisory level and machine-readable reason codes.
   ///
@@ -63,6 +69,7 @@ class WeatherSnapshot {
     'current': current,
     'hourly': hourly,
     'alerts': alerts,
+    'alertsChecked': alertsChecked,
     'advisory': advisory,
   };
 }
@@ -72,23 +79,21 @@ class WeatherService {
   /// Creates a weather proxy with optional HTTP client for tests.
   WeatherService({
     http.Client? httpClient,
+    SmnAlertService? smnAlerts,
     String openMeteoHost = 'api.open-meteo.com',
     Duration cacheDuration = const Duration(minutes: 30),
   }) : _http = httpClient ?? http.Client(),
+       _smnAlerts = smnAlerts ?? SmnAlertService(httpClient: httpClient),
        _openMeteoHost = openMeteoHost,
        _cacheDuration = cacheDuration;
 
   final http.Client _http;
+  final SmnAlertService _smnAlerts;
   final String _openMeteoHost;
   final Duration _cacheDuration;
   final _cache = <String, _CacheEntry>{};
-  final _inFlight = <String, Future<WeatherSnapshot>>{};
+  final _inFlight = <String, Future<_Forecast>>{};
 
-  List<Map<String, dynamic>>? _smnAlertsCache;
-  DateTime? _smnAlertsFetchedAt;
-
-  static const _smnCapUrl =
-      'http://www.smn.gov.ar/feeds/CAP/avisocortoplazo/rss_acpCAP.xml';
   static const _openMeteoTimeout = Duration(seconds: 8);
 
   /// Fetches (or returns cached) weather for [lat]/[lon].
@@ -96,76 +101,88 @@ class WeatherService {
     required double lat,
     required double lon,
   }) async {
+    // Read at the same time. The warnings never throw.
+    final pendingAlerts = _smnAlerts.alertsAt(lat: lat, lon: lon);
+    final forecast = await _forecastFor(lat: lat, lon: lon);
+    final alerts = await pendingAlerts;
+    final alertPayloads = [
+      for (final alert in alerts ?? const <SmnAlert>[])
+        {
+          'source': 'SMN',
+          'event': alert.event,
+          'description': alert.description,
+          'severity': alert.severity,
+          'expires': alert.expires.toUtc().toIso8601String(),
+        },
+    ];
+    return WeatherSnapshot(
+      lat: lat,
+      lon: lon,
+      fetchedAt: forecast.fetchedAt,
+      current: forecast.current,
+      hourly: forecast.hourly,
+      alerts: alertPayloads,
+      alertsChecked: alerts != null,
+      advisory: _scoreAdvisory(
+        current: forecast.current,
+        alerts: alertPayloads,
+      ),
+    );
+  }
+
+  Future<_Forecast> _forecastFor({
+    required double lat,
+    required double lon,
+  }) async {
     final cacheKey = '${lat.toStringAsFixed(2)},${lon.toStringAsFixed(2)}';
     final cached = _cache[cacheKey];
     if (cached != null && cached.expiresAt.isAfter(DateTime.now())) {
-      return cached.snapshot;
+      return cached.forecast;
     }
-
-    final inFlight = _inFlight[cacheKey];
-    if (inFlight != null) {
-      return inFlight;
-    }
-
-    final future = _loadWeather(lat: lat, lon: lon, cacheKey: cacheKey);
-    _inFlight[cacheKey] = future;
-    try {
-      return await future;
-    } finally {
-      if (identical(_inFlight[cacheKey], future)) {
-        _inFlight.remove(cacheKey);
-      }
-    }
+    // The block returns nothing: `whenComplete` would wait for the removed
+    // future, which is this one.
+    return _inFlight[cacheKey] ??=
+        _loadForecast(
+          lat: lat,
+          lon: lon,
+          cacheKey: cacheKey,
+        ).whenComplete(() {
+          _inFlight.remove(cacheKey);
+        });
   }
 
-  Future<WeatherSnapshot> _loadWeather({
+  Future<_Forecast> _loadForecast({
     required double lat,
     required double lon,
     required String cacheKey,
   }) async {
-    Map<String, dynamic> body;
-    List<Map<String, dynamic>> alerts;
+    final Map<String, dynamic> body;
     try {
-      final results = await Future.wait<Object>([
-        _fetchOpenMeteoForecast(lat: lat, lon: lon),
-        _fetchSmnAlerts(),
-      ]);
-      body = results[0] as Map<String, dynamic>;
-      alerts = results[1] as List<Map<String, dynamic>>;
+      body = await _fetchOpenMeteoForecast(lat: lat, lon: lon);
     } on WeatherServiceException {
       final stale = _cache[cacheKey];
-      if (stale != null) {
-        return stale.snapshot;
-      }
+      if (stale != null) return stale.forecast;
       rethrow;
     }
-
-    final current = _mapCurrent(body['current']);
-    final hourly = _mapHourly(body['hourly'] as Map<String, dynamic>?);
-    final advisory = _scoreAdvisory(current: current, alerts: alerts);
-    final snapshot = WeatherSnapshot(
-      lat: lat,
-      lon: lon,
+    final forecast = _Forecast(
       fetchedAt: DateTime.now(),
-      current: current,
-      hourly: hourly,
-      alerts: alerts,
-      advisory: advisory,
+      current: _mapCurrent(body['current']),
+      hourly: _mapHourly(body['hourly'] as Map<String, dynamic>?),
     );
     _cache[cacheKey] = _CacheEntry(
-      snapshot: snapshot,
+      forecast: forecast,
       expiresAt: DateTime.now().add(_cacheDuration),
     );
-    return snapshot;
+    return forecast;
   }
 
   Map<String, dynamic> _mapCurrent(Object? raw) {
     final block = (raw as Map?)?.cast<String, dynamic>() ?? {};
     return {
-      'wind_speed': (block['wind_speed_10m'] as num?)?.toDouble() ?? 0,
-      'wind_gust': (block['wind_gusts_10m'] as num?)?.toDouble() ?? 0,
-      'wind_deg': (block['wind_direction_10m'] as num?)?.toDouble() ?? 0,
-      'humidity': (block['relative_humidity_2m'] as num?)?.toDouble() ?? 0,
+      'wind_speed': (block['wind_speed_10m'] as num?)?.toDouble(),
+      'wind_gust': (block['wind_gusts_10m'] as num?)?.toDouble(),
+      'wind_deg': (block['wind_direction_10m'] as num?)?.toDouble(),
+      'humidity': (block['relative_humidity_2m'] as num?)?.toDouble(),
     };
   }
 
@@ -192,11 +209,11 @@ class WeatherService {
     return entries;
   }
 
-  static double _listValue(Object? list, int index) {
+  static double? _listValue(Object? list, int index) {
     if (list is List && index < list.length) {
-      return (list[index] as num?)?.toDouble() ?? 0;
+      return (list[index] as num?)?.toDouble();
     }
-    return 0;
+    return null;
   }
 
   static int _epochSeconds(Object? time) {
@@ -216,7 +233,13 @@ class WeatherService {
         'reasons': ['smnAlert'],
       };
     }
-    final wind = (current['wind_speed'] as num?)?.toDouble() ?? 0;
+    final wind = (current['wind_speed'] as num?)?.toDouble();
+    if (wind == null) {
+      return {
+        'level': WeatherAdvisoryLevel.caution.name,
+        'reasons': ['windUnknown'],
+      };
+    }
     final gust = (current['wind_gust'] as num?)?.toDouble() ?? wind;
     final reasons = <String>[];
     WeatherAdvisoryLevel level;
@@ -287,38 +310,6 @@ class WeatherService {
       'Weather upstream unavailable (${lastError.runtimeType})',
     );
   }
-
-  Future<List<Map<String, dynamic>>> _fetchSmnAlerts() async {
-    final fetchedAt = _smnAlertsFetchedAt;
-    final cached = _smnAlertsCache;
-    if (cached != null &&
-        fetchedAt != null &&
-        DateTime.now().difference(fetchedAt) < _cacheDuration) {
-      return cached;
-    }
-
-    try {
-      final response = await _http
-          .get(Uri.parse(_smnCapUrl))
-          .timeout(const Duration(seconds: 5));
-      if (response.statusCode != 200) return cached ?? [];
-      final document = XmlDocument.parse(response.body);
-      final alerts = document.findAllElements('item').map((item) {
-        final title = item.getElement('title')?.innerText ?? 'Alerta SMN';
-        final description = item.getElement('description')?.innerText ?? '';
-        return {
-          'source': 'SMN',
-          'event': title,
-          'description': description,
-        };
-      }).toList();
-      _smnAlertsCache = alerts;
-      _smnAlertsFetchedAt = DateTime.now();
-      return alerts;
-    } on Object {
-      return cached ?? [];
-    }
-  }
 }
 
 /// Thrown when the weather upstream fails or returns an error.
@@ -330,8 +321,20 @@ class WeatherServiceException implements Exception {
   final String message;
 }
 
+class _Forecast {
+  const _Forecast({
+    required this.fetchedAt,
+    required this.current,
+    required this.hourly,
+  });
+
+  final DateTime fetchedAt;
+  final Map<String, dynamic> current;
+  final List<Map<String, dynamic>> hourly;
+}
+
 class _CacheEntry {
-  _CacheEntry({required this.snapshot, required this.expiresAt});
-  final WeatherSnapshot snapshot;
+  _CacheEntry({required this.forecast, required this.expiresAt});
+  final _Forecast forecast;
   final DateTime expiresAt;
 }

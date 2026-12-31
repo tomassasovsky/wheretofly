@@ -37,6 +37,22 @@ class AppLocalizationsEs extends AppLocalizations {
       'No hay datos de zonas disponibles; no podemos confirmar que el punto esté libre.';
 
   @override
+  String get checkingNotams => 'Consultando avisos temporales…';
+
+  @override
+  String get checkingNotamsBody => 'NOTAM publicados por ANAC';
+
+  @override
+  String get weatherLoadingBody => 'Viento y alertas de tormenta';
+
+  @override
+  String get weatherReasonWindUnknown => 'Sin datos de viento para este lugar';
+
+  @override
+  String get weatherReasonAlertsNotChecked =>
+      'Viento favorable. Alertas de tormenta sin consultar.';
+
+  @override
   String get reasonNotamsNotChecked =>
       'No pudimos leer los avisos temporales (NOTAM). Consultalos en ANAC antes de volar.';
 

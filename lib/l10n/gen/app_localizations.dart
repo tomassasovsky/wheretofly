@@ -152,6 +152,36 @@ abstract class AppLocalizations {
   /// **'Zone data is unavailable — we can\'t confirm this point is clear.'**
   String get reasonZoneDataUnavailable;
 
+  /// No description provided for @checkingNotams.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking temporary notices…'**
+  String get checkingNotams;
+
+  /// No description provided for @checkingNotamsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'NOTAMs published by ANAC'**
+  String get checkingNotamsBody;
+
+  /// No description provided for @weatherLoadingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Wind and storm alerts'**
+  String get weatherLoadingBody;
+
+  /// No description provided for @weatherReasonWindUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'No wind data for this place'**
+  String get weatherReasonWindUnknown;
+
+  /// No description provided for @weatherReasonAlertsNotChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorable wind. Storm alerts not checked.'**
+  String get weatherReasonAlertsNotChecked;
+
   /// No description provided for @reasonNotamsNotChecked.
   ///
   /// In en, this message translates to:

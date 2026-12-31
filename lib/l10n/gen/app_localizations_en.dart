@@ -37,6 +37,22 @@ class AppLocalizationsEn extends AppLocalizations {
       'Zone data is unavailable — we can\'t confirm this point is clear.';
 
   @override
+  String get checkingNotams => 'Checking temporary notices…';
+
+  @override
+  String get checkingNotamsBody => 'NOTAMs published by ANAC';
+
+  @override
+  String get weatherLoadingBody => 'Wind and storm alerts';
+
+  @override
+  String get weatherReasonWindUnknown => 'No wind data for this place';
+
+  @override
+  String get weatherReasonAlertsNotChecked =>
+      'Favorable wind. Storm alerts not checked.';
+
+  @override
   String get reasonNotamsNotChecked =>
       'We couldn\'t read the temporary notices (NOTAMs). Check them with ANAC before flying.';
 
