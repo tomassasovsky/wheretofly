@@ -128,7 +128,10 @@ class WeatherAlertService {
         userId: userId,
         category: 'weather',
         title: 'Alerta meteorológica',
-        body: '$label: viento ${wind.toStringAsFixed(1)} m/s',
+        body: alerts.isEmpty
+            ? '$label: viento ${wind.toStringAsFixed(1)} m/s'
+            : '$label: alerta del SMN por '
+                  '${alerts.map((alert) => alert['event']).join(', ')}',
         data: {'lat': '$lat', 'lon': '$lon'},
       );
       await _db.connection.execute(

@@ -58,6 +58,21 @@ void main() {
       expect(fake.lastRequest!.url.path, '/v1/weather');
     });
 
+    test('fetch only counts the warnings as checked when the server says so',
+        () async {
+      Future<bool> checked(Map<String, dynamic> extra) async {
+        final fake = _FakeHttpClient(
+          body: jsonEncode({'fetchedAt': '2024-01-01T00:00:00Z', ...extra}),
+        );
+        final snapshot = await buildClient(fake).fetch(lat: -34.6, lon: -58.4);
+        return snapshot.alertsChecked;
+      }
+
+      expect(await checked({'alertsChecked': true}), isTrue);
+      expect(await checked({'alertsChecked': false}), isFalse);
+      expect(await checked({}), isFalse);
+    });
+
     test('fetch throws on a non-200 response', () async {
       final fake = _FakeHttpClient(statusCode: 502);
 
