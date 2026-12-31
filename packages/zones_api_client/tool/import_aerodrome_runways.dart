@@ -9,8 +9,8 @@
 //    satellite images; the ones that differ by more than 12 m are in source 3.
 //
 // Sources 2 to 4 give the end of the runway, which is the threshold unless
-// that is displaced. A displaced threshold is further in, so the zone drawn from
-// the end is never too small on that side.
+// that is displaced. A displaced threshold is further in, so the zone drawn
+// from the end is never too small on that side.
 //
 // Usage (from the app root), after import_madhel.dart:
 //   dart run packages/zones_api_client/tool/import_aerodrome_runways.dart

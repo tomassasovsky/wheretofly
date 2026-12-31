@@ -123,8 +123,8 @@ abstract final class OutlineBuffer {
         stepMeters: math.min(50, meters / 6),
       );
 
-  /// Strips that cover every place within [meters] of the open line [line], with
-  /// square ends. Much lighter than [alongLine] for long lines.
+  /// Strips that cover every place within [meters] of the open line [line],
+  /// with square ends. Much lighter than [alongLine] for long lines.
   ///
   /// One strip is enough for most lines. Where it would fold over itself, at a
   /// sharp corner or a loop, the line is divided.

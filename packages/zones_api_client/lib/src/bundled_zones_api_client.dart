@@ -12,7 +12,8 @@ import 'package:zones_api_client/src/zone_permission_ids.dart';
 ///
 /// Aerodromes and heliports come from MADHEL, control zones and prohibited and
 /// restricted areas from the AIP, park boundaries from IGN, and protected sites
-/// from IGN and OpenStreetMap. Always confirm against ANAC NOTAMs before flying.
+/// from IGN and OpenStreetMap. Always confirm against ANAC NOTAMs before
+/// flying.
 /// Framework: Resolución ANAC 550/2025 as amended by 904/2026.
 class BundledZonesApiClient {
   const BundledZonesApiClient();

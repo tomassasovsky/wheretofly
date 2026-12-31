@@ -83,13 +83,13 @@ void main() {
           _zone({
             'path': [
               {
-                'point': Geo.destination([-58, -34], 0, 20000)
+                'point': Geo.destination([-58, -34], 0, 20000),
               },
               {
                 'arc': {'center': center, 'radiusNm': 10, 'turn': 'cw'},
               },
               {
-                'point': Geo.destination([-58, -34], 90, 18000)
+                'point': Geo.destination([-58, -34], 90, 18000),
               },
             ],
           }),

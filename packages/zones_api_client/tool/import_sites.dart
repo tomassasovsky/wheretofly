@@ -4,8 +4,8 @@
 // The Instituto Geográfico Nacional (IGN) publishes official positions but no
 // outlines. The outlines come from OpenStreetMap (ODbL, © OpenStreetMap
 // contributors): of the site itself or, when it is mapped as a point, of the
-// building the point is in. `traced_sites.json` has outlines read from satellite
-// images. A site with none of those is drawn from its position.
+// building the point is in. `traced_sites.json` has outlines read from
+// satellite images. A site with none of those is drawn from its position.
 //
 // Usage (from the app root):
 //   dart run packages/zones_api_client/tool/import_sites.dart
@@ -35,8 +35,8 @@ const _maxPlantSquareMeters = 500000.0;
 /// An IGN position this close to an outline of the same kind is that site.
 const _sameSiteMeters = 300.0;
 
-/// The distance the regulation recommends keeping from the sites of (h), (i) and
-/// (j). Drawn around power lines and sites with only a position.
+/// The distance the regulation recommends keeping from the sites of (h), (i)
+/// and (j). Drawn around power lines and sites with only a position.
 const _marginMeters = 25.0;
 
 /// What the name of a military site mapped as a single point must contain. Some
@@ -193,16 +193,17 @@ Future<void> main() async {
     }
     final around = _footprints(
       await _fetchOsm(
-          client,
-          [
-            for (final site in onlyInIgn)
-              if (site.shape.single.single.single
-                  case [final lon, final lat]) ...[
-                'way["building"](around:120,$lat,$lon);',
-                if (site.kind == _Kind.energy)
-                  'way["landuse"="industrial"](around:500,$lat,$lon);',
-              ],
-          ].join()),
+        client,
+        [
+          for (final site in onlyInIgn)
+            if (site.shape.single.single.single
+                case [final lon, final lat]) ...[
+              'way["building"](around:120,$lat,$lon);',
+              if (site.kind == _Kind.energy)
+                'way["landuse"="industrial"](around:500,$lat,$lon);',
+            ],
+        ].join(),
+      ),
     )
         .where(
           (area) =>
@@ -507,7 +508,7 @@ ZoneBoundary _shapeOf(Map<String, dynamic> element) {
     case 'node':
       return [
         [
-          line([element])
+          line([element]),
         ],
       ];
     case 'way':
@@ -515,7 +516,7 @@ ZoneBoundary _shapeOf(Map<String, dynamic> element) {
       return ring.isEmpty
           ? []
           : [
-              [ring]
+              [ring],
             ];
     default:
       List<List<GeoPoint>> rings(bool Function(String role) test) => _joined([
@@ -654,7 +655,9 @@ ZoneData _toZone(_Site site) {
   final boundary = site.kind == _Kind.powerLine
       ? OutlineBuffer.strips(
           OutlineBuffer.simplify(
-              site.shape.single.single, _lineToleranceMeters),
+            site.shape.single.single,
+            _lineToleranceMeters,
+          ),
           _marginMeters + _lineToleranceMeters,
         )
       : !hasOutline
@@ -679,13 +682,14 @@ ZoneData _toZone(_Site site) {
   final source = site.outline == _Outline.traced
       ? 'Contorno medido en imagen satelital, con unos 10 m de error.'
       : hasOutline
-          ? 'Contorno${site.outline == _Outline.building ? ' del edificio' : ''}: '
+          ? 'Contorno'
+              '${site.outline == _Outline.building ? ' del edificio' : ''}: '
               '© colaboradores de OpenStreetMap.'
           : site.id.startsWith('site_ign')
-              ? 'Medido desde la posición publicada por el IGN; no hay contorno '
-                  'publicado.'
-              : 'Medido desde la posición en OpenStreetMap (© colaboradores); no '
-                  'hay contorno publicado.';
+              ? 'Medido desde la posición publicada por el IGN; no hay '
+                  'contorno publicado.'
+              : 'Medido desde la posición en OpenStreetMap (© colaboradores); '
+                  'no hay contorno publicado.';
   final rule = switch (site.kind) {
     _Kind.military ||
     _Kind.security ||

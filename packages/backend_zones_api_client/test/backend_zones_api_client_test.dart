@@ -197,8 +197,13 @@ void main() {
     });
     when(
       () => httpClient.get(any(), headers: any(named: 'headers')),
-    ).thenAnswer((_) async => http.Response.bytes(utf8.encode(geojson), 200,
-        headers: {'content-type': 'application/geo+json'}));
+    ).thenAnswer(
+      (_) async => http.Response.bytes(
+        utf8.encode(geojson),
+        200,
+        headers: {'content-type': 'application/geo+json'},
+      ),
+    );
     final client = BackendZonesApiClient(
       baseUrl: Uri.parse('http://localhost:8080'),
       storage: storage,

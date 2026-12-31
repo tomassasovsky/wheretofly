@@ -31,7 +31,7 @@ void main() {
         // 1,000 m wide, so 500 m from the first point of the path.
         final start = [
           -(60 + 43 / 60 + 27 / 3600),
-          -(32 + 54 / 60 + 31 / 3600)
+          -(32 + 54 / 60 + 31 / 3600),
         ];
         final nearest = ring
             .map((p) => Geo.distanceMeters(start, p))

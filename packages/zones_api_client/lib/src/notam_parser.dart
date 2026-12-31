@@ -15,8 +15,8 @@ typedef NotamParseResult = ({
 /// Parses the HTML table that ANAC's NOTAM page returns.
 ///
 /// Every row has the NOTAM number, its validity (`Desde:`, `Hasta:`, in UTC)
-/// and a free text with the area: `COORD GEO <position> ...`, as a polygon, as a
-/// circle (`RDO 3NM`), or as a path with a width (`1000M WID`).
+/// and a free text with the area: `COORD GEO <position> ...`, as a polygon, as
+/// a circle (`RDO 3NM`), or as a path with a width (`1000M WID`).
 abstract final class NotamParser {
   static const _metersPerFoot = 0.3048;
 
