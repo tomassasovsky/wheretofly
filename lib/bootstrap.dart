@@ -36,7 +36,9 @@ class AppBlocObserver extends BlocObserver {
   @override
   void onChange(BlocBase<dynamic> bloc, Change<dynamic> change) {
     super.onChange(bloc, change);
-    log('onChange(${bloc.runtimeType}, $change)');
+    // Not the states: the one of the map has every zone, and writing them all
+    // blocks a debug build for seconds.
+    if (kDebugMode) log('onChange(${bloc.runtimeType})');
   }
 
   @override
