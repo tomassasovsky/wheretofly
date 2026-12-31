@@ -6,23 +6,29 @@ import 'package:postgres/postgres.dart';
 
 /// PostgreSQL access and migration runner.
 class Database {
-  /// Wraps an open [Connection].
-  Database(this._connection);
+  /// Wraps a [Pool] of connections.
+  Database(this._pool);
 
-  final Connection _connection;
+  final Pool<void> _pool;
 
-  /// Opens a Postgres connection using the configured database URL.
+  /// Connects to the configured database.
+  ///
+  /// A pool, because it opens a new connection when one breaks. A single
+  /// connection stays closed after Postgres restarts, until the API does too.
   static Future<Database> connect(AppConfig config) async {
-    final endpoint = postgresEndpointFor(config);
-    final connection = await Connection.open(
-      endpoint,
-      settings: const ConnectionSettings(sslMode: SslMode.disable),
+    final pool = Pool<void>.withEndpoints(
+      [postgresEndpointFor(config)],
+      settings: const PoolSettings(
+        sslMode: SslMode.disable,
+        maxConnectionCount: 5,
+        idleCheckAfter: Duration(seconds: 30),
+      ),
     );
-    return Database(connection);
+    return Database(pool);
   }
 
-  /// Underlying postgres driver connection for raw SQL.
-  Connection get connection => _connection;
+  /// Runs raw SQL. Each statement can use a different connection.
+  Session get connection => _pool;
 
   /// Applies bundled SQL migrations when the migration file is found.
   Future<void> runMigrations() async {
@@ -42,7 +48,7 @@ class Database {
         .map((statement) => statement.trim())
         .where((statement) => statement.isNotEmpty);
     for (final statement in statements) {
-      await _connection.execute(statement);
+      await _pool.execute(statement);
     }
   }
 
@@ -58,6 +64,6 @@ class Database {
     return null;
   }
 
-  /// Closes the Postgres connection.
-  Future<void> close() => _connection.close();
+  /// Closes the Postgres connections.
+  Future<void> close() => _pool.close();
 }

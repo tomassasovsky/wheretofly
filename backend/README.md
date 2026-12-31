@@ -70,12 +70,14 @@ The Flutter app uses that URL in **release** builds by default (`lib/config/api_
 | GET | `/v1/zones` | No | GeoJSON zone feed (ETag) |
 | GET | `/v1/geocoding/search?q=&limit=` | No | Map search (self-hosted Photon) |
 | GET | `/v1/geocoding/reverse?lat=&lon=` | No | Reverse geocoding |
-| POST | `/v1/zones/ingest` | Yes | Rebuild zone feed from external sources |
 | POST | `/v1/cron/zone_ingest` | Cron secret | Scheduled zone feed refresh |
 | GET/POST | `/v1/posts` | Yes | Feed / create post |
 | GET | `/v1/users/:handle` | Yes | Public profile |
 | POST | `/v1/users/:handle/follow` | Yes | Follow user |
 | POST/GET | `/v1/messages/:threadId` | Yes | DM / group messages |
+
+The routes for accounts, posts, messages, notifications and weather alerts answer 404 in
+production, because the published app only shows the map. `ACCOUNTS_ENABLED=true` opens them.
 
 Map zone checks and geocoding are served by the backend; the app caches zones
 locally for offline use.

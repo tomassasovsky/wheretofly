@@ -23,6 +23,34 @@ Response unauthorized() => Response.json(
   body: {'error': 'Unauthorized'},
 );
 
+/// First parts of the paths under `/v1` that need an account, or create one.
+const _accountRoutes = {
+  'auth',
+  'groups',
+  'messages',
+  'notifications',
+  'posts',
+  'reports',
+  'users',
+};
+
+/// Answers 404 on the routes for accounts when [enabled] is false.
+Middleware accountRoutes({required bool enabled}) {
+  return (handler) => (context) {
+    final path = context.request.uri.pathSegments;
+    final closed =
+        !enabled &&
+        path.length > 1 &&
+        path.first == 'v1' &&
+        (_accountRoutes.contains(path[1]) ||
+            (path.length > 2 && path[1] == 'weather' && path[2] == 'alerts'));
+    if (closed) {
+      return Response.json(statusCode: 404, body: {'error': 'Not found'});
+    }
+    return handler(context);
+  };
+}
+
 /// Adds CORS headers and handles OPTIONS preflight requests.
 Handler corsMiddleware(Handler handler) {
   return (context) async {
