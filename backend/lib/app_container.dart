@@ -7,6 +7,7 @@ import 'package:backend/services/auth_service.dart';
 import 'package:backend/services/geocoding_service.dart';
 import 'package:backend/services/jwt_service.dart';
 import 'package:backend/services/messaging_service.dart';
+import 'package:backend/services/notam_service.dart';
 import 'package:backend/services/notification_service.dart';
 import 'package:backend/services/post_service.dart';
 import 'package:backend/services/weather_alert_service.dart';
@@ -29,6 +30,7 @@ class AppContainer {
     required this.geocodingService,
     required this.zoneService,
     required this.zoneIngestService,
+    required this.notamService,
     required this.postService,
     required this.messagingService,
     required this.notificationService,
@@ -65,6 +67,9 @@ class AppContainer {
 
   /// Bundled + live zone ingest pipeline.
   final ZoneIngestService zoneIngestService;
+
+  /// Temporary restrictions (NOTAMs) from ANAC.
+  final NotamService notamService;
 
   /// Social posts, comments, and follows.
   final PostService postService;
@@ -130,6 +135,7 @@ class AppContainer {
       geocodingService: geocodingService,
       zoneService: zoneService,
       zoneIngestService: zoneIngestService,
+      notamService: NotamService(),
       postService: postService,
       messagingService: messagingService,
       notificationService: notificationService,
@@ -143,7 +149,12 @@ class AppContainer {
   ) async {
     final feedFile = File(config.zoneFeedPath);
     if (feedFile.existsSync() && feedFile.lengthSync() > 2) return;
-    await zoneIngestService.ingestAndPublish(outputPath: config.zoneFeedPath);
+    try {
+      await zoneIngestService.ingestAndPublish(outputPath: config.zoneFeedPath);
+    } on Exception catch (error) {
+      // The rest of the API must still start; apps use their bundled zones.
+      stderr.writeln('Zone feed is empty and ingest failed: $error');
+    }
   }
 
   /// Closes the database connection and clears the singleton.

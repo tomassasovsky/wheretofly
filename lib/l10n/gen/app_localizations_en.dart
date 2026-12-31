@@ -31,6 +31,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get verdictNotAllowed => 'You can\'t fly here';
 
   @override
+  String get verdictUncertain => 'Not sure';
+
+  @override
+  String get uncertainReasonsHeading => 'Why we\'re not sure';
+
+  @override
+  String get reasonZoneDataUnavailable =>
+      'Zone data is unavailable — we can\'t confirm this point is clear.';
+
+  @override
+  String get reasonNotamsNotChecked =>
+      'We couldn\'t read the temporary notices (NOTAMs). Check them with ANAC before flying.';
+
+  @override
+  String get reasonZoneDataOutdated =>
+      'The zone data is out of date, so we can\'t confirm this answer. Check the AIP and NOTAMs before flying.';
+
+  @override
+  String get socialVerdictUnavailable => 'Verdict unavailable';
+
+  @override
   String permissionConsidered(Object label, Object category) {
     return 'Permission considered: $label ($category)';
   }
@@ -526,9 +547,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Weather service is temporarily down. Zone check still applies.';
 
   @override
-  String zoneFeedStale(Object version) {
-    return 'Zone data may be outdated (version $version).';
+  String zoneFeedStale(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Zone data is from $dateString. Until it is updated, the app can\'t say a place is clear.';
   }
+
+  @override
+  String get zoneFeedStaleUnknownDate =>
+      'The age of the zone data is unknown. Until it is updated, the app can\'t say a place is clear.';
 
   @override
   String get weatherAlertsTitle => 'Weather alerts';
@@ -738,14 +766,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get flightDataSourcesZoneOpenAipBody =>
-      'Community-maintained airspace (controlled areas, restrictions, etc.) from OpenAIP country exports, merged on the server when configured. Zones are approximated as circles for performance.';
+      'Community-maintained airspace (controlled areas, restrictions, TMAs, etc.) from OpenAIP, merged on the server when configured. Airspaces are drawn with their published outline.';
 
   @override
-  String get flightDataSourcesZoneCuratedTitle => 'Curated zones';
+  String get flightDataSourcesZoneCuratedTitle => 'Parks and curated zones';
 
   @override
   String get flightDataSourcesZoneCuratedBody =>
-      'Additional circles for parks, critical infrastructure, and other areas maintained in the project’s zone packages and baseline feed. These are not live government polygons.';
+      'National park and reserve boundaries come from the Instituto Geográfico Nacional (IGN). Government sites and critical infrastructure are approximate circles maintained by the project.';
 
   @override
   String get flightDataSourcesZoneFeedTitle => 'Dónde Volar zone feed';

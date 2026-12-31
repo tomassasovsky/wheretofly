@@ -17,6 +17,8 @@ class MapCubit extends Cubit<MapState> {
         super(
           MapState(
             zones: _repository.zones,
+            zonesDate: _repository.zonesDate,
+            zonesAreOutdated: _repository.zonesAreOutdated,
             permission:
                 PermissionLevel.fromId(settingsRepository?.permissionId),
             modality: FlightModality.fromId(settingsRepository?.modalityId),
@@ -24,7 +26,7 @@ class MapCubit extends Cubit<MapState> {
           ),
         );
 
-  final FlightRulesRepository _repository;
+  FlightRulesRepository _repository;
   final SettingsRepository? _settings;
 
   static AltitudeRange _initialAltitudeRange(SettingsRepository? settings) {
@@ -86,9 +88,18 @@ class MapCubit extends Cubit<MapState> {
   /// Clear the current selection / assessment.
   void clearSelection() => emit(state.copyWith(clearSelection: true));
 
-  /// Replaces rendered zones after a backend sync.
-  void updateZones(List<FlyZone> zones) {
-    emit(_reassessed(state.copyWith(zones: zones)));
+  /// Switches to newly synced zones and re-evaluates.
+  void updateZones(FlightRulesRepository repository) {
+    _repository = repository;
+    emit(
+      _reassessed(
+        state.copyWith(
+          zones: repository.zones,
+          zonesDate: repository.zonesDate,
+          zonesAreOutdated: repository.zonesAreOutdated,
+        ),
+      ),
+    );
   }
 
   void _persistAltitude(AltitudeRange range) {

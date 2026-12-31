@@ -31,7 +31,8 @@ Widget buildMapPageTestWidget({
   final weatherRepository = MockWeatherRepository();
   final zoneSyncService = MockZoneSyncService();
 
-  when(zoneSyncService.syncZones).thenAnswer((_) async => []);
+  when(zoneSyncService.syncZones)
+      .thenAnswer((_) async => FlightRulesRepository.fromZoneData([]));
   when(() => zoneSyncService.lastMetadata).thenReturn(const ZoneFeedMetadata());
   when(() => geocodingRepository.search(any())).thenAnswer((_) async => []);
   when(() => weatherRepository.getWeather(any()))

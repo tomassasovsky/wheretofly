@@ -6,10 +6,8 @@ void registerAppLicenses() {
   LicenseRegistry.addLicense(() async* {
     yield const LicenseEntryWithLineBreaks(
       <String>['Map data'],
-      'Basemap tiles © CARTO (https://carto.com/attribution/).\n'
-      'Contains data from OpenStreetMap © OpenStreetMap contributors,\n'
-      'available under the Open Database License (ODbL) 1.0.\n'
-      'https://www.openstreetmap.org/copyright',
+      'Basemap: Argenmap © Instituto Geográfico Nacional (IGN), Argentina.\n'
+      'https://www.ign.gob.ar/AreaServicios/Argenmap/Introduccion',
     );
     yield const LicenseEntryWithLineBreaks(
       <String>['Weather overlay'],
@@ -18,9 +16,14 @@ void registerAppLicenses() {
     );
     yield const LicenseEntryWithLineBreaks(
       <String>['Flight restriction zones'],
-      'Zone circles combine ANAC MADHEL open data, optional OpenAIP exports,\n'
-      'and curated project zones, published via the Dónde Volar API.\n'
+      'Zones combine ANAC MADHEL open data, national park boundaries from\n'
+      'the Instituto Geográfico Nacional (IGN), runways, sites, power lines\n'
+      'and borders from OpenStreetMap (© contributors, ODbL), terrain from\n'
+      'Terrain Tiles (Mapzen), and optional OpenAIP exports, published via\n'
+      'the Dónde Volar API.\n'
+      'https://www.ign.gob.ar/\n'
       'https://datos.anac.gob.ar/madhel/\n'
+      'https://www.openstreetmap.org/copyright\n'
       'https://www.openaip.net/',
     );
     yield const LicenseEntryWithLineBreaks(

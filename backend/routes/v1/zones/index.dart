@@ -17,13 +17,21 @@ Future<Response> onRequest(RequestContext context) async {
   if (feed.notModified) {
     return Response(statusCode: 304, headers: {'ETag': feed.etag});
   }
-  return Response(
-    body: feed.geojson,
-    headers: {
-      'content-type': 'application/geo+json',
-      'ETag': feed.etag,
-      'X-Zone-Version': feed.version,
-      'X-Zone-Updated-At': feed.updatedAt.toUtc().toIso8601String(),
-    },
-  );
+  final headers = {
+    'content-type': 'application/geo+json',
+    'ETag': feed.etag,
+    'Vary': 'Accept-Encoding',
+    'X-Zone-Version': feed.version,
+    if (feed.updatedAt case final updatedAt?)
+      'X-Zone-Updated-At': updatedAt.toUtc().toIso8601String(),
+  };
+  final compressed = feed.compressed;
+  final accepted = context.request.headers['accept-encoding'] ?? '';
+  if (compressed != null && accepted.contains('gzip')) {
+    return Response.bytes(
+      body: compressed,
+      headers: {...headers, 'content-encoding': 'gzip'},
+    );
+  }
+  return Response(body: feed.geojson, headers: headers);
 }

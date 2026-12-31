@@ -8,6 +8,7 @@ import 'package:where_to_fly/map/cubit/map_cubit.dart';
 import 'package:where_to_fly/map/map_camera_controller.dart';
 import 'package:where_to_fly/map/map_config.dart';
 import 'package:where_to_fly/map/map_initializer.dart';
+import 'package:where_to_fly/map/map_layout.dart';
 import 'package:where_to_fly/map/map_theme.dart';
 import 'package:where_to_fly/map/map_visible_bounds.dart';
 import 'package:where_to_fly/map/map_zone_flutter_map_markers.dart';
@@ -260,7 +261,7 @@ class _FlutterMapLayerState extends State<FlutterMapLayer>
               if (!FlutterMapLayer.debugSkipNetworkTiles)
                 TileLayer(
                   urlTemplate: _tileUrlTemplate,
-                  subdomains: MapConfig.cartoSubdomains,
+                  tms: MapConfig.tilesUseTmsRows,
                   userAgentPackageName: MapConfig.tileUserAgentPackageName,
                 ),
               if (WindMapConfig.enabled && _windLayerRetained)
@@ -269,18 +270,55 @@ class _FlutterMapLayerState extends State<FlutterMapLayer>
                   tileProvider: _windTileProvider,
                   reset: _windLayerReset.stream,
                 ),
-              CircleLayer(
-                circles: MapZoneFlutterMapMarkers.build(
-                  state: widget.state,
-                  visibleBounds: _visibleBounds,
-                  zoom: _zoom,
-                  isDark: widget.brightness == Brightness.dark,
-                  brightness: widget.brightness,
-                ),
-              ),
+              ..._buildZoneLayers(),
+              const _BasemapAttribution(),
             ],
           );
         },
+      ),
+    );
+  }
+
+  /// Zone overlays: exact polygons (drawn first, beneath) and true-meter
+  /// circles for point-only zones, plus the selection marker.
+  List<Widget> _buildZoneLayers() {
+    final layers = MapZoneFlutterMapMarkers.build(
+      state: widget.state,
+      visibleBounds: _visibleBounds,
+      zoom: _zoom,
+      isDark: widget.brightness == Brightness.dark,
+      brightness: widget.brightness,
+    );
+    return [
+      if (layers.polygons.isNotEmpty)
+        PolygonLayer(
+          polygons: layers.polygons,
+        ),
+      CircleLayer(circles: layers.circles),
+    ];
+  }
+}
+
+/// Credit for the basemap provider, above the bottom config bar.
+class _BasemapAttribution extends StatelessWidget {
+  const _BasemapAttribution();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Align(
+      alignment: Alignment.bottomLeft,
+      child: Padding(
+        padding: EdgeInsets.only(
+          left: 14,
+          bottom: MapLayout.configBarStackHeight(context) + 4,
+        ),
+        child: Text(
+          MapConfig.attribution,
+          style: theme.textTheme.labelSmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
       ),
     );
   }

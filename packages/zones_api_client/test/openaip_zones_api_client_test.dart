@@ -53,6 +53,9 @@ void main() {
       expect(zones.first.lowerLimitMetersAgl, 0);
       expect(zones.first.upperLimitMetersMsl, isNotNull);
       expect(zones.first.radiusMeters, greaterThanOrEqualTo(500));
+      // The true boundary ring is preserved (not flattened to a circle).
+      expect(zones.first.boundary!.single.single.first, [-58.55, -34.82]);
+      expect(zones.first.boundary!.single.single, hasLength(5));
     });
 
     test('maps SAR as restricted area with commercial permissions', () async {
@@ -77,7 +80,7 @@ void main() {
       expect(zones.first.categoryId, 'restricted');
       expect(
         zones.first.allowedPermissionIds,
-        ZonePermissionIds.controlledAirspace,
+        ZonePermissionIds.siteClearanceOnly,
       );
     });
 

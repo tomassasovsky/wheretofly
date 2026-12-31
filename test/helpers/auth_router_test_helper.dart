@@ -41,6 +41,13 @@ class MockMessagingRepository extends Mock implements MessagingRepository {}
 
 class _EmptyFeed implements ZonesFeedClient {
   @override
+  Future<({List<ZoneData> zones, DateTime checkedAt})?> fetchNotams() async =>
+      null;
+
+  @override
+  ZoneFeedMetadata get lastMetadata => const ZoneFeedMetadata();
+
+  @override
   Future<List<ZoneData>> fetchZones() async => [];
 }
 
@@ -73,7 +80,8 @@ void _stubMapDependencies({
   required MockWeatherRepository weatherRepository,
   required MockZoneSyncService zoneSyncService,
 }) {
-  when(zoneSyncService.syncZones).thenAnswer((_) async => []);
+  when(zoneSyncService.syncZones)
+      .thenAnswer((_) async => FlightRulesRepository.fromZoneData([]));
   when(() => zoneSyncService.lastMetadata).thenReturn(const ZoneFeedMetadata());
   when(() => geocodingRepository.search(any())).thenAnswer((_) async => []);
   when(() => weatherRepository.getWeather(any())).thenThrow(

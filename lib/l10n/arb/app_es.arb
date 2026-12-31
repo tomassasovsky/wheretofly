@@ -7,6 +7,12 @@
   "verdictAllowed": "Podés volar aquí",
   "verdictAllowedWithPermission": "Podés volar con tu permiso",
   "verdictNotAllowed": "No podés volar aquí",
+  "verdictUncertain": "No estamos seguros",
+  "uncertainReasonsHeading": "Por qué no estamos seguros",
+  "reasonZoneDataUnavailable": "No hay datos de zonas disponibles; no podemos confirmar que el punto esté libre.",
+  "reasonNotamsNotChecked": "No pudimos leer los avisos temporales (NOTAM). Consultalos en ANAC antes de volar.",
+  "reasonZoneDataOutdated": "Los datos de zonas están desactualizados y no podemos confirmar esta respuesta. Consultá la AIP y los NOTAM antes de volar.",
+  "socialVerdictUnavailable": "Veredicto no disponible",
   "permissionConsidered": "Permiso considerado: {label} ({category})",
   "noZones": "No hay zonas restringidas registradas en este punto. Aplican las reglas generales de la Categoría Abierta: VLOS, de día, hasta 122 m y lejos de personas.",
   "coversZone": "✓ Tu permiso cubre esta zona",
@@ -135,10 +141,11 @@
   "@weatherWind": {
     "placeholders": { "speed": {}, "gust": {} }
   },
-  "zoneFeedStale": "Los datos de zonas pueden estar desactualizados (versión {version}).",
+  "zoneFeedStale": "Los datos de zonas son del {date}. Hasta que se actualicen, la app no puede confirmar que un lugar esté libre.",
   "@zoneFeedStale": {
-    "placeholders": { "version": {} }
+    "placeholders": { "date": { "type": "DateTime", "format": "yMMMd" } }
   },
+  "zoneFeedStaleUnknownDate": "No sabemos de cuándo son los datos de zonas. Hasta que se actualicen, la app no puede confirmar que un lugar esté libre.",
   "weatherDisclaimer": "Solo orientativo — responsabilidad del piloto según RAAC 100.",
   "weatherReasonSmnAlert": "Alerta meteorológica activa (SMN)",
   "weatherReasonWindHigh": "Viento demasiado fuerte para volar",
@@ -224,9 +231,9 @@
   "flightDataSourcesZoneMadhelTitle": "ANAC MADHEL",
   "flightDataSourcesZoneMadhelBody": "Aeródromos y helipuertos del conjunto abierto MADHEL (ANAC). Se muestran como círculos de protección alrededor de las coordenadas publicadas. La app también guarda una copia empaquetada para uso sin conexión.",
   "flightDataSourcesZoneOpenAipTitle": "OpenAIP",
-  "flightDataSourcesZoneOpenAipBody": "Espacio aéreo mantenido por la comunidad (áreas controladas, restricciones, etc.) desde exportaciones de OpenAIP, fusionadas en el servidor cuando está configurado. Las zonas se aproximan como círculos por rendimiento.",
-  "flightDataSourcesZoneCuratedTitle": "Zonas curadas",
-  "flightDataSourcesZoneCuratedBody": "Círculos adicionales para parques, infraestructura crítica y otras áreas del proyecto. No son polígonos oficiales en vivo.",
+  "flightDataSourcesZoneOpenAipBody": "Espacio aéreo mantenido por la comunidad (áreas controladas, restricciones, TMA, etc.) de OpenAIP, fusionado en el servidor cuando está configurado. Los espacios aéreos se dibujan con su contorno publicado.",
+  "flightDataSourcesZoneCuratedTitle": "Parques y zonas curadas",
+  "flightDataSourcesZoneCuratedBody": "Los límites de parques y reservas nacionales son del Instituto Geográfico Nacional (IGN). Los sitios de gobierno y la infraestructura crítica son círculos aproximados del proyecto.",
   "flightDataSourcesZoneFeedTitle": "Feed de zonas de Dónde Volar",
   "flightDataSourcesZoneFeedBody": "El backend fusiona MADHEL, OpenAIP y fuentes curadas en un feed GeoJSON publicado. La app descarga actualizaciones por API cuando hay red y usa la última copia en caché o empaquetada si no.",
   "flightDataSourcesSearchTitle": "Búsqueda de lugares",
