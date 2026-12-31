@@ -1,6 +1,6 @@
 # Store listing assets
 
-Professional **app-on-phone** marketing images built from **real simulator screenshots** of Dónde Volar.
+Professional **app-on-phone** marketing images built from **real simulator screenshots** of Dónde Vuelo.
 
 ## Quick start
 
@@ -41,7 +41,8 @@ source tooling/store_assets/_ensure_pillow.sh && ensure_pillow
 | `android_tablet_7` | 1200×1920 | `Tablet_7_API_35` (Nexus 7) | 1200×1920 |
 | `android_tablet_10` | 1600×2560 | `Pixel_Tablet_API_36` | 1600×2560 |
 
-Wind overlay capture needs network (Open-Meteo tiles).
+The captures need a network connection for the map images. To capture against another server, add
+`--dart-define=API_BASE_URL=https://...` to `flutter drive`.
 
 ## App icon (store upload)
 
@@ -66,7 +67,9 @@ Source artwork: `assets/icon/app_icon.png` (1024×1024). Regenerate platform ico
 | `docs/screenshots/<locale>/android_tablet_10/` | Raw 10-inch tablet emulator PNGs |
 | `play/feature_graphic_en.png` / `_es.png` | Play feature graphic — 1024×500 |
 
-For current large iPhones, **`ios_6.7`** is the primary upload set.
+For current large iPhones, **`ios_6.7`** is the primary upload set. The app also runs on iPad, so App
+Store Connect asks for iPad screenshots: upload `screenshots/<locale>/ios_ipad_13_raw/` (2064×2752,
+captured with the same test on `iPad Pro 13-inch (M4)`).
 
 ## Manual capture (same test as phone)
 
@@ -84,6 +87,6 @@ flutter drive \
 
 ## Source screenshots
 
-The integration test records six screens per locale: zones map, verdict, config sheet, search, resources, wind overlay.
+The integration test records five screens per locale: zones map, answer, flight settings, search, resources.
 
-Brand colours match `AppTheme` (`#3B0297` indigo).
+The background and accent colours are the ones of the app icon and the answers.

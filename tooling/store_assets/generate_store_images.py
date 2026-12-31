@@ -28,13 +28,12 @@ STORE_DIR = REPO_ROOT / "store"
 # Render marketing frames at 2× then downsample for sharper type and screenshots.
 _RENDER_SCALE = 2
 
-# Matches AppTheme (violet light mode).
-BRAND = (0x4A, 0x1A, 0x8F)
-ACCENT = (0x6D, 0x28, 0xD9)
-BG_TOP = (0xFF, 0xFF, 0xFF)
-BG_BOTTOM = BRAND
-TITLE_COLOR = BRAND
-SUBTITLE_COLOR = (0x6B, 0x60, 0x80)
+# The background of the app icon, and the yellow of an answer in the app.
+ACCENT = (0xF5, 0xB7, 0x3B)
+BG_TOP = (0x09, 0x10, 0x20)
+BG_BOTTOM = (0x1B, 0x2C, 0x4F)
+TITLE_COLOR = (0xFF, 0xFF, 0xFF)
+SUBTITLE_COLOR = (0xB4, 0xBF, 0xD4)
 
 
 @dataclass(frozen=True)
@@ -54,33 +53,27 @@ SLIDES_EN: tuple[Slide, ...] = (
     ),
     Slide(
         "02-map-verdict",
-        "Instant flight verdicts",
-        "Tap anywhere — see if you may fly with your permission and modality",
+        "A clear answer",
+        "Tap anywhere to see if your permit covers it, and why",
         "02-map-verdict",
     ),
     Slide(
         "03-config-sheet",
-        "Your permission & modality",
-        "VLOS, BVLOS, night, altitude — matched to ANAC rules",
+        "Your permit and flight",
+        "The answer changes with your permit, altitude and type of flight",
         "03-config-sheet",
     ),
     Slide(
         "04-map-search",
         "Search anywhere in Argentina",
-        "Geocoded places with offline-friendly lookups",
+        "Find a city or an address and check it",
         "04-map-search",
     ),
     Slide(
         "05-resources",
-        "Official permit guidance",
-        "Step-by-step links to ANAC and government resources",
+        "How to get a permit",
+        "Links to the ANAC and government procedures",
         "05-resources",
-    ),
-    Slide(
-        "06-map-wind",
-        "Wind gust overlay",
-        "Open-Meteo gust field to plan safer flights",
-        "06-map-wind",
     ),
 )
 
@@ -89,19 +82,17 @@ SLIDES_ES: tuple[Slide, ...] = tuple(
         s.raw_name,
         {
             "01-map-zones": "Sabé dónde podés volar",
-            "02-map-verdict": "Veredictos al instante",
-            "03-config-sheet": "Tu permiso y modalidad",
+            "02-map-verdict": "Una respuesta clara",
+            "03-config-sheet": "Tu permiso y tu vuelo",
             "04-map-search": "Buscá en toda Argentina",
-            "05-resources": "Guía oficial de permisos",
-            "06-map-wind": "Capa de ráfagas de viento",
+            "05-resources": "Cómo pedir un permiso",
         }[s.raw_name],
         {
             "01-map-zones": "Zonas de restricción en un mapa interactivo",
-            "02-map-verdict": "Tocá el mapa y mirá si podés volar con tu permiso",
-            "03-config-sheet": "VLOS, BVLOS, noche, altitud — según normas ANAC",
-            "04-map-search": "Lugares geocodificados, con caché para uso offline",
+            "02-map-verdict": "Tocá el mapa y mirá si tu permiso alcanza, y por qué",
+            "03-config-sheet": "La respuesta cambia según tu permiso, la altura y el tipo de vuelo",
+            "04-map-search": "Encontrá una ciudad o una dirección y consultala",
             "05-resources": "Enlaces a ANAC y trámites del Estado",
-            "06-map-wind": "Campo de ráfagas Open-Meteo para planificar mejor",
         }[s.raw_name],
         s.output_name,
     )
@@ -227,10 +218,20 @@ def _load_font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont | ImageF
         p = Path(path)
         if p.exists():
             try:
-                return ImageFont.truetype(str(p), size)
+                font = ImageFont.truetype(str(p), size)
+                if bold and p.name == "SFNS.ttf":
+                    # The system font is a variable font that opens as Regular.
+                    font.set_variation_by_name("Bold")
+                return font
             except OSError:
                 continue
     return ImageFont.load_default()
+
+
+def _open_screenshot(path: Path) -> Image.Image:
+    """Open a capture on black, which is what a phone shows behind a sheet."""
+    shot = Image.open(path).convert("RGBA")
+    return Image.alpha_composite(Image.new("RGBA", shot.size, "black"), shot)
 
 
 def _aspect_ratio(size: tuple[int, int]) -> float:
@@ -309,23 +310,23 @@ def _draw_headline_block(
     margin = margin if margin is not None else round(w * 0.074)
     max_text_w = w - margin * 2
 
-    title_font = _load_font(int(w * 0.058), bold=True)
-    sub_font = _load_font(int(w * 0.028))
+    title_font = _load_font(int(w * 0.082), bold=True)
+    sub_font = _load_font(int(w * 0.04))
 
-    y = int(canvas.size[1] * 0.09)
+    y = int(canvas.size[1] * 0.06)
     for line in _wrap_text(draw, slide.headline, title_font, max_text_w):
         draw.text((margin, y), line, fill=TITLE_COLOR, font=title_font)
         bbox = draw.textbbox((margin, y), line, font=title_font)
-        y = bbox[3] + 8
+        y = bbox[3] + int(w * 0.008)
 
-    y += 12
+    y += int(w * 0.02)
     bar_w = int(w * 0.14)
     draw.rounded_rectangle(
-        (margin, y, margin + bar_w, y + 6),
-        radius=3,
+        (margin, y, margin + bar_w, y + int(w * 0.007)),
+        radius=int(w * 0.0035),
         fill=(*ACCENT,),
     )
-    y += 28
+    y += int(w * 0.03)
 
     for line in _wrap_text(draw, slide.subheadline, sub_font, max_text_w):
         draw.text((margin, y), line, fill=SUBTITLE_COLOR, font=sub_font)
@@ -400,7 +401,7 @@ def _compose_slide(
     )
 
     px = (w - phone.width) // 2
-    py = max(headline_bottom + int(h * 0.03), int(h * 0.28))
+    py = max(headline_bottom + int(h * 0.03), int(h * 0.24))
     canvas.alpha_composite(phone, (px, py))
 
     return canvas.resize(canvas_size, Image.Resampling.LANCZOS).convert("RGB")
@@ -448,7 +449,7 @@ def _feature_graphic(
     hero = _resolve_raw(raw_dir, slides[0].raw_name)
     if hero is not None:
         devices = _load_device_frame_set(FRAME_IPHONE)
-        shot = Image.open(hero)
+        shot = _open_screenshot(hero)
         pw, ph = _phone_outer_size_for_frame(
             devices.frame_w,
             devices.frame_h,
@@ -470,7 +471,7 @@ def _export_raw_bucket(
     out_dir.mkdir(parents=True, exist_ok=True)
     target_ratio = _aspect_ratio(target)
     for path in sorted(raw_dir.glob("*.png")):
-        img = Image.open(path)
+        img = _open_screenshot(path)
         src_ratio = _aspect_ratio(img.size)
         if abs(src_ratio - target_ratio) > 0.02:
             print(
@@ -493,21 +494,10 @@ def _export_raw_screenshots(locale: str, store_dir: Path) -> None:
     _export_raw_bucket(base / "android_tablet_10", shots / "android_tablet_10_raw", (1600, 2560))
 
 
-# Legacy captures from wind_map_screenshot_test.dart
-_RAW_ALIASES: dict[str, str] = {
-    "06-map-wind": "02-map-wind",
-}
-
-
 def _resolve_raw(raw_dir: Path, raw_name: str) -> Path | None:
     direct = raw_dir / f"{raw_name}.png"
     if direct.exists():
         return direct
-    alias = _RAW_ALIASES.get(raw_name)
-    if alias:
-        aliased = raw_dir / f"{alias}.png"
-        if aliased.exists():
-            return aliased
     return None
 
 
@@ -530,7 +520,7 @@ def generate(
             if raw_path is None:
                 print(f"skip missing {size_raw / slide.raw_name}.png")
                 continue
-            shot = Image.open(raw_path)
+            shot = _open_screenshot(raw_path)
             canvas_ratio = _aspect_ratio(canvas_size)
             shot_ratio = _aspect_ratio(shot.size)
             if size_name in TABLET_SIZE_NAMES and abs(shot_ratio - canvas_ratio) > 0.02:

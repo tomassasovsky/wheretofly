@@ -121,6 +121,9 @@ Examples:
 ''');
 }
 
+/// Screens that `integration_test/store_screenshot_test.dart` captures.
+const _screens = 5;
+
 // ── Android tablet config ────────────────────────────────────────────────────
 
 class _TabletConfig {
@@ -508,21 +511,23 @@ class _CaptureTool {
       );
 
       final count = _countPngs(rawDir);
-      if (count >= 6) {
-        logger.success('$count/6 screenshots captured for "$displayLabel"');
+      if (count >= _screens) {
+        logger.success(
+          '$count/$_screens screenshots captured for "$displayLabel"',
+        );
         return;
       }
 
       if (attempt > retries) {
         logger.err(
-          '"$displayLabel": only $count/6 screenshots after '
+          '"$displayLabel": only $count/$_screens screenshots after '
           '$attempt attempt(s).',
         );
         exit(1);
       }
 
       logger.warn(
-        '"$displayLabel": $count/6 screenshots'
+        '"$displayLabel": $count/$_screens screenshots'
         ' (exit $exitCode) — retrying in 5 s…',
       );
       _deleteScreenshots(rawDir);

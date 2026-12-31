@@ -102,8 +102,8 @@ capture_locale() {
 
   local count
   count=$(find "$raw_dir" -maxdepth 1 -name '[0-9]*.png' 2>/dev/null | wc -l | tr -d ' ')
-  if [[ "${count:-0}" -lt 6 ]]; then
-    echo "error: expected 6 PNGs in $raw_dir, found ${count:-0} (exit $st)" >&2
+  if [[ "${count:-0}" -lt 5 ]]; then
+    echo "error: expected 5 PNGs in $raw_dir, found ${count:-0} (exit $st)" >&2
     exit 1
   fi
   [[ $st -ne 0 ]] && log "flutter drive exited $st but $count screenshots saved"
