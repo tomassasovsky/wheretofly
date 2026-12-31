@@ -140,6 +140,42 @@ abstract class AppLocalizations {
   /// **'You can\'t fly here'**
   String get verdictNotAllowed;
 
+  /// No description provided for @verdictUncertain.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sure'**
+  String get verdictUncertain;
+
+  /// No description provided for @uncertainReasonsHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Why we\'re not sure'**
+  String get uncertainReasonsHeading;
+
+  /// No description provided for @reasonZoneDataUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Zone data is unavailable — we can\'t confirm this point is clear.'**
+  String get reasonZoneDataUnavailable;
+
+  /// No description provided for @reasonNotamsNotChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t read the temporary notices (NOTAMs). Check them with ANAC before flying.'**
+  String get reasonNotamsNotChecked;
+
+  /// No description provided for @reasonZoneDataOutdated.
+  ///
+  /// In en, this message translates to:
+  /// **'The zone data is out of date, so we can\'t confirm this answer. Check the AIP and NOTAMs before flying.'**
+  String get reasonZoneDataOutdated;
+
+  /// No description provided for @socialVerdictUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Verdict unavailable'**
+  String get socialVerdictUnavailable;
+
   /// No description provided for @permissionConsidered.
   ///
   /// In en, this message translates to:
@@ -1001,8 +1037,14 @@ abstract class AppLocalizations {
   /// No description provided for @zoneFeedStale.
   ///
   /// In en, this message translates to:
-  /// **'Zone data may be outdated (version {version}).'**
-  String zoneFeedStale(Object version);
+  /// **'Zone data is from {date}. Until it is updated, the app can\'t say a place is clear.'**
+  String zoneFeedStale(DateTime date);
+
+  /// No description provided for @zoneFeedStaleUnknownDate.
+  ///
+  /// In en, this message translates to:
+  /// **'The age of the zone data is unknown. Until it is updated, the app can\'t say a place is clear.'**
+  String get zoneFeedStaleUnknownDate;
 
   /// No description provided for @weatherAlertsTitle.
   ///
@@ -1391,19 +1433,19 @@ abstract class AppLocalizations {
   /// No description provided for @flightDataSourcesZoneOpenAipBody.
   ///
   /// In en, this message translates to:
-  /// **'Community-maintained airspace (controlled areas, restrictions, etc.) from OpenAIP country exports, merged on the server when configured. Zones are approximated as circles for performance.'**
+  /// **'Community-maintained airspace (controlled areas, restrictions, TMAs, etc.) from OpenAIP, merged on the server when configured. Airspaces are drawn with their published outline.'**
   String get flightDataSourcesZoneOpenAipBody;
 
   /// No description provided for @flightDataSourcesZoneCuratedTitle.
   ///
   /// In en, this message translates to:
-  /// **'Curated zones'**
+  /// **'Parks and curated zones'**
   String get flightDataSourcesZoneCuratedTitle;
 
   /// No description provided for @flightDataSourcesZoneCuratedBody.
   ///
   /// In en, this message translates to:
-  /// **'Additional circles for parks, critical infrastructure, and other areas maintained in the project’s zone packages and baseline feed. These are not live government polygons.'**
+  /// **'National park and reserve boundaries come from the Instituto Geográfico Nacional (IGN). Government sites and critical infrastructure are approximate circles maintained by the project.'**
   String get flightDataSourcesZoneCuratedBody;
 
   /// No description provided for @flightDataSourcesZoneFeedTitle.

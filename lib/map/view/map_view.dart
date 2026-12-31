@@ -222,10 +222,11 @@ class _MapViewState extends State<MapView> {
                           buildWhen: (prev, next) =>
                               prev.showResults != next.showResults,
                           builder: (context, searchState) {
-                            if (!MapOverlayPolicy.showStaleBanner(
-                              searchFocused: _searchFocusNode.hasFocus,
-                              search: searchState,
-                            )) {
+                            if (!state.zonesAreOutdated ||
+                                !MapOverlayPolicy.showStaleBanner(
+                                  searchFocused: _searchFocusNode.hasFocus,
+                                  search: searchState,
+                                )) {
                               return const SizedBox.shrink();
                             }
                             return Positioned(
@@ -235,9 +236,7 @@ class _MapViewState extends State<MapView> {
                               child: SafeArea(
                                 bottom: false,
                                 child: ZoneStaleBanner(
-                                  metadata: context
-                                      .read<ZoneSyncService>()
-                                      .lastMetadata,
+                                  zonesDate: state.zonesDate,
                                 ),
                               ),
                             );

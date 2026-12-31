@@ -7,6 +7,12 @@
   "verdictAllowed": "You can fly here",
   "verdictAllowedWithPermission": "You can fly with your permit",
   "verdictNotAllowed": "You can't fly here",
+  "verdictUncertain": "Not sure",
+  "uncertainReasonsHeading": "Why we're not sure",
+  "reasonZoneDataUnavailable": "Zone data is unavailable — we can't confirm this point is clear.",
+  "reasonNotamsNotChecked": "We couldn't read the temporary notices (NOTAMs). Check them with ANAC before flying.",
+  "reasonZoneDataOutdated": "The zone data is out of date, so we can't confirm this answer. Check the AIP and NOTAMs before flying.",
+  "socialVerdictUnavailable": "Verdict unavailable",
   "permissionConsidered": "Permission considered: {label} ({category})",
   "@permissionConsidered": {
     "placeholders": { "label": {}, "category": {} }
@@ -190,10 +196,11 @@
   "weatherNetworkTimeout": "Weather timed out. Try again in a moment.",
   "weatherRateLimited": "Weather service is busy. Wait a minute and try again.",
   "weatherUpstreamUnavailable": "Weather service is temporarily down. Zone check still applies.",
-  "zoneFeedStale": "Zone data may be outdated (version {version}).",
+  "zoneFeedStale": "Zone data is from {date}. Until it is updated, the app can't say a place is clear.",
   "@zoneFeedStale": {
-    "placeholders": { "version": {} }
+    "placeholders": { "date": { "type": "DateTime", "format": "yMMMd" } }
   },
+  "zoneFeedStaleUnknownDate": "The age of the zone data is unknown. Until it is updated, the app can't say a place is clear.",
   "weatherAlertsTitle": "Weather alerts",
   "weatherAlertSave": "Alert me here",
   "weatherAlertSaved": "Weather alert saved.",
@@ -261,9 +268,9 @@
   "flightDataSourcesZoneMadhelTitle": "ANAC MADHEL",
   "flightDataSourcesZoneMadhelBody": "Aerodromes and heliports from Argentina’s MADHEL open data (ANAC). Shown as protection circles around published coordinates. The app also keeps a bundled snapshot for offline use.",
   "flightDataSourcesZoneOpenAipTitle": "OpenAIP",
-  "flightDataSourcesZoneOpenAipBody": "Community-maintained airspace (controlled areas, restrictions, etc.) from OpenAIP country exports, merged on the server when configured. Zones are approximated as circles for performance.",
-  "flightDataSourcesZoneCuratedTitle": "Curated zones",
-  "flightDataSourcesZoneCuratedBody": "Additional circles for parks, critical infrastructure, and other areas maintained in the project’s zone packages and baseline feed. These are not live government polygons.",
+  "flightDataSourcesZoneOpenAipBody": "Community-maintained airspace (controlled areas, restrictions, TMAs, etc.) from OpenAIP, merged on the server when configured. Airspaces are drawn with their published outline.",
+  "flightDataSourcesZoneCuratedTitle": "Parks and curated zones",
+  "flightDataSourcesZoneCuratedBody": "National park and reserve boundaries come from the Instituto Geográfico Nacional (IGN). Government sites and critical infrastructure are approximate circles maintained by the project.",
   "flightDataSourcesZoneFeedTitle": "Dónde Volar zone feed",
   "flightDataSourcesZoneFeedBody": "The backend merges MADHEL, OpenAIP, and curated sources into a published GeoJSON feed. The app downloads updates from the API when online and falls back to the last cached or bundled copy.",
   "flightDataSourcesSearchTitle": "Place search",

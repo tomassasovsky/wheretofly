@@ -1,7 +1,7 @@
 /// Display-name tweaks for Argentine Spanish (geocoding labels, etc.).
 ///
-/// Map basemap labels come from the tile provider (CARTO/OSM) and are not
-/// changed here — use a Spanish-preferring tile URL if needed.
+/// Map basemap labels come from the tile provider (IGN) and are not
+/// changed here.
 abstract final class PlaceNameDisplay {
   /// Longer phrases first so partial replacements do not run first.
   static const _replacements = <(String, String)>[

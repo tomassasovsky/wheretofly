@@ -13,15 +13,15 @@ Tap anywhere on the map and the app tells you whether you may fly there for your
 
 ### Map & flight rules
 
-- **Interactive map** — [flutter_map](https://pub.dev/packages/flutter_map) with **CARTO** basemaps (Voyager light / Dark Matter dark, no API key). Colour-coded restriction zones across Argentina; optional [MapTiler](https://www.maptiler.com/) styles via `--dart-define` (see [Map tiles](#map-tiles)).
-- **Tap-to-check** — verdicts *Podés volar* / *Podés volar con tu permiso* / *No podés volar*, with the zones involved.
+- **Interactive map** — [flutter_map](https://pub.dev/packages/flutter_map) with the official **IGN Argenmap** basemap (light and dark, no API key; see [Map tiles](#map-tiles)). Colour-coded restriction zones across Argentina.
+- **Tap-to-check** — verdicts *Podés volar* / *Podés volar con tu permiso* / *No podés volar* / *No estamos seguros*, with the zones involved. When the zones were last checked more than 28 days ago, the app says it is not sure instead of saying you can fly; it still shows where you can't.
 - **Flight modality** — VLOS, EVLOS, **BVLOS / full FPV**, night, and over-people; each modality maps to a minimum ANAC authorization (e.g. BVLOS blocked for recreational pilots even in open airspace).
 - **Permission levels** — Recreativo, piloto registrado ANAC, autorizado/comercial, permiso especial por zona; verdict updates live.
 - **Zone categories** — controlled airspace (CTR), prohibited, restricted, national parks, critical infrastructure — fed from the backend (ANAC MADHEL, OpenAIP, bundled baseline).
 - **Locate me** — centre on GPS and check the spot immediately.
 - **Search** — geocode Argentine places via OpenStreetMap Nominatim (no API key); successful lookups cached for **offline** resolution.
 - **Offline rules** — zone cache + local `FlightRulesRepository` verdicts work without a network; map tiles and first-time zone sync need connectivity.
-- **Wind overlay** — optional Open-Meteo gust raster (`.om` + `wasm_run`); see [Wind field](#wind-field-open-meteo).
+- **Wind overlay** — off by default because the Open-Meteo tile host no longer resolves; gust raster (`.om` + `wasm_run`); see [Wind field](#wind-field-open-meteo).
 - **Resources** — step-by-step guidance and links to official ANAC / Argentina.gob.ar permission pages.
 
 ### Account, social & messaging
@@ -84,20 +84,14 @@ Point the app at your backend (see `lib/config/api_config.dart` or `--dart-defin
 
 ### Map tiles
 
-Default: **CARTO** raster tiles via flutter_map (attribution on-map). Custom MapTiler URLs:
-
-```bash
-flutter run \
-  --dart-define=MAP_STYLE_URL_LIGHT=https://api.maptiler.com/maps/streets-v2/style.json?key=YOUR_KEY \
-  --dart-define=MAP_STYLE_URL_DARK=https://api.maptiler.com/maps/dataviz-dark/style.json?key=YOUR_KEY
-```
+The basemap is **Argenmap** from the Instituto Geográfico Nacional (IGN): `mapabase_gris` in light mode and `argenmap_oscuro` in dark mode. It needs no API key. The URLs are in `lib/map/map_config.dart`; IGN serves TMS, so tile rows count from the south. The credit to IGN must stay visible on the map.
 
 ### Wind field (Open-Meteo)
 
-Toggle with the **wind** FAB. Android/desktop decode `.om` tiles in-app (WASM in `assets/om/`, GPL-2.0-only). iOS and other targets fetch PNG tiles from the backend at `GET /v1/wind/tiles/{z}/{x}/{y}.png` (same API host as weather). Optional dev server: `dart run tooling/om_tile_server/bin/server.dart` with `--dart-define=WIND_TILE_BASE_URL=http://127.0.0.1:8765`.
+Off by default: `map-tiles.open-meteo.com` no longer resolves. Build with `--dart-define=WIND_MAP_ENABLED=true` to show the **wind** FAB; the wind and store screenshot tests in `integration_test/` need that flag too. Android/desktop decode `.om` tiles in-app (WASM in `assets/om/`, GPL-2.0-only). iOS and other targets fetch PNG tiles from the backend at `GET /v1/wind/tiles/{z}/{x}/{y}.png` (same API host as weather). Optional dev server: `dart run tooling/om_tile_server/bin/server.dart` with `--dart-define=WIND_TILE_BASE_URL=http://127.0.0.1:8765`.
 
 ```bash
-flutter run --dart-define=WIND_MAP_ENABLED=false   # hide FAB
+flutter run --dart-define=WIND_MAP_ENABLED=true   # show the wind FAB
 ```
 
 ### Platform permissions
@@ -117,9 +111,15 @@ dart run flutter_native_splash:create
 
 Published by the **Dónde Volar backend** (`GET /v1/zones`), merging:
 
-1. **Bundled baseline** — parks, prohibited/restricted government sites, critical infrastructure.
-2. **ANAC MADHEL** — `https://datos.anac.gob.ar/madhel/api/v2/airports/`.
+1. **Bundled baseline**
+   - control zones and prohibited, restricted and dangerous areas from the AIP (AD 2.17, ENR 2.1, ENR 5.1), up to 500 m above ground;
+   - national parks and other nationally protected areas with the official IGN boundaries;
+   - military, security-force and prison sites, energy, water, gas and chemical plants, substations, high-voltage lines, public buildings, police stations and embassies, from IGN and OpenStreetMap;
+   - approach and take-off climb surfaces of instrument runways, past the 5 km of the aerodrome.
+2. **ANAC MADHEL** — aerodromes and heliports, `https://datos.anac.gob.ar/madhel/api/v2/airports/`.
 3. **OpenAIP** — controlled/restricted airspace when `OPENAIP_API_KEY` is set on the backend.
+
+Temporary restrictions (NOTAMs) are a separate feed, `GET /v1/zones/notams`. The backend reads them from ANAC at most once an hour. If ANAC does not answer, it keeps serving the last list with its date, or a 503 when it has none. When the app has no list from the last 24 hours, it says that the NOTAMs were not checked.
 
 The app caches zones locally; unreachable backend + empty cache falls back to a bundled emergency snapshot.
 
@@ -128,16 +128,52 @@ The app caches zones locally; unreachable backend + empty cache falls back to a 
 curl -X POST http://localhost:8080/v1/zones/ingest \
   -H "Authorization: Bearer <access-token>"
 
-# Optional static mirror
-dart run packages/zones_api_client/tool/export_geojson.dart > feed/zones.geojson
+# Refresh the bundled zones from their sources, then rebuild the feed files
+dart run packages/zones_api_client/tool/import_madhel.dart
+dart run packages/zones_api_client/tool/import_aerodrome_runways.dart
+dart run packages/zones_api_client/tool/import_protected_areas.dart
+dart run packages/zones_api_client/tool/trace_borders.dart
+dart run packages/zones_api_client/tool/import_aip_airspace.dart
+dart run packages/zones_api_client/tool/import_sites.dart
+dart run packages/zones_api_client/tool/import_approach_surfaces.dart
+dart run packages/zones_api_client/tool/export_geojson.dart \
+  feed/zones.geojson backend/data/zones.geojson
 ```
 
-Zones are modelled as circles (MADHEL centres + category default radii). **Always confirm current ANAC NOTAMs/AIP before flying.**
+The ingest publishes nothing if MADHEL or a configured OpenAIP fails, so old data is never dated as current. The feed is dated no later than the last check of the AIP zones. The feed's ETag is a hash of the file and its date is the file's `dataUpdatedAt`.
+
+**Refresh the zones at least every 28 days.** After that the app answers "not sure" instead of "you can fly". `import_aip_airspace.dart` compares ANAC's published documents with the ones listed in `packages/zones_api_client/tool/aip_airspace.json`. If one changed it stops and names it: read the new version, correct the JSON and run it again.
+
+| Place | Zone | Rule |
+| --- | --- | --- |
+| Aerodrome | 5 km from the runway thresholds, at both ends of every runway | RAAC 100.15 (g), 101.10 |
+| Heliport | 1 NM at any height, and 1 to 2 NM above 150 ft | RAAC 100.17 (c) |
+| Approach and take-off climb surface | From 5 to 15 km, above the height of the surface over the terrain | RAAC 100.17 (a), RAAC 154 |
+| Control zone, prohibited, restricted or dangerous area | Limits published in the AIP | RAAC 101.10 |
+| Helicopter corridor (Córdoba) | 150 m to each side, up to 1,000 ft | RAAC 100.17 (d) |
+| Armed Forces, Gendarmería, Prefectura and prisons | 2 km from the outline | RAAC 100.17 (g) |
+| Plants, substations, high-voltage lines, public buildings, police stations, embassies | The outline; 25 m around lines and around sites with only a position | RAAC 100.17 (h, i, j) |
+
+Where the AIP follows a road, a railway or the coast, the outline follows that line in OpenStreetMap. Areas that start higher than 500 m above ground are left out.
+
+Where the data comes from, when it is not ANAC:
+
+- **Runway thresholds.** The AIP publishes 51 aerodromes. The others come from OpenStreetMap (409), satellite images (28) and IGN (27). Compared with the AIP, OpenStreetMap is 9 m off (median). Of the 27 from IGN, 22 were checked on satellite images and agree within 12 m; the other 5 (ALC, CII, CIT, GIT, LVA) cannot be seen there. Four private strips (BLO, CSN, PEP, ROH) appear in no source: they get 850 m more around the MADHEL position.
+- **Sites.** 12,934 of 18,108 have an outline: 10,219 mapped as such, 2,599 from the building or grounds the position is in, and 116 measured on satellite images (`tool/traced_sites.json`, about 10 m of error). The other 5,174 have only a position. 4,651 of those are public buildings and police stations.
+- **Public buildings.** The ones OpenStreetMap maps as a government office, town hall, courthouse, government building or police station. A building that nobody mapped is missing. RAAC 100.17 (i) does not list which buildings count. 42 of the outlines cover more than 3 hectares, because OpenStreetMap marks the whole grounds.
+- **Approach surfaces.** The AIP text confirms an instrument landing system at 35 runway ends. It does not say which other ends are for instruments, so both ends count at the airports with an instrument chart. Terrain has about 30 m per pixel. Each surface is divided into cells that start at the lowest height of the surface in the cell. Below 150 m above ground, a cell starts 5 m under the real surface (median; 14 m at the 90th percentile). In steep terrain it can be more than 100 m.
+
+Not included: the VFR and helicopter corridors of Buenos Aires and the Sarmiento corridor in Córdoba, which ANAC publishes only as charts.
+
+The zones contain OpenStreetMap data (© contributors, [ODbL](https://www.openstreetmap.org/copyright)): show the attribution wherever they are used, and offer the zone feed under the same licence.
+
+Protected areas and AIP zones are drawn with their outline. In the feed each zone is still a `Point` with a radius, and the outline is in `properties.boundary`, so older app versions can read it. **Always confirm current ANAC NOTAMs/AIP before flying.**
 
 ## Regulatory sources
 
 - [ANAC — Nuevo marco normativo para drones](https://www.argentina.gob.ar/anac/nuevo-marco-normativo-para-la-operacion-de-drones)
 - [ANAC — RPA / RPAS](https://www.argentina.gob.ar/anac/rpa-rpas)
+- [Resolución ANAC 904/2026](https://www.argentina.gob.ar/normativa/nacional/norma-432478/texto) — amends RAAC 100, 101 and 102, in force since 2026-11-24.
 - Resolución ANAC 550/2025 / RAAC 100 — Categorías Abierta, Específica, Certificada; 122 m ceiling; &lt; 250 g deregulation rules.
 
 ## License

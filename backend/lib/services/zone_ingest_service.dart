@@ -30,10 +30,17 @@ class ZoneIngestService {
 
   /// Merges bundled, MADHEL, and OpenAIP zones, writes [outputPath], bumps
   /// version.
+  ///
+  /// Throws when a live source fails, and leaves the published feed alone.
+  /// Publishing without that source would drop its restrictions and date the
+  /// result as current.
+  ///
+  /// The AIP zones have no live source, so the feed is dated no later than the
+  /// last check of those.
   Future<String> ingestAndPublish({required String outputPath}) async {
     final bundledZones = await _bundled.fetchZones();
-    final liveMadhel = await _safeMadhel();
-    final liveOpenAip = await _safeOpenAip();
+    final liveMadhel = await _madhel.fetchZones();
+    final liveOpenAip = await _openaip?.fetchZones() ?? const <ZoneData>[];
     final merged = <String, ZoneData>{
       for (final zone in bundledZones) zone.id: zone,
     };
@@ -41,17 +48,20 @@ class ZoneIngestService {
       merged[zone.id] = zone;
     }
 
-    final features = merged.values.map(_toFeature).toList();
+    final features = merged.values.map(ZoneGeoJson.encodeFeature).toList();
 
-    final version = DateTime.now().toUtc().toIso8601String();
+    final now = DateTime.now().toUtc();
+    final version = now.toIso8601String();
+    final aipCheckedAt = _bundled.aipCheckedAt.toUtc();
+    final updatedAt = aipCheckedAt.isBefore(now) ? aipCheckedAt : now;
     final collection = {
       'type': 'FeatureCollection',
       'name': 'argentina_drone_zones',
       'version': version,
+      'dataUpdatedAt': updatedAt.toIso8601String(),
       'features': features,
     };
-    const encoder = JsonEncoder.withIndent('  ');
-    final body = encoder.convert(collection);
+    final body = jsonEncode(collection);
 
     final file = File(outputPath);
     await file.parent.create(recursive: true);
@@ -68,55 +78,5 @@ class ZoneIngestService {
     );
 
     return version;
-  }
-
-  Map<String, Object?> _toFeature(ZoneData zone) {
-    final properties = <String, Object?>{
-      'id': zone.id,
-      'name': zone.name,
-      'categoryId': zone.categoryId,
-      'radiusMeters': zone.radiusMeters,
-      'allowedPermissionIds': zone.allowedPermissionIds.toList(),
-      'details': zone.details,
-    };
-    _putIfNotNull(properties, 'lowerLimitMetersAgl', zone.lowerLimitMetersAgl);
-    _putIfNotNull(properties, 'upperLimitMetersAgl', zone.upperLimitMetersAgl);
-    _putIfNotNull(properties, 'lowerLimitMetersMsl', zone.lowerLimitMetersMsl);
-    _putIfNotNull(properties, 'upperLimitMetersMsl', zone.upperLimitMetersMsl);
-
-    return {
-      'type': 'Feature',
-      'properties': properties,
-      'geometry': {
-        'type': 'Point',
-        'coordinates': [zone.longitude, zone.latitude],
-      },
-    };
-  }
-
-  void _putIfNotNull(
-    Map<String, Object?> target,
-    String key,
-    double? value,
-  ) {
-    if (value != null) target[key] = value;
-  }
-
-  Future<List<ZoneData>> _safeMadhel() async {
-    try {
-      return await _madhel.fetchZones();
-    } on Object {
-      return const [];
-    }
-  }
-
-  Future<List<ZoneData>> _safeOpenAip() async {
-    final client = _openaip;
-    if (client == null) return const [];
-    try {
-      return await client.fetchZones();
-    } on Object {
-      return const [];
-    }
   }
 }

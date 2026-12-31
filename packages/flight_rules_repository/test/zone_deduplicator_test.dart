@@ -13,7 +13,7 @@ void main() {
         latitude: -34.61,
         longitude: -58.36,
         radiusMeters: 20000,
-        allowedPermissionIds: ZonePermissionIds.controlledAirspace,
+        allowedPermissionIds: ZonePermissionIds.siteClearanceOnly,
         details: 'test',
       );
       const heliport = ZoneData(
@@ -23,7 +23,7 @@ void main() {
         latitude: -34.6105,
         longitude: -58.362,
         radiusMeters: 2000,
-        allowedPermissionIds: ZonePermissionIds.controlledAirspace,
+        allowedPermissionIds: ZonePermissionIds.siteClearanceOnly,
         details: 'test',
       );
 
@@ -42,7 +42,7 @@ void main() {
         latitude: -34.55,
         longitude: -58.41,
         radiusMeters: 9000,
-        allowedPermissionIds: ZonePermissionIds.controlledAirspace,
+        allowedPermissionIds: ZonePermissionIds.siteClearanceOnly,
         details: 'bundled',
       );
       const live = ZoneData(
@@ -52,7 +52,7 @@ void main() {
         latitude: -34.559,
         longitude: -58.416,
         radiusMeters: 9000,
-        allowedPermissionIds: ZonePermissionIds.controlledAirspace,
+        allowedPermissionIds: ZonePermissionIds.siteClearanceOnly,
         details: 'live',
       );
 
@@ -69,7 +69,7 @@ void main() {
         latitude: -34.61,
         longitude: -58.36,
         radiusMeters: 20000,
-        allowedPermissionIds: ZonePermissionIds.controlledAirspace,
+        allowedPermissionIds: ZonePermissionIds.siteClearanceOnly,
         details: 'test',
       );
       const casaRosada = ZoneData(

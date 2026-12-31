@@ -1,141 +1,109 @@
+import 'dart:math' as math;
+
 import 'package:test/test.dart';
+import 'package:zones_api_client/src/aerodrome_runways.g.dart';
+import 'package:zones_api_client/src/geo.dart';
 import 'package:zones_api_client/src/madhel_zone_mapper.dart';
+import 'package:zones_api_client/src/models/zone_data.dart';
 import 'package:zones_api_client/src/zone_permission_ids.dart';
 
+Map<String, dynamic> _entry(String localId, String name) => {
+      'local_identifier': localId,
+      'human_readable_identifier': name,
+      'the_geom': {
+        'geometry': {
+          'coordinates': [-58.4, -34.5],
+        },
+      },
+    };
+
+/// Every point of the outline is 5 km from the nearest threshold.
+void _expectFiveKmFromThresholds(ZoneData zone, String localId) {
+  final thresholds = aerodromeThresholds[localId]!.points;
+  final distances = [
+    for (final point in zone.boundary!.single.single)
+      thresholds
+          .map((threshold) => Geo.distanceMeters(threshold, point))
+          .reduce(math.min),
+  ];
+  expect(distances, everyElement(closeTo(5000, 3)));
+}
+
 void main() {
-  group('MadhelZoneMapper', () {
-    test('maps controlled international aerodrome', () {
-      final zone = MadhelZoneMapper.fromListEntry({
-        'local_identifier': 'AER',
-        'human_readable_identifier':
-            'BUENOS AIRES / AEROPARQUE J. NEWBERY - (AER / SABE) - DRCE - '
-                'PÚBLICO CONTROLADO INTERNACIONAL',
-        'the_geom': {
-          'geometry': {
-            'coordinates': [-58.4163888888889, -34.5588888888889],
-          },
-        },
+  group(MadhelZoneMapper, () {
+    group('fromListEntry', () {
+      test('covers 5 km from the runway ends of an uncontrolled aerodrome', () {
+        final zone = MadhelZoneMapper.fromListEntry(
+          _entry('ACM', 'LA CURA MALAL - (ACM) - DRCE - PRIVADO NO CONTROLADO'),
+        ).single;
+
+        expect(zone.id, 'madhel_ACM');
+        expect(zone.categoryId, 'restricted');
+        _expectFiveKmFromThresholds(zone, 'ACM');
+        expect(zone.hasVerticalLimits, isFalse);
+        expect(zone.allowedPermissionIds, ZonePermissionIds.siteClearanceOnly);
       });
 
-      expect(zone, isNotNull);
-      expect(zone!.id, 'madhel_AER');
-      expect(zone.categoryId, 'controlled_airspace');
-      expect(zone.radiusMeters, 9000);
-      expect(zone.allowedPermissionIds, ZonePermissionIds.controlledAirspace);
-    });
+      test('applies the same distance to a controlled aerodrome', () {
+        final zone = MadhelZoneMapper.fromListEntry(
+          _entry('AER', 'AEROPARQUE - (AER / SABE) - PÚBLICO CONTROLADO'),
+        ).single;
 
-    test('maps uncontrolled aerodrome as restricted', () {
-      final zone = MadhelZoneMapper.fromListEntry({
-        'local_identifier': 'ACM',
-        'human_readable_identifier':
-            'ARRECIFES / LA CURA MALAL - (ACM) - DRCE - PRIVADO NO CONTROLADO',
-        'the_geom': {
-          'geometry': {
-            'coordinates': [-60.1417, -34.07574],
-          },
-        },
+        expect(zone.categoryId, 'controlled_airspace');
+        _expectFiveKmFromThresholds(zone, 'AER');
+        expect(zone.details, contains('publicados en la AIP'));
+        expect(zone.allowedPermissionIds, ZonePermissionIds.siteClearanceOnly);
       });
 
-      expect(zone, isNotNull);
-      expect(zone!.categoryId, 'restricted');
-      expect(zone.radiusMeters, 2500);
-      expect(zone.allowedPermissionIds, ZonePermissionIds.controlledAirspace);
-    });
-
-    test('maps heliport with smaller radius', () {
-      final zone = MadhelZoneMapper.fromListEntry({
-        'local_identifier': 'HAC',
-        'human_readable_identifier':
-            'ALPA CORRAL / HELIPUERTO JUAN Y LUCI - (HAC) - DRNO - '
-                'PRIVADO NO CONTROLADO',
-        'the_geom': {
-          'geometry': {
-            'coordinates': [-66.0, -34.0],
-          },
-        },
+      test('adds a margin when the runway is not known', () {
+        final zone = MadhelZoneMapper.fromListEntry(
+          _entry('ZZZ', 'TEST - (ZZZ) - PRIVADO NO CONTROLADO'),
+        ).single;
+        expect(zone.radiusMeters, 5850);
+        expect(zone.boundary, isNull);
+        expect(zone.details, contains('no figura en ninguna fuente'));
       });
 
-      expect(zone, isNotNull);
-      expect(zone!.categoryId, 'controlled_airspace');
-      expect(zone.radiusMeters, 2000);
-      expect(zone.allowedPermissionIds, ZonePermissionIds.controlledAirspace);
-    });
+      test('maps a heliport to 1 NM, and to 2 NM above 150 ft', () {
+        final zones = MadhelZoneMapper.fromListEntry(
+          _entry('HNP', 'HOSPITAL GARRAHAN - (HNP) - PÚBLICO NO CONTROLADO'),
+        );
 
-    test('does not treat hospital HNP code as heliport', () {
-      final zone = MadhelZoneMapper.fromListEntry({
-        'local_identifier': 'HNP',
-        'human_readable_identifier':
-            'BUENOS AIRES / HOSPITAL NAC. DE PEDIATRÍA J. GARRAHAN - (HNP) - '
-                'DRCE - PÚBLICO NO CONTROLADO (ELEVADO DE USO SANITARIO)',
-        'the_geom': {
-          'geometry': {
-            'coordinates': [-58.381, -34.642],
-          },
-        },
+        expect(zones.map((z) => z.id), ['madhel_HNP', 'madhel_HNP_outer']);
+        final [inner, outer] = zones;
+        expect(inner.radiusMeters, 1852);
+        expect(inner.hasVerticalLimits, isFalse);
+        expect(outer.radiusMeters, 3704);
+        expect(outer.lowerLimitMetersAgl, closeTo(45.72, 0.001));
       });
 
-      expect(zone, isNotNull);
-      expect(zone!.categoryId, 'restricted');
-      expect(zone.radiusMeters, 2500);
-    });
-
-    test('does not treat FIR region code DRCE as controlled airspace', () {
-      expect(
-        MadhelZoneMapper.fromListEntry({
-          'local_identifier': 'HBM',
-          'human_readable_identifier':
-              'BUENOS AIRES / MADERO - (HBM) - DRCE - PRIVADO '
-                  '[** HLP CERRADO (CLSD) **]',
-          'the_geom': {
-            'geometry': {
-              'coordinates': [-58.36, -34.61],
-            },
-          },
-        }),
-        isNull,
-      );
-    });
-
-    test('skips closed aerodromes marked CLSD', () {
-      expect(
-        MadhelZoneMapper.fromListEntry({
-          'local_identifier': 'XYZ',
-          'human_readable_identifier': 'TEST / HELIPUERTO - CLSD',
-          'the_geom': {
-            'geometry': {
-              'coordinates': [-58.0, -34.0],
-            },
-          },
-        }),
-        isNull,
-      );
-    });
-
-    test('DRCE alone maps to restricted not controlled', () {
-      final zone = MadhelZoneMapper.fromListEntry({
-        'local_identifier': 'HDA',
-        'human_readable_identifier':
-            'BUENOS AIRES / DÁRSENA SUR - (HDA) - DRCE - PÚBLICO NO CONTROLADO',
-        'the_geom': {
-          'geometry': {
-            'coordinates': [-58.36, -34.62],
-          },
-        },
+      test('treats an aerodrome whose code starts with H as an aerodrome', () {
+        final zones = MadhelZoneMapper.fromListEntry(
+          _entry('HDS', 'HENDERSON - (HDS) - DRCE - PÚBLICO NO CONTROLADO'),
+        );
+        expect(zones.single.radiusMeters, greaterThan(5000));
       });
 
-      expect(zone, isNotNull);
-      expect(zone!.categoryId, 'restricted');
-      expect(zone.radiusMeters, 2500);
-    });
+      for (final mark in ['CLSD', 'CERRADO', 'INHABILITADO']) {
+        test('skips a site marked $mark', () {
+          expect(
+            MadhelZoneMapper.fromListEntry(
+              _entry('XYZ', 'TEST - [** $mark **]'),
+            ),
+            isEmpty,
+          );
+        });
+      }
 
-    test('returns null when coordinates are missing', () {
-      expect(
-        MadhelZoneMapper.fromListEntry({
-          'local_identifier': 'BAD',
-          'human_readable_identifier': 'Bad entry',
-        }),
-        isNull,
-      );
+      test('skips an entry without coordinates', () {
+        expect(
+          MadhelZoneMapper.fromListEntry({
+            'local_identifier': 'BAD',
+            'human_readable_identifier': 'Bad entry',
+          }),
+          isEmpty,
+        );
+      });
     });
   });
 }

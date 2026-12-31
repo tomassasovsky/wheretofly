@@ -32,13 +32,13 @@ void main() {
     });
 
     test('circles includes highlighted assessment zones', () {
-      const assessment = FlightAssessment(
+      final assessment = FlightAssessment(
         permission: PermissionLevel.recreational,
         modality: FlightModality.vlos,
-        verdict: FlightVerdict.notAllowed,
+        status: VerdictStatus.blocked,
         modalityAllowed: true,
         altitudeRange: AltitudeRange.openCategoryDefault,
-        zones: [zone],
+        zones: const [zone],
       );
       final state = MapState(
         zones: const [zone],

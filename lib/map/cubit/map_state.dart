@@ -7,6 +7,8 @@ class MapState extends Equatable {
     this.modality = FlightModality.vlos,
     this.altitudeRange = AltitudeRange.openCategoryDefault,
     this.zones = const [],
+    this.zonesDate,
+    this.zonesAreOutdated = false,
     this.selectedPoint,
     this.assessment,
   });
@@ -23,6 +25,12 @@ class MapState extends Equatable {
   /// All zones to draw on the map.
   final List<FlyZone> zones;
 
+  /// When [zones] were last checked against their sources, if known.
+  final DateTime? zonesDate;
+
+  /// Whether [zones] are too old to support a clear answer.
+  final bool zonesAreOutdated;
+
   /// The point the user tapped to check (if any).
   final LatLng? selectedPoint;
 
@@ -34,6 +42,8 @@ class MapState extends Equatable {
     FlightModality? modality,
     AltitudeRange? altitudeRange,
     List<FlyZone>? zones,
+    DateTime? zonesDate,
+    bool? zonesAreOutdated,
     LatLng? selectedPoint,
     FlightAssessment? assessment,
     bool clearSelection = false,
@@ -43,6 +53,8 @@ class MapState extends Equatable {
       modality: modality ?? this.modality,
       altitudeRange: altitudeRange ?? this.altitudeRange,
       zones: zones ?? this.zones,
+      zonesDate: zonesDate ?? this.zonesDate,
+      zonesAreOutdated: zonesAreOutdated ?? this.zonesAreOutdated,
       selectedPoint:
           clearSelection ? null : (selectedPoint ?? this.selectedPoint),
       assessment: clearSelection ? null : (assessment ?? this.assessment),
@@ -55,6 +67,8 @@ class MapState extends Equatable {
         modality,
         altitudeRange,
         zones,
+        zonesDate,
+        zonesAreOutdated,
         selectedPoint,
         assessment,
       ];

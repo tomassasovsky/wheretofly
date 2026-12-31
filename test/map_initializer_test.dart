@@ -39,14 +39,14 @@ void main() {
     );
   });
 
-  test('tileUrlTemplateFor uses CARTO raster defaults', () {
+  test('tileUrlTemplateFor picks the IGN style for each brightness', () {
     expect(
       MapConfig.tileUrlTemplateFor(Brightness.light),
-      MapConfig.cartoVoyagerTileUrl,
+      contains('mapabase_gris'),
     );
     expect(
       MapConfig.tileUrlTemplateFor(Brightness.dark),
-      MapConfig.cartoDarkMatterTileUrl,
+      contains('argenmap_oscuro'),
     );
   });
 }

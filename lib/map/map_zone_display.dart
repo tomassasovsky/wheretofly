@@ -13,6 +13,9 @@ abstract final class MapZoneDisplay {
   // Below the urban threshold (country/region view) hide only the smallest
   // footprints so the map stays readable; everything else is drawn.
   static const wideZoomMinRadiusMeters = 2000;
+  // Restricted zones smaller than this, mostly public buildings and police
+  // stations, must not push larger sites out of the drawing limit.
+  static const smallSiteRadiusMeters = 1000;
 
   static bool isMadhelAerodrome(FlyZone zone) => zone.id.startsWith('madhel_');
 
@@ -70,10 +73,7 @@ abstract final class MapZoneDisplay {
 
   static bool _alwaysDraw(FlyZone zone) {
     return switch (zone.category) {
-      ZoneCategory.prohibited ||
-      ZoneCategory.nationalPark ||
-      ZoneCategory.sensitiveInfrastructure =>
-        true,
+      ZoneCategory.prohibited || ZoneCategory.nationalPark => true,
       _ => false,
     };
   }
@@ -152,10 +152,13 @@ abstract final class MapZoneDisplay {
     if (zone.permissionsThatAllowFlight.isEmpty) return 100;
     return switch (zone.category) {
       ZoneCategory.prohibited => 90,
-      ZoneCategory.sensitiveInfrastructure => 80,
       ZoneCategory.nationalPark => 70,
       ZoneCategory.controlledAirspace => 60,
-      ZoneCategory.restricted => 50,
+      // Thousands of single buildings, sites and power lines: drawn after the
+      // rest, largest first.
+      ZoneCategory.restricted =>
+        zone.radiusMeters < smallSiteRadiusMeters ? 40 : 50,
+      ZoneCategory.sensitiveInfrastructure => 40,
       ZoneCategory.open => 10,
     };
   }
