@@ -94,6 +94,11 @@ const _otherBuildings = {
 /// Casa Rosada, Congreso de la Nación and Quinta de Olivos.
 const _stateSites = {2337969, 2468981, 9677674};
 
+/// Listed as in use, but closed. La Tablada, in OpenStreetMap and the IGN: the
+/// regiment moved to Pigüé in 1995; part of the site is a shopping centre and
+/// the rest is abandoned.
+const _closedSites = {'site_r5408889', 'site_ign_military_210'};
+
 enum _Kind {
   military('Instalación militar'),
   security('Fuerza de seguridad'),
@@ -168,7 +173,8 @@ Future<void> main() async {
     );
     final byId = {
       for (final element in osm)
-        if (_parseOsm(element) case final site?)
+        if (_parseOsm(element) case final site?
+            when !_closedSites.contains(site.id))
           site.id: _withBuilding(site, buildings, withinMeters: _facadeMeters),
     };
     final sites = _withoutNested(byId.values.toList());
@@ -186,7 +192,9 @@ Future<void> main() async {
     ]) {
       for (final feature in features) {
         final site = _parseIgn(kind, feature);
-        if (site != null && !_isKnown(site, sites.take(fromOsm))) {
+        if (site != null &&
+            !_closedSites.contains(site.id) &&
+            !_isKnown(site, sites.take(fromOsm))) {
           onlyInIgn.add(site);
         }
       }
