@@ -60,7 +60,11 @@ abstract final class MapZoneDisplay {
     Set<String> highlightIds,
   ) {
     if (highlightIds.contains(zone.id)) return true;
-    if (isMadhelAerodrome(zone)) return true;
+    // The wider ring around an aerodrome repeats its place. At country zoom the
+    // inner zone is enough.
+    if (isMadhelAerodrome(zone)) {
+      return !zone.id.endsWith('_outer') || !_isWideZoom(zoom);
+    }
     if (_alwaysDraw(zone)) return true;
 
     // Only thin out the smallest footprints at country/region zoom; from the

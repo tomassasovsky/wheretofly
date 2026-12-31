@@ -5,14 +5,14 @@ import 'package:where_to_fly/map/map_overlay_policy.dart';
 void main() {
   const searchWithResults = MapSearchState(showResults: true);
 
-  test('only one legend when both toggles are on', () {
+  test('the zone legend includes the wind scale, so only one shows', () {
     expect(
       MapOverlayPolicy.showWindLegend(
         windLegendToggleOn: true,
         legendToggleOn: true,
         search: const MapSearchState(),
       ),
-      isTrue,
+      isFalse,
     );
     expect(
       MapOverlayPolicy.showZoneLegend(
@@ -20,7 +20,7 @@ void main() {
         windLegendToggleOn: true,
         search: const MapSearchState(),
       ),
-      isFalse,
+      isTrue,
     );
   });
 

@@ -1,6 +1,6 @@
 import 'dart:math' show Point;
 
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:where_to_fly/map/map_initializer.dart';
 import 'package:where_to_fly/map/map_layout.dart';

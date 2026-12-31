@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:where_to_fly/app/app_mode.dart';
 import 'package:where_to_fly/app/router/app_routes.dart';

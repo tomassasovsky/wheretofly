@@ -1,41 +1,67 @@
-import 'package:flutter/widgets.dart';
+import 'dart:math' as math;
 
-/// Shared layout constants for map overlay positioning.
+import 'package:flutter/widgets.dart';
+import 'package:where_to_fly/theme/app_tokens.dart';
+
+/// Positions of the controls that float over the map.
 abstract final class MapLayout {
-  /// Clears the floating search bar.
+  /// Space between the edge of the screen and the controls.
+  static const margin = 12.0;
+
+  /// Clears the search bar, at the default text size.
   static const topOverlayInset = 76.0;
 
-  /// Padding below the config bar inside the bottom [SafeArea].
-  static const configBarBottomPadding = 12.0;
+  /// Most of the height that the sheet can take before it is opened, so part
+  /// of the map stays in view.
+  static const closedSheetShare = 0.66;
 
-  /// Approximate height of the bottom config bar content.
-  static const configBarContentHeight = 56.0;
+  /// Largest text over the map. Beyond this the search bar, the messages and
+  /// the map key would cover the map. The sheet, the search results and every
+  /// other screen follow the text size of the phone without this limit.
+  static const maxOverlayTextScale = 1.6;
 
-  /// Gap between the config bar and the zone detail fly-result card.
-  static const detailAboveChromeGap = 12.0;
+  /// Height of the sheet while no point is selected, roughly. Used only to
+  /// choose how far the map can zoom out.
+  static const restingSheetHeight = 230.0;
 
-  /// Gap between the config bar and the right FAB column.
-  static const fabAboveConfigBar = 18.0;
+  /// Width of the panel beside the map on a wide screen.
+  static const sidePanelWidth = 380.0;
 
-  /// Total height of the bottom config bar including home-indicator padding.
-  static double configBarStackHeight(BuildContext context) {
-    return MediaQuery.paddingOf(context).bottom +
-        configBarBottomPadding +
-        configBarContentHeight;
+  static bool isWide(BuildContext context) =>
+      MediaQuery.sizeOf(context).width >= AppSize.wideLayout;
+
+  /// Clears the search bar, which grows with the text size.
+  static double topInset(BuildContext context) {
+    final barHeight = MediaQuery.textScalerOf(context)
+            .clamp(maxScaleFactor: maxOverlayTextScale)
+            .scale(22) +
+        26;
+    return topOverlayInset + math.max(0, barHeight - AppSize.mapControl);
   }
 
-  /// `Positioned.bottom` for the zone detail fly-result card.
-  static double zoneDetailBottom(BuildContext context) {
-    return configBarStackHeight(context) + detailAboveChromeGap;
-  }
+  /// Space on the right of the messages. With large text they are tall enough
+  /// to reach the map buttons, so they stay beside them.
+  static double messagesInset(BuildContext context) =>
+      MediaQuery.textScalerOf(context).scale(10) > 12
+          ? AppSize.mapControl + AppSpacing.xs
+          : 0;
 
-  /// `Positioned.bottom` for the right FAB column.
-  static double fabColumnBottom(BuildContext context) {
-    return configBarStackHeight(context) + fabAboveConfigBar;
-  }
-
-  /// Bottom padding for the map camera and tile layers.
-  static double mapCameraBottomInset(BuildContext context) {
-    return fabColumnBottom(context) + 32;
+  /// Part of the map that is covered while no point is selected.
+  static EdgeInsets restingPadding(BuildContext context) {
+    final safe = MediaQuery.paddingOf(context);
+    if (isWide(context)) {
+      return EdgeInsets.fromLTRB(
+        safe.left + sidePanelWidth + margin * 2,
+        safe.top + margin,
+        safe.right + margin,
+        safe.bottom + margin,
+      );
+    }
+    return EdgeInsets.fromLTRB(
+      margin,
+      safe.top + topInset(context),
+      margin,
+      safe.bottom + restingSheetHeight,
+    );
   }
 }

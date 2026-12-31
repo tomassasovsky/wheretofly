@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:social_repository/social_repository.dart';
 import 'package:where_to_fly/l10n/gen/app_localizations.dart';
+import 'package:where_to_fly/l10n/localizations_delegates.dart';
 import 'package:where_to_fly/social/view/widgets/reel_feed_item.dart';
 
 void main() {
@@ -22,12 +23,10 @@ void main() {
 
   Future<void> pump(WidgetTester tester, SocialPost post) async {
     await tester.pumpWidget(
-      MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+      CupertinoApp(
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
-          body: ReelFeedItem(post: post, isActive: false),
-        ),
+        home: ReelFeedItem(post: post, isActive: false),
       ),
     );
     // Single pump only — Image.network's loading spinner never settles.

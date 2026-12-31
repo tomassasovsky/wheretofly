@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:messaging_repository/messaging_repository.dart';
 import 'package:social_repository/social_repository.dart';
@@ -6,7 +7,8 @@ import 'package:where_to_fly/app/router/app_routes.dart';
 import 'package:where_to_fly/l10n/gen/app_localizations.dart';
 import 'package:where_to_fly/social/cubit/profile_cubit.dart';
 import 'package:where_to_fly/social/view/widgets/profile_media_grid.dart';
-import 'package:where_to_fly/theme/app_snack_bar.dart';
+import 'package:where_to_fly/ui/ui.dart';
+import 'package:where_to_fly/weather/weather_alerts_section.dart';
 
 /// Public pilot profile and posts.
 class ProfilePage extends StatelessWidget {
@@ -43,132 +45,91 @@ class _ProfileView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
+    return BlocBuilder<ProfileCubit, ProfileState>(
+      builder: (context, state) {
+        final profile = state.profile;
+        final loaded = state.status == ProfileStatus.loaded && profile != null;
+        return AppPage(
+          title: loaded ? profile.displayName : '@$handle',
+          showBack: !isOwnProfile,
+          onRefresh: () => context.read<ProfileCubit>().load(),
+          trailing: isOwnProfile
+              ? AppIconButton(
+                  icon: CupertinoIcons.gear,
+                  label: l10n.settings,
+                  onPressed: () => unawaited(
+                    const SettingsRoute().push<void>(context),
+                  ),
+                )
+              : null,
+          children: [
+            if (loaded)
+              ..._loaded(context, state, profile)
+            else if (state.status == ProfileStatus.error)
+              AppStateView(
+                icon: CupertinoIcons.person_crop_circle_badge_exclam,
+                title: l10n.socialProfileLoadFailed,
+                actionLabel: l10n.retry,
+                onAction: () => unawaited(context.read<ProfileCubit>().load()),
+              )
+            else
+              const Padding(
+                padding: EdgeInsets.only(top: 80),
+                child: AppLoadingView(),
+              ),
+          ],
+        );
+      },
+    );
+  }
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          isOwnProfile ? l10n.navProfile : '@$handle',
-          style: theme.textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        centerTitle: false,
-        actions: [
-          if (isOwnProfile)
-            IconButton(
-              tooltip: l10n.settings,
-              icon: const Icon(Icons.settings_outlined),
-              onPressed: () => const SettingsRoute().push<void>(context),
+  List<Widget> _loaded(
+    BuildContext context,
+    ProfileState state,
+    SocialProfile profile,
+  ) {
+    final l10n = AppLocalizations.of(context);
+    final text = context.text;
+    return [
+      Row(
+        children: [
+          AppAvatar(name: profile.displayName, size: 64),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('@${profile.handle}', style: text.headline),
+                Text(
+                  '${l10n.socialPosts}: ${state.posts.length}',
+                  style: text.footnote,
+                ),
+              ],
             ),
+          ),
         ],
       ),
-      body: BlocBuilder<ProfileCubit, ProfileState>(
-        builder: (context, state) {
-          switch (state.status) {
-            case ProfileStatus.loading:
-              return const Center(child: CircularProgressIndicator());
-            case ProfileStatus.error:
-              return Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Text(
-                    state.errorMessage == 'profile_load_failed'
-                        ? l10n.socialProfileLoadFailed
-                        : (state.errorMessage ?? l10n.socialProfileLoadFailed),
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-              );
-            case ProfileStatus.loaded:
-              final profile = state.profile!;
-              return ListView(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-                children: [
-                  Row(
-                    children: [
-                      CircleAvatar(
-                        radius: 36,
-                        backgroundColor: theme.colorScheme.primaryContainer,
-                        child: Text(
-                          profile.displayName.isNotEmpty
-                              ? profile.displayName[0].toUpperCase()
-                              : '?',
-                          style: theme.textTheme.headlineSmall?.copyWith(
-                            color: theme.colorScheme.onPrimaryContainer,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 20),
-                      Expanded(
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          children: [
-                            _StatColumn(
-                              count: state.posts.length.toString(),
-                              label: l10n.socialPosts,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    profile.displayName,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  Text(
-                    '@${profile.handle}',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                  if (profile.bio.isNotEmpty) ...[
-                    const SizedBox(height: 8),
-                    Text(profile.bio),
-                  ],
-                  if (!isOwnProfile) ...[
-                    const SizedBox(height: 16),
-                    _ProfileActions(
-                      profile: profile,
-                      followPending: state.followPending,
-                      onFollow: () => context.read<ProfileCubit>().follow(),
-                      followLabel: profile.requiresApprovalToFollow
-                          ? l10n.socialFollowRequest
-                          : l10n.socialFollow,
-                    ),
-                  ],
-                  if (state.errorMessage != null) ...[
-                    const SizedBox(height: 8),
-                    Text(
-                      state.errorMessage!,
-                      style: TextStyle(color: theme.colorScheme.error),
-                    ),
-                  ],
-                  const SizedBox(height: 24),
-                  Divider(
-                    height: 1,
-                    color: theme.colorScheme.outlineVariant
-                        .withValues(alpha: 0.35),
-                  ),
-                  if (state.posts.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 32),
-                      child: Center(child: Text(l10n.socialProfilePostsEmpty)),
-                    )
-                  else
-                    ProfileMediaGrid(posts: state.posts),
-                ],
-              );
-            case ProfileStatus.initial:
-              return const SizedBox.shrink();
-          }
-        },
-      ),
-    );
+      if (profile.bio.isNotEmpty) Text(profile.bio, style: text.body),
+      if (state.errorMessage != null)
+        AppNotice(tone: AppTone.critical, message: l10n.socialFollowFailed),
+      if (!isOwnProfile)
+        _ProfileActions(
+          profile: profile,
+          followPending: state.followPending,
+          onFollow: () => unawaited(context.read<ProfileCubit>().follow()),
+          followLabel: profile.requiresApprovalToFollow
+              ? l10n.socialFollowRequest
+              : l10n.socialFollow,
+        ),
+      if (state.posts.isEmpty)
+        AppStateView(
+          icon: CupertinoIcons.photo_on_rectangle,
+          title: l10n.socialProfilePostsEmpty,
+        )
+      else
+        ProfileMediaGrid(posts: state.posts),
+      if (isOwnProfile) const WeatherAlertsSection(),
+    ];
   }
 }
 
@@ -206,9 +167,9 @@ class _ProfileActionsState extends State<_ProfileActions> {
       ).push<void>(context);
     } catch (_) {
       if (!mounted) return;
-      context.showAppSnackBar(
+      context.showToast(
         AppLocalizations.of(context).socialMessageOpenFailed,
-        intent: AppSnackBarIntent.error,
+        tone: AppTone.critical,
       );
     } finally {
       if (mounted) setState(() => _messagePending = false);
@@ -217,54 +178,22 @@ class _ProfileActionsState extends State<_ProfileActions> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     return Row(
       children: [
         Expanded(
-          child: FilledButton(
-            onPressed: widget.followPending ? null : widget.onFollow,
-            child: Text(widget.followLabel),
+          child: AppButton(
+            label: widget.followLabel,
+            loading: widget.followPending,
+            onPressed: widget.onFollow,
           ),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: AppSpacing.xs),
         Expanded(
-          child: OutlinedButton(
-            onPressed: _messagePending ? null : _openChat,
-            child: _messagePending
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : Text(l10n.socialMessage),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _StatColumn extends StatelessWidget {
-  const _StatColumn({required this.count, required this.label});
-
-  final String count;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Column(
-      children: [
-        Text(
-          count,
-          style: theme.textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        Text(
-          label,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
+          child: AppButton(
+            label: AppLocalizations.of(context).socialMessage,
+            style: AppButtonStyle.secondary,
+            loading: _messagePending,
+            onPressed: () => unawaited(_openChat()),
           ),
         ),
       ],

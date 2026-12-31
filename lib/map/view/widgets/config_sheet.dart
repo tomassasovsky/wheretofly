@@ -1,196 +1,226 @@
+import 'dart:async';
+
 import 'package:flight_rules_repository/flight_rules_repository.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:where_to_fly/app/router/app_routes.dart';
 import 'package:where_to_fly/l10n/gen/app_localizations.dart';
 import 'package:where_to_fly/l10n/localized_labels.dart';
 import 'package:where_to_fly/map/cubit/map_cubit.dart';
+import 'package:where_to_fly/map/cubit/map_search_cubit.dart';
+import 'package:where_to_fly/map/height_advice.dart';
+import 'package:where_to_fly/map/verdict_style.dart';
+import 'package:where_to_fly/map/verdict_summary.dart';
+import 'package:where_to_fly/map/zone_name_display.dart';
+import 'package:where_to_fly/ui/ui.dart';
 
-/// Bottom sheet to configure the held permission and intended flight modality.
-/// Selections update the [MapCubit] live and are persisted.
+/// Opens the sheet to set the permit, type of flight and altitude. Changes
+/// apply at once and are saved.
 Future<void> showConfigSheet(BuildContext context) {
-  final cubit = context.read<MapCubit>();
-  return showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    showDragHandle: true,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-    ),
-    builder: (_) => BlocProvider.value(
-      value: cubit,
-      child: const _ConfigSheet(),
+  final mapCubit = context.read<MapCubit>();
+  final searchCubit = context.read<MapSearchCubit>();
+  return showAppSheet<void>(
+    context,
+    builder: (_, controller) => MultiBlocProvider(
+      providers: [
+        BlocProvider.value(value: mapCubit),
+        BlocProvider.value(value: searchCubit),
+      ],
+      child: _ConfigSheet(controller: controller),
     ),
   );
 }
 
 class _ConfigSheet extends StatelessWidget {
-  const _ConfigSheet();
+  const _ConfigSheet({required this.controller});
+
+  final ScrollController controller;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-
     return BlocBuilder<MapCubit, MapState>(
       builder: (context, state) {
         final cubit = context.read<MapCubit>();
-        final maxAltitude = state.permission.maxPlannedAltitudeMetersAgl;
-        final range = state.altitudeRange;
-        return DraggableScrollableSheet(
-          expand: false,
-          initialChildSize: 0.7,
-          minChildSize: 0.4,
-          maxChildSize: 0.95,
-          builder: (context, scrollController) => ListView(
-            key: const ValueKey('config_sheet_scroll'),
-            controller: scrollController,
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-            children: [
-              _SectionTitle(l10n.yourPermission),
-              for (final level in PermissionLevel.values)
-                _OptionTile(
-                  title: level.l10nLabel(l10n),
-                  subtitle: level.l10nConfigHint(l10n),
-                  selected: state.permission == level,
-                  onTap: () => cubit.selectPermission(level),
+        return AppSheetScaffold(
+          title: l10n.flightSetup,
+          controller: controller,
+          scrollKey: const ValueKey('config_sheet_scroll'),
+          footerColor: switch (state.assessment?.status) {
+            final status? => context.palette.tone(status.tone).solid,
+            null => null,
+          },
+          footer: state.assessment == null ? null : _LiveAnswer(state: state),
+          children: [
+            _AltitudeGroup(state: state),
+            AppGroup(
+              title: l10n.yourPermission,
+              children: [
+                for (final level in PermissionLevel.values)
+                  AppOptionRow(
+                    title: level.l10nLabel(l10n),
+                    subtitle: level.l10nConfigHint(l10n),
+                    selected: state.permission == level,
+                    onSelected: () => cubit.selectPermission(level),
+                  ),
+              ],
+            ),
+            AppGroup(
+              title: l10n.flightModality,
+              children: [
+                for (final modality in FlightModality.values)
+                  AppOptionRow(
+                    title: modality.l10nLabel(l10n),
+                    subtitle: modality.l10nDescription(l10n),
+                    selected: state.modality == modality,
+                    lockedReason:
+                        state.permission.rank < modality.minimumPermission.rank
+                            ? l10n.lockedRequires(
+                                modality.minimumPermission.l10nLabel(l10n),
+                              )
+                            : null,
+                    onSelected: () => cubit.selectModality(modality),
+                  ),
+              ],
+            ),
+            AppGroup(
+              footer: l10n.guidanceOnly,
+              children: [
+                AppRow(
+                  key: const ValueKey('map_resources_link'),
+                  title: l10n.permissionsAndResources,
+                  showChevron: true,
+                  onPressed: () => _openResources(context, state.permission),
                 ),
-              const SizedBox(height: 12),
-              _SectionTitle(l10n.flightModality),
-              for (final modality in FlightModality.values)
-                _OptionTile(
-                  title: modality.l10nLabel(l10n),
-                  subtitle: modality.l10nDescription(l10n),
-                  selected: state.modality == modality,
-                  locked:
-                      state.permission.rank < modality.minimumPermission.rank,
-                  onTap: state.permission.rank < modality.minimumPermission.rank
-                      ? null
-                      : () => cubit.selectModality(modality),
-                ),
-              const SizedBox(height: 12),
-              _SectionTitle(l10n.plannedAltitude),
-              Text(
-                l10n.altitudeRangeMeters(
-                  range.minMetersAgl.round().toString(),
-                  range.maxMetersAgl.round().toString(),
-                ),
-                style: theme.textTheme.titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w600),
-              ),
-              RangeSlider(
-                values: RangeValues(
-                  range.minMetersAgl,
-                  range.maxMetersAgl,
-                ),
-                max: maxAltitude,
-                divisions: maxAltitude.round(),
-                labels: RangeLabels(
-                  l10n.altitudeMeters(range.minMetersAgl.round().toString()),
-                  l10n.altitudeMeters(range.maxMetersAgl.round().toString()),
-                ),
-                onChanged: (values) => cubit.selectAltitudeRange(
-                  values.start,
-                  values.end,
-                ),
-              ),
-              Text(
-                state.permission.isOpenCategoryOnly
-                    ? l10n.plannedAltitudeHintOpen
-                    : l10n.plannedAltitudeHintExtended,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                l10n.tapHint,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: 12),
-              OutlinedButton.icon(
-                key: const ValueKey('map_resources_link'),
-                onPressed: () => ResourcesRoute(
-                  highlight: state.permission.id,
-                ).push<void>(context),
-                icon: const Icon(Icons.help_outline),
-                label: Text(l10n.permissionsAndResources),
-              ),
-            ],
-          ),
+              ],
+            ),
+          ],
         );
       },
     );
   }
-}
 
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Text(
-        text,
-        style: Theme.of(context)
-            .textTheme
-            .titleSmall
-            ?.copyWith(fontWeight: FontWeight.w700),
-      ),
+  /// The page belongs to the app's navigator, below the sheet, so the sheet
+  /// closes first.
+  void _openResources(BuildContext context, PermissionLevel permission) {
+    final navigator = Navigator.of(context, rootNavigator: true)..pop();
+    unawaited(
+      ResourcesRoute(highlight: permission.id).push<void>(navigator.context),
     );
   }
 }
 
-class _OptionTile extends StatelessWidget {
-  const _OptionTile({
-    required this.title,
-    required this.subtitle,
-    required this.selected,
-    required this.onTap,
-    this.locked = false,
-  });
+class _AltitudeGroup extends StatelessWidget {
+  const _AltitudeGroup({required this.state});
 
-  final String title;
-  final String subtitle;
-  final bool selected;
-  final bool locked;
-  final VoidCallback? onTap;
+  final MapState state;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final color = selected ? theme.colorScheme.primary : null;
-    return Card(
-      margin: const EdgeInsets.symmetric(vertical: 4),
-      color: selected
-          ? theme.colorScheme.primaryContainer.withValues(alpha: 0.5)
-          : null,
-      child: ListTile(
-        onTap: onTap,
-        leading: Icon(
-          selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
-          color: color,
-        ),
-        title: Row(
-          children: [
-            Flexible(child: Text(title)),
-            if (locked) ...[
-              const SizedBox(width: 6),
-              Icon(
-                Icons.lock_outline,
-                size: 16,
-                color: theme.colorScheme.error,
+    final l10n = AppLocalizations.of(context);
+    final range = state.altitudeRange;
+    final min = range.minMetersAgl.round();
+    final max = range.maxMetersAgl.round();
+    final assessment = state.assessment;
+    final changesAt = state.heightAdvice?.zone ??
+        (assessment == null ? null : VerdictSummary.of(assessment).zoneAbove);
+
+    return AppGroup(
+      title: l10n.plannedAltitude,
+      footer: state.permission.isOpenCategoryOnly
+          ? l10n.plannedAltitudeHintOpen
+          : l10n.plannedAltitudeHintExtended,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.xs,
+            AppSpacing.sm,
+            AppSpacing.xs,
+            AppSpacing.xxs,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+                child: Text(
+                  l10n.altitudeAboveGround(min, max),
+                  style: context.text.headline.tabular,
+                ),
               ),
+              AppRangeSlider(
+                start: range.minMetersAgl,
+                end: range.maxMetersAgl,
+                max: state.permission.maxPlannedAltitudeMetersAgl,
+                startLabel: l10n.lowestAltitude,
+                endLabel: l10n.highestAltitude,
+                formatValue: (value) =>
+                    l10n.altitudeMeters(value.round().toString()),
+                onChanged: context.read<MapCubit>().selectAltitudeRange,
+              ),
+              if (changesAt case final zone?)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.xs,
+                    0,
+                    AppSpacing.xs,
+                    AppSpacing.sm,
+                  ),
+                  child: Text(
+                    l10n.answerChangesAt(
+                      HeightAdvice.startOf(zone),
+                      ZoneNameDisplay.label(l10n, zone),
+                    ),
+                    style: context.text.callout,
+                  ),
+                ),
             ],
-          ],
+          ),
         ),
-        subtitle: Text(subtitle),
+      ],
+    );
+  }
+}
+
+/// The answer for the selected point, updated while the flight changes.
+class _LiveAnswer extends StatelessWidget {
+  const _LiveAnswer({required this.state});
+
+  final MapState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final status = state.assessment!.status;
+    final colors = context.palette.tone(status.tone);
+    final text = context.text;
+    final place = context.select<MapSearchCubit, String?>(
+      (cubit) => cubit.state.placeLabel,
+    );
+    return Semantics(
+      liveRegion: true,
+      container: true,
+      child: Row(
+        children: [
+          Icon(status.icon, size: 24, color: colors.onSolid),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  status.headline(l10n),
+                  style: text.headline.copyWith(color: colors.onSolid),
+                ),
+                Text(
+                  l10n.withThisFlight(place ?? l10n.selectedPoint),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.footnote.copyWith(color: colors.onSolid),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

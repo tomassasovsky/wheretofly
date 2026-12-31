@@ -1,8 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:social_repository/social_repository.dart';
 import 'package:where_to_fly/l10n/gen/app_localizations.dart';
+import 'package:where_to_fly/l10n/localizations_delegates.dart';
 import 'package:where_to_fly/social/view/widgets/post_card.dart';
+import 'package:where_to_fly/social/view/widgets/verdict_pill.dart';
 
 void main() {
   SocialPost postWith(Map<String, dynamic>? snapshot) => SocialPost(
@@ -15,10 +17,10 @@ void main() {
 
   Future<void> pump(WidgetTester tester, SocialPost post) async {
     await tester.pumpWidget(
-      MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+      CupertinoApp(
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(body: PostCard(post: post)),
+        home: PostCard(post: post),
       ),
     );
     await tester.pumpAndSettle();
@@ -62,6 +64,6 @@ void main() {
   testWidgets('no snapshot hides the verdict chip', (tester) async {
     await pump(tester, postWith(null));
     expect(find.text('Verdict unavailable'), findsNothing);
-    expect(find.byIcon(Icons.flight_takeoff), findsNothing);
+    expect(find.byType(VerdictPill), findsNothing);
   });
 }

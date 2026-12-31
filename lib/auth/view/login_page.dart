@@ -1,9 +1,12 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:where_to_fly/app/router/app_routes.dart';
 import 'package:where_to_fly/auth/auth_cubit.dart';
 import 'package:where_to_fly/auth/auth_navigation.dart';
+import 'package:where_to_fly/auth/view/auth_form.dart';
 import 'package:where_to_fly/l10n/gen/app_localizations.dart';
+import 'package:where_to_fly/ui/ui.dart';
 
 /// Email/password login screen.
 class LoginPage extends StatefulWidget {
@@ -31,68 +34,66 @@ class _LoginPageState extends State<LoginPage> {
     navigateAfterAuthentication(context);
   }
 
+  void _submit() => unawaited(
+        context.read<AuthCubit>().login(
+              email: _emailController.text.trim(),
+              password: _passwordController.text,
+            ),
+      );
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.authLoginTitle)),
-      body: BlocConsumer<AuthCubit, AuthState>(
-        listenWhen: (previous, current) =>
-            current.isAuthenticated && !previous.isAuthenticated,
-        listener: (context, state) => _navigateAway(),
-        builder: (context, state) {
-          return ListView(
-            padding: const EdgeInsets.all(20),
-            children: [
-              TextField(
-                controller: _emailController,
-                keyboardType: TextInputType.emailAddress,
-                decoration: InputDecoration(labelText: l10n.authEmail),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _passwordController,
-                obscureText: true,
-                decoration: InputDecoration(labelText: l10n.authPassword),
-              ),
-              if (state.errorMessage != null) ...[
-                const SizedBox(height: 12),
-                Text(
-                  state.errorMessage == 'auth_login_failed'
-                      ? l10n.authLoginFailed
-                      : state.errorMessage!,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
-                ),
-              ],
-              const SizedBox(height: 20),
-              FilledButton(
-                onPressed: state.isLoading || state.isAuthenticated
-                    ? null
-                    : () => context.read<AuthCubit>().login(
-                          email: _emailController.text.trim(),
-                          password: _passwordController.text,
-                        ),
-                child: state.isLoading
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : Text(l10n.authLogIn),
-              ),
-              TextButton(
-                onPressed: () => openSignUp(context),
-                child: Text(l10n.authSignUpPrompt),
-              ),
-              TextButton(
-                key: const ValueKey('auth_continue_without_account'),
-                onPressed: () => const MapTabRoute().replace(context),
-                child: Text(l10n.authContinueWithoutAccount),
-              ),
-            ],
-          );
-        },
-      ),
+    return BlocConsumer<AuthCubit, AuthState>(
+      listenWhen: (previous, current) =>
+          current.isAuthenticated && !previous.isAuthenticated,
+      listener: (context, state) => _navigateAway(),
+      builder: (context, state) {
+        final canSubmit = !state.isLoading && !state.isAuthenticated;
+        return AuthForm(
+          title: l10n.authLoginTitle,
+          error: switch (state.errorMessage) {
+            null => null,
+            'auth_login_failed' => l10n.authLoginFailed,
+            final message => message,
+          },
+          submitLabel: l10n.authLogIn,
+          loading: state.isLoading,
+          onSubmit: canSubmit ? _submit : null,
+          fields: [
+            AppTextField(
+              controller: _emailController,
+              label: l10n.authEmail,
+              keyboardType: TextInputType.emailAddress,
+              textInputAction: TextInputAction.next,
+              autocorrect: false,
+              autofillHints: const [AutofillHints.email],
+            ),
+            AppTextField(
+              controller: _passwordController,
+              label: l10n.authPassword,
+              obscureText: true,
+              autocorrect: false,
+              textInputAction: TextInputAction.done,
+              autofillHints: const [AutofillHints.password],
+              onSubmitted: canSubmit ? (_) => _submit() : null,
+            ),
+          ],
+          secondary: [
+            AppButton(
+              label: l10n.authSignUpPrompt,
+              style: AppButtonStyle.secondary,
+              onPressed: () => openSignUp(context),
+            ),
+            AppButton(
+              key: const ValueKey('auth_continue_without_account'),
+              label: l10n.authContinueWithoutAccount,
+              style: AppButtonStyle.plain,
+              onPressed: () => const MapTabRoute().replace(context),
+            ),
+          ],
+        );
+      },
     );
   }
 }

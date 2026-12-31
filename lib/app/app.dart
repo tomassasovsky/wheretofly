@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:auth_repository/auth_repository.dart';
 import 'package:flight_rules_repository/flight_rules_repository.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geocoding_repository/geocoding_repository.dart';
 import 'package:go_router/go_router.dart';
@@ -18,10 +18,11 @@ import 'package:where_to_fly/app/router/root_navigator_key.dart';
 import 'package:where_to_fly/app/router/router_auth_refresh.dart';
 import 'package:where_to_fly/auth/auth_cubit.dart';
 import 'package:where_to_fly/l10n/gen/app_localizations.dart';
+import 'package:where_to_fly/l10n/localizations_delegates.dart';
 import 'package:where_to_fly/messaging/cubit/notification_preferences_cubit.dart';
 import 'package:where_to_fly/messaging/push/push_registration_service.dart';
 import 'package:where_to_fly/settings/settings_cubit.dart';
-import 'package:where_to_fly/theme/app_theme.dart';
+import 'package:where_to_fly/ui/ui.dart';
 import 'package:where_to_fly/weather/weather_alerts_cubit.dart';
 import 'package:where_to_fly/zone_sync/zone_sync_service.dart';
 
@@ -132,18 +133,27 @@ class _AppState extends State<App> {
                 ],
                 child: BlocBuilder<SettingsCubit, SettingsState>(
                   builder: (context, state) {
-                    return MaterialApp.router(
+                    final brightness = AppTheme.brightnessFor(
+                      state.themeMode,
+                      MediaQuery.platformBrightnessOf(context),
+                    );
+                    return CupertinoApp.router(
                       onGenerateTitle: (context) =>
                           AppLocalizations.of(context).appTitle,
                       debugShowCheckedModeBanner: false,
-                      theme: AppTheme.light,
-                      darkTheme: AppTheme.dark,
-                      themeMode: state.themeMode,
+                      theme: AppTheme.data(brightness),
                       locale: state.locale,
-                      localizationsDelegates:
-                          AppLocalizations.localizationsDelegates,
+                      localizationsDelegates: appLocalizationsDelegates,
                       supportedLocales: AppLocalizations.supportedLocales,
                       routerConfig: _router,
+                      // Screens with another background set their own style.
+                      builder: (context, child) =>
+                          AnnotatedRegion<SystemUiOverlayStyle>(
+                        value: brightness == Brightness.dark
+                            ? SystemUiOverlayStyle.light
+                            : SystemUiOverlayStyle.dark,
+                        child: child!,
+                      ),
                     );
                   },
                 ),
