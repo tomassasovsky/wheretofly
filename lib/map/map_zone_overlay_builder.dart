@@ -1,6 +1,7 @@
 import 'dart:ui' show Brightness;
 
 import 'package:latlong2/latlong.dart';
+import 'package:where_to_fly/map/approach_outline.dart';
 import 'package:where_to_fly/map/cubit/map_cubit.dart';
 import 'package:where_to_fly/map/map_visible_bounds.dart';
 import 'package:where_to_fly/map/map_zone_circle_style.dart';
@@ -18,22 +19,31 @@ abstract final class MapZoneOverlayBuilder {
   }) {
     final assessment = state.assessment;
     final atPoint = {
-      ...?assessment?.zones.map((zone) => zone.id),
-      ...?assessment?.skippedByAltitude.map((zone) => zone.id),
+      for (final zone in [
+        ...?assessment?.zones,
+        ...?assessment?.skippedByAltitude,
+      ])
+        ApproachOutline.surfaceIdOf(zone.id),
     };
-    final strongId = state.focusedZone?.id ??
+    final strong = state.focusedZone ??
         (assessment == null
             ? null
-            : VerdictSummary.of(assessment).decidingZone?.id);
+            : VerdictSummary.of(assessment).decidingZone);
+    final zones = ApproachOutline.joined(state.zones);
+    // Only the cell that matters is highlighted, not its whole surface.
+    final strongCell =
+        strong != null && ApproachOutline.surfaceIdOf(strong.id) != strong.id
+            ? strong
+            : null;
     final visible = MapZoneDisplay.visibleZones(
-      zones: state.zones,
+      zones: strongCell == null ? zones : [...zones, strongCell],
       bounds: visibleBounds,
       zoom: zoom,
-      highlightIds: atPoint,
+      highlightIds: {...atPoint, if (strongCell != null) strongCell.id},
     );
 
     ZoneEmphasis emphasisOf(String id) {
-      if (id == strongId) return ZoneEmphasis.strong;
+      if (id == strong?.id) return ZoneEmphasis.strong;
       if (state.focusedZone != null) return ZoneEmphasis.faint;
       if (assessment == null || atPoint.contains(id)) {
         return ZoneEmphasis.normal;
@@ -43,7 +53,7 @@ abstract final class MapZoneOverlayBuilder {
 
     return visible.map((zone) {
       final emphasis = emphasisOf(zone.id);
-      final strong = emphasis == ZoneEmphasis.strong;
+      final isStrong = emphasis == ZoneEmphasis.strong;
       final faintness = emphasis == ZoneEmphasis.faint ? 0.5 : 1.0;
       final color = AppTheme.zoneColor(
         zone.category,
@@ -57,7 +67,7 @@ abstract final class MapZoneOverlayBuilder {
               MapZoneDisplay.fillAlpha(
                 zone,
                 isDark: isDark,
-                highlighted: strong,
+                highlighted: isStrong,
                 zoom: zoom,
               ),
         ),
@@ -65,12 +75,12 @@ abstract final class MapZoneOverlayBuilder {
           alpha: faintness *
               MapZoneDisplay.strokeAlpha(
                 isDark: isDark,
-                highlighted: strong,
+                highlighted: isStrong,
                 zone: zone,
                 zoom: zoom,
               ),
         ),
-        strokeWidth: strong ? 2.5 : 1.25,
+        strokeWidth: isStrong ? 2.5 : 1.25,
         emphasis: emphasis,
       );
     }).toList();
