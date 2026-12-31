@@ -1,5 +1,5 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flight_rules_repository/flight_rules_repository.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geocoding_repository/geocoding_repository.dart';
@@ -7,6 +7,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:location_repository/location_repository.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:where_to_fly/l10n/gen/app_localizations.dart';
+import 'package:where_to_fly/l10n/localizations_delegates.dart';
 import 'package:where_to_fly/map/cubit/map_cubit.dart';
 import 'package:where_to_fly/map/cubit/map_search_cubit.dart';
 import 'package:where_to_fly/map/map_camera_controller.dart';
@@ -55,22 +56,20 @@ void main() {
     required void Function(LatLng point) onCheckPoint,
   }) async {
     await tester.pumpWidget(
-      MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+      CupertinoApp(
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
-          body: MultiBlocProvider(
-            providers: [
-              BlocProvider<MapSearchCubit>.value(value: searchCubit),
-              BlocProvider<MapCubit>.value(value: mapCubit),
-            ],
-            child: MapSearchListeners(
-              searchController: searchController,
-              searchFocusNode: searchFocusNode,
-              mapController: mapController,
-              onCheckPoint: onCheckPoint,
-              child: const SizedBox(key: Key('child')),
-            ),
+        home: MultiBlocProvider(
+          providers: [
+            BlocProvider<MapSearchCubit>.value(value: searchCubit),
+            BlocProvider<MapCubit>.value(value: mapCubit),
+          ],
+          child: MapSearchListeners(
+            searchController: searchController,
+            searchFocusNode: searchFocusNode,
+            mapController: mapController,
+            onCheckPoint: onCheckPoint,
+            child: const SizedBox(key: Key('child')),
           ),
         ),
       ),
@@ -122,16 +121,14 @@ void main() {
     );
 
     await tester.pumpWidget(
-      MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+      CupertinoApp(
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
-          body: BlocProvider<MapSearchCubit>.value(
-            value: searchCubit,
-            child: const MapTransientMessage(
-              locationFailure: LocationFailure.permissionDenied,
-              outsideArgentina: false,
-            ),
+        home: BlocProvider<MapSearchCubit>.value(
+          value: searchCubit,
+          child: const MapTransientMessage(
+            locationFailure: LocationFailure.permissionDenied,
+            outsideArgentina: false,
           ),
         ),
       ),
@@ -141,20 +138,19 @@ void main() {
     expect(find.textContaining('permission'), findsOneWidget);
   });
 
-  testWidgets('resolvedAddressLabel updates search field', (tester) async {
-    when(() => geocoding.reverse(any())).thenAnswer(
-      (_) async => const GeocodeResult(
-        label: 'Plaza de Mayo, Buenos Aires',
+  testWidgets('choosing a place clears the search text', (tester) async {
+    await pumpListeners(tester, onCheckPoint: (_) {});
+    searchController.text = 'Plaza';
+
+    searchCubit.selectResult(
+      const GeocodeResult(
+        label: 'Plaza de Mayo, Buenos Aires, Argentina',
         point: LatLng(-34.608, -58.37),
       ),
     );
+    await tester.pumpAndSettle();
 
-    await pumpListeners(tester, onCheckPoint: (_) {});
-
-    await searchCubit.resolveAddressForPoint(const LatLng(-34.608, -58.37));
-    await tester.pump();
-
-    expect(searchController.text, 'Plaza de Mayo, Buenos Aires');
-    expect(searchCubit.state.resolvedAddressLabel, isNull);
+    expect(searchController.text, isEmpty);
+    expect(searchCubit.state.placeLabel, 'Plaza de Mayo, Buenos Aires');
   });
 }

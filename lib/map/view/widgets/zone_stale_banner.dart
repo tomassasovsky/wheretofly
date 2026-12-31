@@ -1,36 +1,95 @@
-import 'package:flutter/material.dart';
 import 'package:where_to_fly/l10n/gen/app_localizations.dart';
-import 'package:zones_api_client/zones_api_client.dart';
+import 'package:where_to_fly/ui/ui.dart';
 
-/// Non-blocking banner when live zone data may be stale.
-class ZoneStaleBanner extends StatelessWidget {
+/// Tells the pilot that the zones are too old for a clear answer. One line at
+/// first; opens to say what that means.
+class ZoneStaleBanner extends StatefulWidget {
   const ZoneStaleBanner({
-    required this.metadata,
+    required this.zonesDate,
+    this.initiallyExpanded = false,
     super.key,
   });
 
-  final ZoneFeedMetadata metadata;
+  /// When the zones were last checked, if known.
+  final DateTime? zonesDate;
+  final bool initiallyExpanded;
+
+  @override
+  State<ZoneStaleBanner> createState() => _ZoneStaleBannerState();
+}
+
+class _ZoneStaleBannerState extends State<ZoneStaleBanner> {
+  late var _expanded = widget.initiallyExpanded;
 
   @override
   Widget build(BuildContext context) {
-    if (metadata.isEmpty || metadata.updatedAt == null) {
-      return const SizedBox.shrink();
-    }
-
-    final age = DateTime.now().difference(metadata.updatedAt!);
-    if (age.inDays < 7) return const SizedBox.shrink();
-
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    return Material(
-      elevation: 2,
-      borderRadius: BorderRadius.circular(12),
-      color: theme.colorScheme.secondaryContainer,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        child: Text(
-          l10n.zoneFeedStale(metadata.version ?? '—'),
-          style: theme.textTheme.bodySmall,
+    final palette = context.palette;
+    final text = context.text;
+    final date = widget.zonesDate?.toLocal();
+    final duration = AppMotion.of(context, AppMotion.standard);
+    return AppPanel(
+      child: AppPressable(
+        effect: AppPressEffect.highlight,
+        radius: AppRadius.lg,
+        expanded: _expanded,
+        onPressed: () => setState(() => _expanded = !_expanded),
+        child: AnimatedSize(
+          duration: duration,
+          curve: AppMotion.curve,
+          alignment: Alignment.topCenter,
+          child: Container(
+            constraints: const BoxConstraints(
+              minHeight: AppSize.minTapTarget,
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      appToneIcon(AppTone.uncertain),
+                      size: 18,
+                      color: palette.tone(AppTone.uncertain).foreground,
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                    Flexible(
+                      child: Text(
+                        date == null
+                            ? l10n.staleTitleUnknown
+                            : l10n.staleTitle(date),
+                        style: text.footnoteStrong.copyWith(
+                          color: palette.ink,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                    AnimatedRotation(
+                      turns: _expanded ? 0.5 : 0,
+                      duration: duration,
+                      child: Icon(
+                        CupertinoIcons.chevron_down,
+                        size: 13,
+                        color: palette.secondary,
+                      ),
+                    ),
+                  ],
+                ),
+                if (_expanded) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    date == null
+                        ? l10n.zoneFeedStaleUnknownDate
+                        : l10n.zoneFeedStale(date),
+                    style: text.callout,
+                  ),
+                ],
+              ],
+            ),
+          ),
         ),
       ),
     );

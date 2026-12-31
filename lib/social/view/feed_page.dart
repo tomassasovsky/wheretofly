@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
+
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:social_repository/social_repository.dart';
 import 'package:where_to_fly/app/view/app_shell.dart';
@@ -6,8 +8,10 @@ import 'package:where_to_fly/auth/auth_cubit.dart';
 import 'package:where_to_fly/auth/auth_navigation.dart';
 import 'package:where_to_fly/l10n/gen/app_localizations.dart';
 import 'package:where_to_fly/social/cubit/feed_cubit.dart';
+import 'package:where_to_fly/social/view/widgets/media_colors.dart';
 import 'package:where_to_fly/social/view/widgets/reel_feed_item.dart';
 import 'package:where_to_fly/social/view/widgets/reel_video_background.dart';
+import 'package:where_to_fly/ui/ui.dart';
 
 /// Vertical reels feed from followed pilots (photos + videos only).
 class FeedPage extends StatelessWidget {
@@ -53,185 +57,150 @@ class _FeedViewState extends State<_FeedView> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-
-    return Scaffold(
-      backgroundColor: Colors.black,
-      extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        centerTitle: true,
-        title: Text(
-          l10n.navFeed,
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.w700,
-            letterSpacing: -0.3,
-          ),
-        ),
-        actions: [
-          IconButton(
-            tooltip: l10n.socialCreatePostTitle,
-            icon: const Icon(Icons.add_box_outlined, color: Colors.white),
-            onPressed: () => AppShellTab.goTo(context, AppShellTab.map),
-          ),
-        ],
-      ),
-      body: BlocBuilder<FeedCubit, FeedState>(
-        builder: (context, state) {
-          switch (state.status) {
-            case FeedStatus.loading:
-              return const Center(
-                child: CircularProgressIndicator(color: Colors.white),
-              );
-            case FeedStatus.error:
-              return Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
+    return BlocBuilder<FeedCubit, FeedState>(
+      builder: (context, state) {
+        final showsMedia =
+            state.status == FeedStatus.loaded && state.posts.isNotEmpty;
+        return AnnotatedRegion(
+          value: showsMedia || context.palette.isDark
+              ? SystemUiOverlayStyle.light
+              : SystemUiOverlayStyle.dark,
+          child: CupertinoPageScaffold(
+            backgroundColor: showsMedia
+                ? MediaColors.background
+                : context.palette.background,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                _content(context, state),
+                SafeArea(
+                  bottom: false,
+                  minimum: const EdgeInsets.all(AppSpacing.sm),
                   child: Column(
-                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      Text(
-                        state.errorMessage == 'feed_load_failed'
-                            ? l10n.socialFeedLoadFailed
-                            : (state.errorMessage ?? l10n.socialFeedLoadFailed),
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(color: Colors.white70),
-                      ),
-                      BlocBuilder<AuthCubit, AuthState>(
-                        builder: (context, authState) {
-                          if (authState.isAuthenticated) {
-                            return const SizedBox.shrink();
-                          }
-                          return Padding(
-                            padding: const EdgeInsets.only(top: 20),
-                            child: FilledButton(
-                              onPressed: () => openLogin(context),
-                              child: Text(l10n.authLogIn),
-                            ),
-                          );
-                        },
-                      ),
+                      const _FeedActions(),
+                      if (state.isStale) ...[
+                        const SizedBox(height: AppSpacing.xs),
+                        const _OfflineBanner(),
+                      ],
                     ],
                   ),
                 ),
-              );
-            case FeedStatus.loaded:
-              if (state.posts.isEmpty) {
-                return Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(32),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.video_library_outlined,
-                          size: 56,
-                          color: Colors.white.withValues(alpha: 0.5),
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          l10n.socialFeedEmpty,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            color: Colors.white70,
-                            fontSize: 16,
-                          ),
-                        ),
-                        const SizedBox(height: 20),
-                        BlocBuilder<AuthCubit, AuthState>(
-                          builder: (context, authState) {
-                            if (authState.isAuthenticated) {
-                              return const SizedBox.shrink();
-                            }
-                            return FilledButton(
-                              onPressed: () => openLogin(context),
-                              child: Text(l10n.authLogIn),
-                            );
-                          },
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              }
-              final activeMedia = state.posts[_currentIndex].primaryMedia;
-              final activeVideoUrl =
-                  (activeMedia?.isVideo ?? false) ? activeMedia!.url : null;
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
 
-              return Stack(
-                fit: StackFit.expand,
-                children: [
-                  ReelVideoBackground(
-                    videoUrl: activeVideoUrl,
-                    isActive: true,
-                  ),
-                  PageView.builder(
-                    controller: _pageController,
-                    scrollDirection: Axis.vertical,
-                    itemCount: state.posts.length,
-                    onPageChanged: (index) =>
-                        setState(() => _currentIndex = index),
-                    itemBuilder: (context, index) {
-                      return ReelFeedItem(
-                        post: state.posts[index],
-                        isActive: index == _currentIndex,
-                      );
-                    },
-                  ),
-                  if (state.isStale)
-                    Positioned(
-                      top: 0,
-                      left: 0,
-                      right: 0,
-                      child: SafeArea(
-                        bottom: false,
-                        child: Padding(
-                          padding: const EdgeInsets.only(top: kToolbarHeight),
-                          child: _OfflineFeedBanner(
-                            label: l10n.socialFeedOffline,
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
-              );
-            case FeedStatus.initial:
-              return const SizedBox.shrink();
-          }
-        },
-      ),
+  Widget _content(BuildContext context, FeedState state) {
+    final l10n = AppLocalizations.of(context);
+    final signedIn = context.select<AuthCubit, bool>(
+      (cubit) => cubit.state.isAuthenticated,
+    );
+    switch (state.status) {
+      case FeedStatus.initial:
+      case FeedStatus.loading:
+        return const AppLoadingView();
+      case FeedStatus.error:
+        return AppStateView(
+          icon: CupertinoIcons.wifi_slash,
+          title: l10n.socialFeedLoadFailed,
+          actionLabel: signedIn ? l10n.retry : l10n.authLogIn,
+          onAction: signedIn
+              ? () => unawaited(context.read<FeedCubit>().load())
+              : () => openLogin(context),
+        );
+      case FeedStatus.loaded when state.posts.isEmpty:
+        return AppStateView(
+          icon: CupertinoIcons.play_rectangle,
+          title: l10n.socialFeedEmptyTitle,
+          message: l10n.socialFeedEmpty,
+          actionLabel: signedIn ? l10n.findPilots : l10n.authLogIn,
+          onAction: signedIn
+              ? () => AppShellTab.goTo(context, AppShellTab.explore)
+              : () => openLogin(context),
+        );
+      case FeedStatus.loaded:
+        final current = _currentIndex.clamp(0, state.posts.length - 1);
+        final activeMedia = state.posts[current].primaryMedia;
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            ReelVideoBackground(
+              videoUrl:
+                  (activeMedia?.isVideo ?? false) ? activeMedia!.url : null,
+              isActive: true,
+            ),
+            PageView.builder(
+              controller: _pageController,
+              scrollDirection: Axis.vertical,
+              itemCount: state.posts.length,
+              onPageChanged: (index) => setState(() => _currentIndex = index),
+              itemBuilder: (context, index) => ReelFeedItem(
+                post: state.posts[index],
+                isActive: index == current,
+              ),
+            ),
+          ],
+        );
+    }
+  }
+}
+
+class _FeedActions extends StatelessWidget {
+  const _FeedActions();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final (icon, label, tab) in [
+          (CupertinoIcons.plus, l10n.socialCreatePostTitle, AppShellTab.map),
+          (CupertinoIcons.search, l10n.findPilots, AppShellTab.explore),
+        ]) ...[
+          const SizedBox(width: AppSpacing.xs),
+          AppPanel(
+            radius: AppSize.mapControl / 2,
+            child: AppIconButton(
+              icon: icon,
+              label: label,
+              size: AppSize.mapControl,
+              onPressed: () => AppShellTab.goTo(context, tab),
+            ),
+          ),
+        ],
+      ],
     );
   }
 }
 
-/// A compact pill shown over the reels when the feed is showing cached content
-/// after a failed refresh (offline / backend unreachable).
-class _OfflineFeedBanner extends StatelessWidget {
-  const _OfflineFeedBanner({required this.label});
-
-  final String label;
+/// Shown while the feed has saved posts because the refresh failed.
+class _OfflineBanner extends StatelessWidget {
+  const _OfflineBanner();
 
   @override
   Widget build(BuildContext context) {
-    return Align(
-      child: Container(
-        margin: const EdgeInsets.symmetric(vertical: 8),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: BoxDecoration(
-          color: Colors.black.withValues(alpha: 0.55),
-          borderRadius: BorderRadius.circular(20),
+    return AppPanel(
+      radius: AppRadius.md,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.sm,
+          vertical: AppSpacing.xs,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.cloud_off, size: 16, color: Colors.white),
-            const SizedBox(width: 8),
+            const Icon(CupertinoIcons.wifi_slash, size: 16),
+            const SizedBox(width: AppSpacing.xs),
             Flexible(
               child: Text(
-                label,
-                style: const TextStyle(color: Colors.white, fontSize: 13),
+                AppLocalizations.of(context).socialFeedOffline,
+                style: context.text.footnote,
               ),
             ),
           ],

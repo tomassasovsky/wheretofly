@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 /// Open-Meteo `wind` breakpoint colorscale (used for `wind_gusts_10m`).
 ///
@@ -62,20 +62,26 @@ abstract final class WindColorscale {
 
   static final maxValue = breakpoints.last;
 
-  static List<Color> get legendColors => [
-        for (final band in _rgba)
-          Color.fromRGBO(
-            band[0].round(),
-            band[1].round(),
-            band[2].round(),
-            1,
-          ),
-      ];
+  /// Highest speed on the legend. Faster gusts share its last label.
+  static const legendMax = 25;
 
-  static List<double> get gradientStops => [
-        for (final value in breakpoints) value / maxValue,
-      ];
+  /// Speeds labelled under the legend.
+  static const legendTicks = [0, 5, 10, 15, 20];
 
-  /// Tick labels shown under the gradient bar.
-  static const tickValues = <double>[0, 10, 20, 30, 40, 60];
+  static final _legendSteps =
+      breakpoints.where((value) => value <= legendMax).length;
+
+  static final List<Color> legendColors = [
+    for (final band in _rgba.take(_legendSteps))
+      Color.fromRGBO(
+        band[0].round(),
+        band[1].round(),
+        band[2].round(),
+        1,
+      ),
+  ];
+
+  static final List<double> legendStops = [
+    for (final value in breakpoints.take(_legendSteps)) value / legendMax,
+  ];
 }

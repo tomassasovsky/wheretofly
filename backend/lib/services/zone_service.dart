@@ -1,8 +1,10 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:backend/config/app_config.dart';
 import 'package:backend/db/database.dart';
 import 'package:backend/util/zone_feed_path.dart';
+import 'package:crypto/crypto.dart';
 import 'package:postgres/postgres.dart';
 
 /// Serves the zone GeoJSON feed with versioning metadata.
@@ -16,20 +18,25 @@ class ZoneService {
   final AppConfig _config;
 
   /// Returns the zone feed or a 304-style not-modified response.
+  ///
+  /// The ETag is a hash of the file, so deploying a new feed file is enough for
+  /// clients to download it. The date comes from the file's `dataUpdatedAt`,
+  /// because the database keeps its old date when only the file changes.
   Future<ZoneFeedResponse> getFeed({String? ifNoneMatch}) async {
     final meta = await _db.connection.execute(
       'SELECT version, updated_at FROM zone_feed_meta WHERE id = 1',
     );
     final version = meta.isEmpty ? 'bundled-v1' : meta.first[0]! as String;
-    final updatedAt = meta.isEmpty
-        ? DateTime.now()
-        : meta.first[1]! as DateTime;
-    final etag = '"$version"';
-    if (ifNoneMatch == etag) {
-      return ZoneFeedResponse.notModified(etag: etag, version: version);
-    }
     validateZoneFeedPath(_config.zoneFeedPath);
     final geojson = await File(_config.zoneFeedPath).readAsString();
+    final etag = '"${sha256.convert(utf8.encode(geojson))}"';
+    // Proxies that compress the body turn the ETag into a weak one (W/"…").
+    if (ifNoneMatch?.replaceFirst('W/', '') == etag) {
+      return ZoneFeedResponse.notModified(etag: etag, version: version);
+    }
+    final updatedAt =
+        _dataUpdatedAt(geojson) ??
+        (meta.isEmpty ? null : meta.first[1]! as DateTime);
     return ZoneFeedResponse(
       etag: etag,
       version: version,
@@ -37,6 +44,12 @@ class ZoneService {
       geojson: geojson,
       notModified: false,
     );
+  }
+
+  static DateTime? _dataUpdatedAt(String geojson) {
+    final feed = jsonDecode(geojson);
+    if (feed is! Map<String, dynamic>) return null;
+    return DateTime.tryParse('${feed['dataUpdatedAt']}');
   }
 
   /// Persists a new feed [version] after ingest or manual publish.
@@ -71,7 +84,7 @@ class ZoneFeedResponse {
     return ZoneFeedResponse(
       etag: etag,
       version: version,
-      updatedAt: DateTime.now(),
+      updatedAt: null,
       geojson: '',
       notModified: true,
     );
@@ -85,7 +98,7 @@ class ZoneFeedResponse {
     return ZoneFeedResponse(
       etag: etag,
       version: version,
-      updatedAt: DateTime.now(),
+      updatedAt: null,
       geojson: '{"type":"FeatureCollection","features":[]}',
       notModified: false,
     );
@@ -97,8 +110,8 @@ class ZoneFeedResponse {
   /// Published feed version string.
   final String version;
 
-  /// Last time the feed metadata was updated.
-  final DateTime updatedAt;
+  /// When the zones were last checked against their sources, if known.
+  final DateTime? updatedAt;
 
   /// GeoJSON feature collection body (empty when not modified).
   final String geojson;

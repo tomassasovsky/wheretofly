@@ -87,13 +87,14 @@ void main() {
     await step('06-map-wind', () async {
       await openMapScreen(tester);
       await clearMapSelection(tester);
-      final windFab = find.byKey(const ValueKey('map_wind_overlay_toggle'));
+      await openMapLegend(tester);
+      final windSwitch = find.byKey(const ValueKey('map_wind_overlay_toggle'));
       expect(
-        windFab,
+        windSwitch,
         findsOneWidget,
-        reason: 'Wind FAB not found — is WIND_MAP_ENABLED=false?',
+        reason: 'Wind switch not found — is WIND_MAP_ENABLED=false?',
       );
-      await tester.tap(windFab, warnIfMissed: false);
+      await tester.tap(windSwitch, warnIfMissed: false);
       await tester.pump();
       await pumpFor(tester, const Duration(seconds: 30));
     });
