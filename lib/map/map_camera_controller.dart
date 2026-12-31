@@ -49,6 +49,7 @@ class MapCameraController {
     if (map == null) return;
     final endCenter = _mapCenterForVisiblePoint(map.camera, target, zoom);
     await _animateCamera(
+      target: target,
       endCenter: endCenter,
       endZoom: zoom,
       duration: _moveDuration,
@@ -100,6 +101,7 @@ class MapCameraController {
     try {
       final camera = map.camera;
       await _animateCamera(
+        target: camera.center,
         endCenter: camera.center,
         endZoom: camera.zoom + delta,
         duration: _zoomDuration,
@@ -131,7 +133,10 @@ class MapCameraController {
     );
   }
 
+  /// Moves the map so that [target] goes in a straight line across the screen.
+  /// Moving the coordinates and the zoom apart would lose it on the way.
   Future<void> _animateCamera({
+    required LatLng target,
     required LatLng endCenter,
     required double endZoom,
     required Duration duration,
@@ -160,23 +165,22 @@ class MapCameraController {
       curve: Curves.easeInOut,
     );
 
-    final latTween = Tween<double>(
-      begin: beginCenter.latitude,
-      end: endCenter.latitude,
-    );
-    final lngTween = Tween<double>(
-      begin: beginCenter.longitude,
-      end: endCenter.longitude,
-    );
+    // Pixels from the centre of the map to the target.
+    final beginOffset = camera.project(target, beginZoom) -
+        camera.project(beginCenter, beginZoom);
+    final endOffset =
+        camera.project(target, endZoom) - camera.project(endCenter, endZoom);
     final zoomTween = Tween<double>(begin: beginZoom, end: endZoom);
 
     final completer = Completer<void>();
 
     void tick() {
       // Never pass [move] offset while zoom changes — pixel offsets drift.
+      final zoom = zoomTween.evaluate(animation);
+      final offset = beginOffset + (endOffset - beginOffset) * animation.value;
       map.move(
-        LatLng(latTween.evaluate(animation), lngTween.evaluate(animation)),
-        zoomTween.evaluate(animation),
+        camera.unproject(camera.project(target, zoom) - offset, zoom),
+        zoom,
       );
     }
 

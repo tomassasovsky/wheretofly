@@ -34,10 +34,7 @@ class _ZoneStaleBannerState extends State<ZoneStaleBanner> {
         radius: AppRadius.lg,
         expanded: _expanded,
         onPressed: () => setState(() => _expanded = !_expanded),
-        child: AnimatedSize(
-          duration: duration,
-          curve: AppMotion.curve,
-          alignment: Alignment.topCenter,
+        child: AppAnimatedSize(
           child: Container(
             constraints: const BoxConstraints(
               minHeight: AppSize.minTapTarget,

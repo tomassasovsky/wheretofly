@@ -7,6 +7,7 @@ export 'package:where_to_fly/theme/app_palette.dart';
 export 'package:where_to_fly/theme/app_text.dart';
 export 'package:where_to_fly/theme/app_theme.dart';
 export 'package:where_to_fly/theme/app_tokens.dart';
+export 'package:where_to_fly/ui/app_animated_size.dart';
 export 'package:where_to_fly/ui/app_avatar.dart';
 export 'package:where_to_fly/ui/app_button.dart';
 export 'package:where_to_fly/ui/app_composer.dart';

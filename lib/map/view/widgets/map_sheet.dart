@@ -107,10 +107,13 @@ class MapSheet extends StatelessWidget {
         borderRadius: corners,
         child: ColoredBox(
           color: palette.surface,
-          child: AnimatedSize(
-            duration: AppMotion.of(context, AppMotion.standard),
-            curve: AppMotion.curve,
-            alignment: Alignment.topCenter,
+          child: AppAnimatedSize(
+            // Keeps its size when another kind of sheet takes its place, so it
+            // grows from the old size to the new one.
+            sizeKey: switch (contentKey) {
+              final key? => GlobalObjectKey(key),
+              null => null,
+            },
             child: ConstrainedBox(
               key: contentKey,
               constraints: BoxConstraints(maxHeight: maxHeight),

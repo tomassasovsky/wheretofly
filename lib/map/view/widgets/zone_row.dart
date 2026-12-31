@@ -336,10 +336,7 @@ class _ExpandingRowState extends State<_ExpandingRow> {
             ),
           ),
         ),
-        AnimatedSize(
-          duration: duration,
-          curve: AppMotion.curve,
-          alignment: Alignment.topCenter,
+        AppAnimatedSize(
           child: _expanded
               ? Padding(padding: widget.childPadding, child: widget.child)
               : const SizedBox(width: double.infinity),
