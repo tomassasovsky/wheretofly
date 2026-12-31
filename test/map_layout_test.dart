@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:where_to_fly/map/map_layout.dart';
 
@@ -8,18 +8,37 @@ void main() {
       expect(MapLayout.topOverlayInset, 76.0);
     });
 
-    testWidgets('zone detail clears config bar including safe area', (
-      tester,
-    ) async {
+    Future<EdgeInsets> restingPadding(WidgetTester tester, Size size) async {
+      late EdgeInsets padding;
       await tester.pumpWidget(
-        const MediaQuery(
-          data: MediaQueryData(padding: EdgeInsets.only(bottom: 34)),
-          child: SizedBox(),
+        MediaQuery(
+          data: MediaQueryData(
+            size: size,
+            padding: const EdgeInsets.only(top: 50, bottom: 34),
+          ),
+          child: Builder(
+            builder: (context) {
+              padding = MapLayout.restingPadding(context);
+              return const SizedBox();
+            },
+          ),
         ),
       );
-      final context = tester.element(find.byType(SizedBox));
-      expect(MapLayout.configBarStackHeight(context), 34 + 12 + 56);
-      expect(MapLayout.zoneDetailBottom(context), 34 + 12 + 56 + 12);
+      return padding;
+    }
+
+    testWidgets('leaves room for the sheet at the bottom of a phone', (
+      tester,
+    ) async {
+      final padding = await restingPadding(tester, const Size(390, 844));
+      expect(padding.bottom, 34 + MapLayout.restingSheetHeight);
+      expect(padding.top, 50 + MapLayout.topOverlayInset);
+    });
+
+    testWidgets('leaves room for the panel beside a wide map', (tester) async {
+      final padding = await restingPadding(tester, const Size(1100, 800));
+      expect(padding.left, MapLayout.sidePanelWidth + MapLayout.margin * 2);
+      expect(padding.bottom, 34 + MapLayout.margin);
     });
   });
 }

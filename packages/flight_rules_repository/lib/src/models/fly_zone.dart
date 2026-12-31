@@ -3,9 +3,12 @@ import 'dart:math' as math;
 import 'package:equatable/equatable.dart';
 import 'package:flight_rules_repository/src/models/permission_level.dart';
 import 'package:flight_rules_repository/src/models/zone_category.dart';
+import 'package:flight_rules_repository/src/models/zone_polygon.dart';
 import 'package:latlong2/latlong.dart';
 
-/// Domain model: a circular geofenced area with a flight restriction.
+/// Domain model: a geofenced area with a flight restriction. The footprint is
+/// the [boundary] when present, otherwise a circle of [radiusMeters]
+/// around [center].
 class FlyZone extends Equatable {
   const FlyZone({
     required this.id,
@@ -15,6 +18,7 @@ class FlyZone extends Equatable {
     required this.radiusMeters,
     required this.permissionsThatAllowFlight,
     required this.details,
+    this.boundary,
     this.lowerLimitMetersAgl,
     this.upperLimitMetersAgl,
     this.lowerLimitMetersMsl,
@@ -24,8 +28,17 @@ class FlyZone extends Equatable {
   final String id;
   final String name;
   final ZoneCategory category;
+
+  /// Bounding-circle centre. With [boundary] set this is the approximate
+  /// centroid, retained for culling and as a circular fallback.
   final LatLng center;
+
+  /// Bounding-circle radius in metres. See [center].
   final double radiusMeters;
+
+  /// Exact outline, or `null` for circular zones. A zone can have several
+  /// separate parts.
+  final List<ZonePolygon>? boundary;
 
   /// The permission levels under which flight in this zone is allowed. An empty
   /// set means flight is never allowed here without a bespoke clearance.
@@ -44,8 +57,15 @@ class FlyZone extends Equatable {
       lowerLimitMetersMsl != null ||
       upperLimitMetersMsl != null;
 
-  /// Whether [point] falls inside this zone (haversine distance).
-  bool contains(LatLng point) => _distanceMeters(center, point) <= radiusMeters;
+  /// Whether [point] falls inside this zone: inside any part of [boundary]
+  /// when present, otherwise within [radiusMeters] of [center].
+  bool contains(LatLng point) {
+    final polygons = boundary;
+    if (polygons == null) {
+      return _distanceMeters(center, point) <= radiusMeters;
+    }
+    return polygons.any((polygon) => polygon.contains(point));
+  }
 
   /// Whether any part of [[minAgl], [maxAgl]] overlaps this zone vertically.
   bool overlapsAltitudeRange(
@@ -116,6 +136,7 @@ class FlyZone extends Equatable {
         center.latitude,
         center.longitude,
         radiusMeters,
+        boundary,
         permissionsThatAllowFlight,
         details,
         lowerLimitMetersAgl,

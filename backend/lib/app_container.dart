@@ -143,7 +143,12 @@ class AppContainer {
   ) async {
     final feedFile = File(config.zoneFeedPath);
     if (feedFile.existsSync() && feedFile.lengthSync() > 2) return;
-    await zoneIngestService.ingestAndPublish(outputPath: config.zoneFeedPath);
+    try {
+      await zoneIngestService.ingestAndPublish(outputPath: config.zoneFeedPath);
+    } on Exception catch (error) {
+      // The rest of the API must still start; apps use their bundled zones.
+      stderr.writeln('Zone feed is empty and ingest failed: $error');
+    }
   }
 
   /// Closes the database connection and clears the singleton.

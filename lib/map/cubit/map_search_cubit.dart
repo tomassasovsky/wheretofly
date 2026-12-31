@@ -25,6 +25,7 @@ class MapSearchCubit extends Cubit<MapSearchState> {
 
   Timer? _debounce;
   Object? _latestSearchRequest;
+  Object? _latestLookup;
 
   /// Updates the in-flight query and debounces a geocoding search.
   void onQueryChanged(String query) {
@@ -32,7 +33,8 @@ class MapSearchCubit extends Cubit<MapSearchState> {
     final trimmed = query.trim();
 
     if (trimmed.isEmpty) {
-      emit(const MapSearchState());
+      _latestSearchRequest = Object();
+      emit(MapSearchState(placeLabel: state.placeLabel));
       return;
     }
 
@@ -52,6 +54,7 @@ class MapSearchCubit extends Cubit<MapSearchState> {
         showResults: true,
         searching: true,
         activeQuery: trimmed,
+        clearSearchError: true,
       ),
     );
 
@@ -71,6 +74,7 @@ class MapSearchCubit extends Cubit<MapSearchState> {
         showResults: true,
         searching: true,
         activeQuery: trimmed,
+        clearSearchError: true,
       ),
     );
     await _runSearch(trimmed);
@@ -111,13 +115,13 @@ class MapSearchCubit extends Cubit<MapSearchState> {
   void selectResult(GeocodeResult result) {
     _debounce?.cancel();
     _latestSearchRequest = Object();
+    _latestLookup = Object();
     emit(
       state.copyWith(
         showResults: false,
         searching: false,
         results: const [],
-        resolvedAddressLabel:
-            _shortAddressLabel(PlaceNameDisplay.localize(result.label)),
+        placeLabel: _shortAddressLabel(PlaceNameDisplay.localize(result.label)),
         focusPoint: result.point,
         outsideArgentina: !ArgentinaMapBounds.contains(result.point),
       ),
@@ -130,22 +134,20 @@ class MapSearchCubit extends Cubit<MapSearchState> {
     emit(state.copyWith(outsideArgentina: true));
   }
 
-  /// Resolves a human-readable label for a map tap (cache-aware).
+  /// Looks up a name for [point]. A failed lookup leaves the name empty, and
+  /// the screen then shows the coordinates.
   Future<void> resolveAddressForPoint(LatLng point) async {
+    final lookup = Object();
+    _latestLookup = lookup;
+    emit(state.copyWith(clearPlaceLabel: true));
     try {
       final result = await _geocoding.reverse(point);
+      if (isClosed || _latestLookup != lookup) return;
       emit(
-        state.copyWith(
-          resolvedAddressLabel: PlaceNameDisplay.localize(result.label),
-        ),
+        state.copyWith(placeLabel: PlaceNameDisplay.localize(result.label)),
       );
     } on GeocodingException {
-      emit(
-        state.copyWith(
-          resolvedAddressLabel: '${point.latitude.toStringAsFixed(5)}, '
-              '${point.longitude.toStringAsFixed(5)}',
-        ),
-      );
+      return;
     }
   }
 
@@ -154,6 +156,7 @@ class MapSearchCubit extends Cubit<MapSearchState> {
     emit(
       state.copyWith(
         locating: true,
+        clearLocationFailure: true,
         outsideArgentina: false,
       ),
     );
@@ -162,6 +165,7 @@ class MapSearchCubit extends Cubit<MapSearchState> {
       emit(
         state.copyWith(
           locating: false,
+          clearPlaceLabel: true,
           focusPoint: point,
           outsideArgentina: !ArgentinaMapBounds.contains(point),
         ),
@@ -188,6 +192,7 @@ class MapSearchCubit extends Cubit<MapSearchState> {
         showResults: false,
         searching: false,
         results: const [],
+        clearSearchError: true,
       ),
     );
   }
@@ -195,6 +200,7 @@ class MapSearchCubit extends Cubit<MapSearchState> {
   void clearSearch() {
     _debounce?.cancel();
     _latestSearchRequest = Object();
+    _latestLookup = Object();
     emit(const MapSearchState());
   }
 
@@ -202,11 +208,6 @@ class MapSearchCubit extends Cubit<MapSearchState> {
   void clearFocusPoint() {
     if (state.focusPoint == null) return;
     emit(state.copyWith(clearFocusPoint: true));
-  }
-
-  void clearResolvedLabel() {
-    if (state.resolvedAddressLabel == null) return;
-    emit(state.copyWith(clearResolvedLabel: true));
   }
 
   void clearLocationMessages() {

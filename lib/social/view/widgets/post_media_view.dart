@@ -1,9 +1,11 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 import 'package:social_repository/social_repository.dart';
+import 'package:where_to_fly/social/view/widgets/media_colors.dart';
+import 'package:where_to_fly/social/view/widgets/media_unavailable.dart';
 
 /// Full-bleed photo or looping video for reels.
 class PostMediaView extends StatefulWidget {
@@ -85,6 +87,7 @@ class _PostMediaViewState extends State<PostMediaView> {
     if (!mounted || !widget.isActive) return;
 
     final generation = ++_initGeneration;
+    MediaKit.ensureInitialized();
     final player = Player();
     final videoController = VideoController(player);
 
@@ -180,7 +183,8 @@ class _PostMediaViewState extends State<PostMediaView> {
   Widget build(BuildContext context) {
     if (widget.media.isVideo) {
       if (_initFailed) {
-        return _VideoUnavailable(
+        return MediaUnavailable(
+          isVideo: true,
           onRetry: () {
             _disposeVideo();
             _scheduleInitVideo();
@@ -190,9 +194,7 @@ class _PostMediaViewState extends State<PostMediaView> {
 
       final videoController = _videoController;
       if (videoController == null) {
-        return const Center(
-          child: CircularProgressIndicator(color: Colors.white),
-        );
+        return const _MediaLoading();
       }
 
       return LayoutBuilder(
@@ -214,13 +216,7 @@ class _PostMediaViewState extends State<PostMediaView> {
                 fit: BoxFit.cover,
                 controls: (state) => const SizedBox.shrink(),
               ),
-              if (_initializing)
-                const ColoredBox(
-                  color: Colors.black45,
-                  child: Center(
-                    child: CircularProgressIndicator(color: Colors.white),
-                  ),
-                ),
+              if (_initializing) const _MediaLoading(),
             ],
           );
         },
@@ -232,51 +228,22 @@ class _PostMediaViewState extends State<PostMediaView> {
       fit: BoxFit.cover,
       width: double.infinity,
       height: double.infinity,
-      errorBuilder: (_, __, ___) => ColoredBox(
-        color: Colors.grey.shade900,
-        child: const Center(
-          child: Icon(
-            Icons.broken_image_outlined,
-            color: Colors.white54,
-            size: 48,
-          ),
-        ),
-      ),
-      loadingBuilder: (context, child, progress) {
-        if (progress == null) return child;
-        return const Center(
-          child: CircularProgressIndicator(color: Colors.white),
-        );
-      },
+      errorBuilder: (_, __, ___) => const MediaUnavailable(isVideo: false),
+      loadingBuilder: (context, child, progress) =>
+          progress == null ? child : const _MediaLoading(),
     );
   }
 }
 
-class _VideoUnavailable extends StatelessWidget {
-  const _VideoUnavailable({required this.onRetry});
-
-  final VoidCallback onRetry;
+class _MediaLoading extends StatelessWidget {
+  const _MediaLoading();
 
   @override
   Widget build(BuildContext context) {
-    return ColoredBox(
-      color: Colors.grey.shade900,
+    return const ColoredBox(
+      color: MediaColors.background,
       child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(
-              Icons.videocam_off_outlined,
-              color: Colors.white54,
-              size: 48,
-            ),
-            const SizedBox(height: 12),
-            IconButton(
-              icon: const Icon(Icons.refresh, color: Colors.white70),
-              onPressed: onRetry,
-            ),
-          ],
-        ),
+        child: CupertinoActivityIndicator(color: MediaColors.foreground),
       ),
     );
   }

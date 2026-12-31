@@ -10,8 +10,10 @@ class ZoneSyncService {
 
   ZoneFeedMetadata get lastMetadata => backendZonesClient.lastMetadata;
 
-  Future<List<FlyZone>> syncZones() async {
-    final repo = await FlightRulesRepository.load(feed: backendZonesClient);
-    return repo.zones;
-  }
+  /// Zones from the last call to [syncZones]. Null when it was never called.
+  FlightRulesRepository? get lastSynced => _lastSynced;
+  FlightRulesRepository? _lastSynced;
+
+  Future<FlightRulesRepository> syncZones() async =>
+      _lastSynced = await FlightRulesRepository.load(feed: backendZonesClient);
 }

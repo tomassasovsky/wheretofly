@@ -1,13 +1,14 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:location_repository/location_repository.dart';
 import 'package:where_to_fly/l10n/gen/app_localizations.dart';
 import 'package:where_to_fly/map/cubit/map_search_cubit.dart';
-import 'package:where_to_fly/theme/app_snack_bar.dart';
+import 'package:where_to_fly/map/view/widgets/map_message.dart';
 
-/// Inline map message below the search bar (location errors, bounds warnings).
+/// Location errors and the warning for points outside Argentina. It closes by
+/// itself after a while, except when a screen reader is on.
 class MapTransientMessage extends StatefulWidget {
   const MapTransientMessage({
     required this.locationFailure,
@@ -23,11 +24,12 @@ class MapTransientMessage extends StatefulWidget {
 }
 
 class _MapTransientMessageState extends State<MapTransientMessage> {
+  static const _visibleFor = Duration(seconds: 7);
   Timer? _autoDismiss;
 
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
     _scheduleAutoDismiss();
   }
 
@@ -48,7 +50,9 @@ class _MapTransientMessageState extends State<MapTransientMessage> {
 
   void _scheduleAutoDismiss() {
     _autoDismiss?.cancel();
-    _autoDismiss = Timer(const Duration(seconds: 5), _dismiss);
+    if (MediaQuery.accessibleNavigationOf(context)) return;
+    if (widget.locationFailure == null && !widget.outsideArgentina) return;
+    _autoDismiss = Timer(_visibleFor, _dismiss);
   }
 
   void _dismiss() {
@@ -59,51 +63,13 @@ class _MapTransientMessageState extends State<MapTransientMessage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final String? message;
-    final AppSnackBarIntent intent;
-    final failure = widget.locationFailure;
-    if (failure != null) {
-      message = _locationErrorMessage(l10n, failure);
-      intent = AppSnackBarIntent.error;
-    } else if (widget.outsideArgentina) {
-      message = l10n.outsideArgentina;
-      intent = AppSnackBarIntent.warning;
-    } else {
-      return const SizedBox.shrink();
-    }
-
-    final theme = Theme.of(context);
-    final style = AppSnackBar.styleFor(intent, theme.colorScheme);
-
-    return Material(
-      elevation: 1,
-      borderRadius: BorderRadius.circular(14),
-      color: style.background,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(style.icon, size: 22, color: style.foreground),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                message,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: style.foreground,
-                  height: 1.35,
-                ),
-              ),
-            ),
-            IconButton(
-              icon: Icon(Icons.close, size: 20, color: style.foreground),
-              onPressed: _dismiss,
-              visualDensity: VisualDensity.compact,
-            ),
-          ],
-        ),
-      ),
-    );
+    final message = switch (widget.locationFailure) {
+      final failure? => _locationErrorMessage(l10n, failure),
+      null when widget.outsideArgentina => l10n.outsideArgentina,
+      null => null,
+    };
+    if (message == null) return const SizedBox.shrink();
+    return MapMessage(message: message, onClose: _dismiss);
   }
 
   static String _locationErrorMessage(

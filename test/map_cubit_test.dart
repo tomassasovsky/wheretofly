@@ -6,6 +6,7 @@ import 'package:settings_repository/settings_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:storage/storage.dart';
 import 'package:where_to_fly/map/cubit/map_cubit.dart';
+import 'package:zones_api_client/zones_api_client.dart';
 
 void main() {
   group('MapCubit', () {
@@ -13,7 +14,9 @@ void main() {
     late SettingsRepository settingsRepository;
 
     setUp(() async {
-      repository = FlightRulesRepository();
+      repository = FlightRulesRepository(
+        now: () => const BundledZonesApiClient().snapshotDate,
+      );
       SharedPreferences.setMockInitialValues({});
       settingsRepository = SettingsRepository(
         Storage(await SharedPreferences.getInstance()),
@@ -88,6 +91,53 @@ void main() {
       verify: (cubit) {
         expect(cubit.state.selectedPoint, isNull);
         expect(cubit.state.assessment, isNull);
+      },
+    );
+
+    blocTest<MapCubit, MapState>(
+      'checkPoint on empty-zone repository emits uncertain assessment',
+      build: () => MapCubit(FlightRulesRepository.fromZoneData([])),
+      act: (cubit) => cubit.checkPoint(const LatLng(-34.6080, -58.3702)),
+      verify: (cubit) {
+        final assessment = cubit.state.assessment!;
+        expect(assessment.status, VerdictStatus.uncertain);
+        expect(assessment.reasons, contains(VerdictReason.zoneDataUnavailable));
+        // Conservative legacy mapping — never a silent false "allowed".
+        expect(assessment.verdict, FlightVerdict.notAllowed);
+      },
+    );
+
+    blocTest<MapCubit, MapState>(
+      'updateZones to an empty repository makes the assessment uncertain',
+      build: () => MapCubit(repository),
+      act: (cubit) => cubit
+        ..checkPoint(const LatLng(-38, -50))
+        ..updateZones(FlightRulesRepository.fromZoneData([])),
+      verify: (cubit) {
+        final assessment = cubit.state.assessment!;
+        expect(assessment.status, VerdictStatus.uncertain);
+        expect(assessment.reasons, contains(VerdictReason.zoneDataUnavailable));
+      },
+    );
+
+    blocTest<MapCubit, MapState>(
+      'updateZones to an outdated repository flags the state and makes the '
+      'assessment uncertain',
+      build: () => MapCubit(repository),
+      act: (cubit) => cubit
+        ..checkPoint(const LatLng(-38, -50))
+        ..updateZones(
+          FlightRulesRepository(
+            now: () => const BundledZonesApiClient()
+                .snapshotDate
+                .add(const Duration(days: 60)),
+          ),
+        ),
+      verify: (cubit) {
+        expect(cubit.state.zonesAreOutdated, isTrue);
+        final assessment = cubit.state.assessment!;
+        expect(assessment.status, VerdictStatus.uncertain);
+        expect(assessment.reasons, [VerdictReason.zoneDataOutdated]);
       },
     );
 

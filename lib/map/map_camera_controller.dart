@@ -1,15 +1,18 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:math' show Point;
 
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:where_to_fly/theme/app_tokens.dart';
 
 /// Imperative handle for the [FlutterMap] layer (camera moves and bounds).
 class MapCameraController {
   MapController? _map;
   TickerProvider? _vsync;
   EdgeInsets _padding = EdgeInsets.zero;
+  static const _buttonsWidth = AppSize.mapControl + AppSpacing.xs;
   AnimationController? _cameraAnimation;
 
   static const _moveDuration = Duration(milliseconds: 450);
@@ -29,8 +32,13 @@ class MapCameraController {
     _vsync = null;
   }
 
-  // ignore: use_setters_to_change_properties — called from map layer lifecycle
+  /// Part of the map covered by controls. Camera moves centre their target in
+  /// what is left.
+  // ignore: use_setters_to_change_properties — called from layout callbacks
   void setPadding(EdgeInsets padding) => _padding = padding;
+
+  /// Jumps instead of moving, for reduced motion.
+  bool reduceMotion = false;
 
   void disposeNative() {
     clearNativeController();
@@ -45,6 +53,45 @@ class MapCameraController {
       endZoom: zoom,
       duration: _moveDuration,
     );
+  }
+
+  /// Moves the map if [point] is under a control or off screen.
+  Future<void> ensureVisible(LatLng point) async {
+    final map = _map;
+    if (map == null) return;
+    final camera = map.camera;
+    final size = camera.nonRotatedSize;
+    if (size.x <= 0) return;
+    // The pin stands above its point.
+    final visible = Rect.fromLTRB(
+      _padding.left + 24,
+      _padding.top + 64,
+      size.x - _padding.right - 24,
+      size.y - _padding.bottom - 24,
+    );
+    final position = camera.latLngToScreenPoint(point);
+    if (visible.isEmpty || visible.contains(Offset(position.x, position.y))) {
+      return;
+    }
+    await moveTo(point, zoom: camera.zoom);
+  }
+
+  /// Shows a circle of [radiusMeters] around [center] as large as fits between
+  /// the map buttons and the same space on the other side.
+  Future<void> showArea(LatLng center, double radiusMeters) async {
+    final map = _map;
+    if (map == null) return;
+    final size = map.camera.nonRotatedSize;
+    final room = math.min(
+      size.x - _padding.horizontal - _buttonsWidth * 2,
+      size.y - _padding.vertical,
+    );
+    if (room <= 0 || radiusMeters <= 0) return;
+    final metersPerPixel = radiusMeters * 2.1 / room;
+    final atZoomZero =
+        156543.03392804097 * math.cos(center.latitude * math.pi / 180);
+    final zoom = math.log(atZoomZero / metersPerPixel) / math.ln2;
+    await moveTo(center, zoom: zoom.clamp(5, 15.5));
   }
 
   Future<void> zoomBy(double delta) async {
@@ -99,7 +146,7 @@ class MapCameraController {
 
     if (beginCenter == endCenter && beginZoom == endZoom) return;
 
-    if (vsync == null) {
+    if (vsync == null || reduceMotion) {
       map.move(endCenter, endZoom);
       return;
     }

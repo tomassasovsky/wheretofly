@@ -6,9 +6,9 @@ import 'package:where_to_fly/zone_sync/zone_sync_service.dart';
 /// Pulls the latest zones from the backend and updates [MapCubit].
 Future<void> syncMapZonesFromBackend(BuildContext context) async {
   try {
-    final zones = await context.read<ZoneSyncService>().syncZones();
+    final repository = await context.read<ZoneSyncService>().syncZones();
     if (!context.mounted) return;
-    context.read<MapCubit>().updateZones(zones);
+    context.read<MapCubit>().updateZones(repository);
   } catch (_) {
     // Non-blocking: bundled zones remain on map.
   }

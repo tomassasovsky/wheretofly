@@ -1,9 +1,10 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
-import 'package:where_to_fly/l10n/gen/app_localizations.dart';
+import 'package:where_to_fly/social/view/widgets/media_colors.dart';
+import 'package:where_to_fly/social/view/widgets/media_unavailable.dart';
 
 /// One shared [Player] for the reels feed — avoids multiple textures in
 /// [PageView] and swaps the active URL when the user scrolls.
@@ -33,6 +34,7 @@ class _ReelVideoBackgroundState extends State<ReelVideoBackground> {
   @override
   void initState() {
     super.initState();
+    MediaKit.ensureInitialized();
     _player = Player();
     _controller = VideoController(_player);
     _errorSubscription = _player.stream.error.listen((error) {
@@ -103,13 +105,13 @@ class _ReelVideoBackgroundState extends State<ReelVideoBackground> {
   @override
   Widget build(BuildContext context) {
     if (widget.videoUrl == null) {
-      return const ColoredBox(color: Colors.black);
+      return const ColoredBox(color: MediaColors.background);
     }
 
     final size = MediaQuery.sizeOf(context);
 
     return ColoredBox(
-      color: Colors.black,
+      color: MediaColors.background,
       child: Stack(
         fit: StackFit.expand,
         children: [
@@ -120,15 +122,7 @@ class _ReelVideoBackgroundState extends State<ReelVideoBackground> {
             fit: BoxFit.cover,
             controls: (state) => const SizedBox.shrink(),
           ),
-          if (_hasError)
-            Center(
-              child: IconButton(
-                tooltip: AppLocalizations.of(context).socialReelRetryVideo,
-                icon:
-                    const Icon(Icons.refresh, color: Colors.white70, size: 32),
-                onPressed: _retry,
-              ),
-            ),
+          if (_hasError) MediaUnavailable(isVideo: true, onRetry: _retry),
         ],
       ),
     );

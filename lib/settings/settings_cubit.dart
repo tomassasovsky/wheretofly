@@ -1,22 +1,20 @@
+import 'dart:ui' show Locale;
+
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:flutter/material.dart';
 import 'package:settings_repository/settings_repository.dart';
 
-/// Business logic: app-wide settings that affect the whole widget tree — the
-/// selected [locale] (null = follow device) and the Flutter [themeMode].
-///
-/// Maps the repository's domain [AppThemeMode] to Flutter's [ThemeMode] so the
-/// repository layer stays free of Flutter.
+/// Business logic: app-wide settings that affect the whole widget tree: the
+/// selected [locale] (null = follow device) and the [themeMode].
 class SettingsState extends Equatable {
-  const SettingsState({this.locale, this.themeMode = ThemeMode.system});
+  const SettingsState({this.locale, this.themeMode = AppThemeMode.system});
 
   final Locale? locale;
-  final ThemeMode themeMode;
+  final AppThemeMode themeMode;
 
   SettingsState copyWith({
     Locale? locale,
-    ThemeMode? themeMode,
+    AppThemeMode? themeMode,
     bool clearLocale = false,
   }) {
     return SettingsState(
@@ -36,7 +34,7 @@ class SettingsCubit extends Cubit<SettingsState> {
             locale: _repository.localeCode == null
                 ? null
                 : Locale(_repository.localeCode!),
-            themeMode: _toThemeMode(_repository.themeMode),
+            themeMode: _repository.themeMode,
           ),
         );
 
@@ -53,30 +51,8 @@ class SettingsCubit extends Cubit<SettingsState> {
   }
 
   /// Sets the app theme mode (system / light / dark).
-  Future<void> setThemeMode(ThemeMode mode) async {
-    await _repository.setThemeMode(_toAppThemeMode(mode));
+  Future<void> setThemeMode(AppThemeMode mode) async {
+    await _repository.setThemeMode(mode);
     emit(state.copyWith(themeMode: mode));
-  }
-
-  static ThemeMode _toThemeMode(AppThemeMode mode) {
-    switch (mode) {
-      case AppThemeMode.system:
-        return ThemeMode.system;
-      case AppThemeMode.light:
-        return ThemeMode.light;
-      case AppThemeMode.dark:
-        return ThemeMode.dark;
-    }
-  }
-
-  static AppThemeMode _toAppThemeMode(ThemeMode mode) {
-    switch (mode) {
-      case ThemeMode.system:
-        return AppThemeMode.system;
-      case ThemeMode.light:
-        return AppThemeMode.light;
-      case ThemeMode.dark:
-        return AppThemeMode.dark;
-    }
   }
 }

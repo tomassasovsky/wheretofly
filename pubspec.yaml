@@ -19,6 +19,8 @@ dependencies:
   backend_zones_api_client:
     path: packages/backend_zones_api_client
   bloc: ^8.1.4
+  cupertino_icons: ^2.0.0
+  cupertino_ui: ^1.1.8
   equatable: ^2.0.5
   flight_rules_repository:
     path: packages/flight_rules_repository
@@ -32,6 +34,7 @@ dependencies:
     path: packages/geocoding_api_client
   geocoding_repository:
     path: packages/geocoding_repository
+  geolocator: ^13.0.1
   go_router: ^16.3.0
   go_router_guards: ^2.0.0+2
   http: ^1.2.2
@@ -88,6 +91,7 @@ flutter:
   uses-material-design: true
   generate: true
   assets:
+    - assets/icon/app_icon_foreground.png
     - assets/om/om_reader_wasm.wasm
     - assets/om/om_reader_wasm_wasmi.wasm
 

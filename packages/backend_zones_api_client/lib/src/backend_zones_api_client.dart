@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 import 'package:storage/storage.dart';
@@ -25,6 +24,7 @@ class BackendZonesApiClient implements ZonesFeedClient {
   final Storage storage;
   final http.Client _httpClient;
 
+  @override
   ZoneFeedMetadata get lastMetadata {
     final version = storage.read(_versionKey);
     final updatedRaw = storage.read(_updatedAtKey);
@@ -79,77 +79,16 @@ class BackendZonesApiClient implements ZonesFeedClient {
     }
     await storage.write(_bodyKey, response.body);
 
-    return _parseGeoJson(response.body);
+    return ZoneGeoJson.decode(response.body);
   }
 
   Future<List<ZoneData>> _parseCachedBody() async {
     final cached = storage.read(_bodyKey);
     if (cached == null || cached.isEmpty) return const [];
     try {
-      return _parseGeoJson(cached);
+      return ZoneGeoJson.decode(cached);
     } catch (_) {
       return const [];
     }
   }
-
-  List<ZoneData> _parseGeoJson(String body) {
-    final decoded = jsonDecode(body);
-    if (decoded is! Map<String, dynamic>) {
-      throw const RemoteZonesException('expected a GeoJSON object');
-    }
-    final features = decoded['features'];
-    if (features is! List) {
-      throw const RemoteZonesException('missing features array');
-    }
-
-    final parser = _GeoJsonFeatureParser();
-    final zones = <ZoneData>[];
-    for (final feature in features.whereType<Map<String, dynamic>>()) {
-      final zone = parser.parseFeature(feature);
-      if (zone != null) zones.add(zone);
-    }
-    if (zones.isEmpty) {
-      throw const RemoteZonesException('no zones in feed');
-    }
-    return zones;
-  }
-}
-
-/// Shared GeoJSON point-feature parsing for remote feeds.
-class _GeoJsonFeatureParser {
-  ZoneData? parseFeature(Map<String, dynamic> feature) {
-    final props = feature['properties'];
-    final geometry = feature['geometry'];
-    if (props is! Map<String, dynamic> || geometry is! Map<String, dynamic>) {
-      return null;
-    }
-    final coords = geometry['coordinates'];
-    if (coords is! List || coords.length < 2) return null;
-
-    final lon = (coords[0] as num).toDouble();
-    final lat = (coords[1] as num).toDouble();
-
-    final permissions = (props['allowedPermissionIds'] as List?)
-            ?.map((e) => e.toString())
-            .toSet() ??
-        const <String>{};
-
-    return ZoneData(
-      id: (props['id'] ?? feature['id'] ?? '').toString(),
-      name: (props['name'] ?? '').toString(),
-      categoryId: (props['categoryId'] ?? 'restricted').toString(),
-      latitude: lat,
-      longitude: lon,
-      radiusMeters: (props['radiusMeters'] as num?)?.toDouble() ?? 3000,
-      allowedPermissionIds: permissions,
-      details: (props['details'] ?? '').toString(),
-      lowerLimitMetersAgl: _optionalDouble(props['lowerLimitMetersAgl']),
-      upperLimitMetersAgl: _optionalDouble(props['upperLimitMetersAgl']),
-      lowerLimitMetersMsl: _optionalDouble(props['lowerLimitMetersMsl']),
-      upperLimitMetersMsl: _optionalDouble(props['upperLimitMetersMsl']),
-    );
-  }
-
-  double? _optionalDouble(Object? value) =>
-      value == null ? null : (value as num).toDouble();
 }

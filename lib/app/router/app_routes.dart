@@ -1,5 +1,4 @@
 import 'package:flight_rules_repository/flight_rules_repository.dart';
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:go_router_guards/go_router_guards.dart';
 import 'package:where_to_fly/app/router/root_navigator_key.dart';
@@ -9,7 +8,6 @@ import 'package:where_to_fly/auth/guards/redirect_if_authenticated_guard.dart';
 import 'package:where_to_fly/auth/view/login_page.dart';
 import 'package:where_to_fly/auth/view/signup_page.dart';
 import 'package:where_to_fly/auth/view/splash_page.dart';
-import 'package:where_to_fly/l10n/gen/app_localizations.dart';
 import 'package:where_to_fly/map/view/map_page.dart';
 import 'package:where_to_fly/messaging/view/chat_page.dart';
 import 'package:where_to_fly/resources/view/resources_page.dart';
@@ -22,8 +20,10 @@ import 'package:where_to_fly/social/view/explore_page.dart';
 import 'package:where_to_fly/social/view/feed_page.dart';
 import 'package:where_to_fly/social/view/me_tab_page.dart';
 import 'package:where_to_fly/social/view/messages_page.dart';
+import 'package:where_to_fly/social/view/missing_draft_page.dart';
 import 'package:where_to_fly/social/view/post_detail_page.dart';
 import 'package:where_to_fly/social/view/profile_page.dart';
+import 'package:where_to_fly/ui/ui.dart';
 
 part 'app_routes.g.dart';
 
@@ -37,8 +37,8 @@ class SplashRoute extends GoRouteData with $SplashRoute {
   static final GlobalKey<NavigatorState> $parentNavigatorKey = rootNavigatorKey;
 
   @override
-  Widget build(BuildContext context, GoRouterState state) {
-    return const SplashPage();
+  Page<void> buildPage(BuildContext context, GoRouterState state) {
+    return appPage(context, state, const SplashPage());
   }
 }
 
@@ -75,12 +75,16 @@ class AppShellRoute extends StatefulShellRouteData {
   const AppShellRoute();
 
   @override
-  Widget builder(
+  Page<void> pageBuilder(
     BuildContext context,
     GoRouterState state,
     StatefulNavigationShell navigationShell,
   ) {
-    return AppShell(navigationShell: navigationShell);
+    return appPage(
+      context,
+      state,
+      AppShell(navigationShell: navigationShell),
+    );
   }
 }
 
@@ -91,8 +95,8 @@ class FeedTabRoute extends GoRouteData with $FeedTabRoute, GuardedRoute {
   RouteGuard get guard => const AuthGuard();
 
   @override
-  Widget build(BuildContext context, GoRouterState state) {
-    return const FeedPage();
+  Page<void> buildPage(BuildContext context, GoRouterState state) {
+    return appPage(context, state, const FeedPage());
   }
 }
 
@@ -103,8 +107,8 @@ class ExploreTabRoute extends GoRouteData with $ExploreTabRoute, GuardedRoute {
   RouteGuard get guard => const AuthGuard();
 
   @override
-  Widget build(BuildContext context, GoRouterState state) {
-    return const ExplorePage();
+  Page<void> buildPage(BuildContext context, GoRouterState state) {
+    return appPage(context, state, const ExplorePage());
   }
 }
 
@@ -112,8 +116,8 @@ class MapTabRoute extends GoRouteData with $MapTabRoute {
   const MapTabRoute();
 
   @override
-  Widget build(BuildContext context, GoRouterState state) {
-    return const MapPage();
+  Page<void> buildPage(BuildContext context, GoRouterState state) {
+    return appPage(context, state, const MapPage());
   }
 }
 
@@ -125,8 +129,8 @@ class MessagesTabRoute extends GoRouteData
   RouteGuard get guard => const AuthGuard();
 
   @override
-  Widget build(BuildContext context, GoRouterState state) {
-    return const MessagesPage();
+  Page<void> buildPage(BuildContext context, GoRouterState state) {
+    return appPage(context, state, const MessagesPage());
   }
 }
 
@@ -137,8 +141,8 @@ class MeTabRoute extends GoRouteData with $MeTabRoute, GuardedRoute {
   RouteGuard get guard => const AuthGuard();
 
   @override
-  Widget build(BuildContext context, GoRouterState state) {
-    return const MeTabPage();
+  Page<void> buildPage(BuildContext context, GoRouterState state) {
+    return appPage(context, state, const MeTabPage());
   }
 }
 
@@ -152,8 +156,8 @@ class SettingsRoute extends GoRouteData with $SettingsRoute {
   static final GlobalKey<NavigatorState> $parentNavigatorKey = rootNavigatorKey;
 
   @override
-  Widget build(BuildContext context, GoRouterState state) {
-    return const SettingsPage();
+  Page<void> buildPage(BuildContext context, GoRouterState state) {
+    return appPage(context, state, const SettingsPage());
   }
 }
 
@@ -167,8 +171,8 @@ class FlightDataSourcesRoute extends GoRouteData with $FlightDataSourcesRoute {
   static final GlobalKey<NavigatorState> $parentNavigatorKey = rootNavigatorKey;
 
   @override
-  Widget build(BuildContext context, GoRouterState state) {
-    return const FlightDataSourcesPage();
+  Page<void> buildPage(BuildContext context, GoRouterState state) {
+    return appPage(context, state, const FlightDataSourcesPage());
   }
 }
 
@@ -182,8 +186,8 @@ class AttributionsRoute extends GoRouteData with $AttributionsRoute {
   static final GlobalKey<NavigatorState> $parentNavigatorKey = rootNavigatorKey;
 
   @override
-  Widget build(BuildContext context, GoRouterState state) {
-    return const AttributionsPage();
+  Page<void> buildPage(BuildContext context, GoRouterState state) {
+    return appPage(context, state, const AttributionsPage());
   }
 }
 
@@ -199,10 +203,14 @@ class ResourcesRoute extends GoRouteData with $ResourcesRoute {
   final String? highlight;
 
   @override
-  Widget build(BuildContext context, GoRouterState state) {
-    return ResourcesPage(
-      highlightPermission:
-          highlight == null ? null : PermissionLevel.fromId(highlight),
+  Page<void> buildPage(BuildContext context, GoRouterState state) {
+    return appPage(
+      context,
+      state,
+      ResourcesPage(
+        highlightPermission:
+            highlight == null ? null : PermissionLevel.fromId(highlight),
+      ),
     );
   }
 }
@@ -220,8 +228,8 @@ class LoginRoute extends GoRouteData with $LoginRoute, GuardedRoute {
   RouteGuard get guard => const RedirectIfAuthenticatedGuard();
 
   @override
-  Widget build(BuildContext context, GoRouterState state) {
-    return const LoginPage();
+  Page<void> buildPage(BuildContext context, GoRouterState state) {
+    return appPage(context, state, const LoginPage());
   }
 }
 
@@ -238,8 +246,8 @@ class SignUpRoute extends GoRouteData with $SignUpRoute, GuardedRoute {
   RouteGuard get guard => const RedirectIfAuthenticatedGuard();
 
   @override
-  Widget build(BuildContext context, GoRouterState state) {
-    return const SignUpPage();
+  Page<void> buildPage(BuildContext context, GoRouterState state) {
+    return appPage(context, state, const SignUpPage());
   }
 }
 
@@ -258,8 +266,8 @@ class ProfileRoute extends GoRouteData with $ProfileRoute, GuardedRoute {
   RouteGuard get guard => const AuthGuard();
 
   @override
-  Widget build(BuildContext context, GoRouterState state) {
-    return ProfilePage(handle: handle);
+  Page<void> buildPage(BuildContext context, GoRouterState state) {
+    return appPage(context, state, ProfilePage(handle: handle));
   }
 }
 
@@ -279,10 +287,11 @@ class ThreadRoute extends GoRouteData with $ThreadRoute, GuardedRoute {
   RouteGuard get guard => const AuthGuard();
 
   @override
-  Widget build(BuildContext context, GoRouterState state) {
-    return ChatPage(
-      threadId: threadId,
-      title: $extra ?? '',
+  Page<void> buildPage(BuildContext context, GoRouterState state) {
+    return appPage(
+      context,
+      state,
+      ChatPage(threadId: threadId, title: $extra ?? ''),
     );
   }
 }
@@ -302,15 +311,12 @@ class CreatePostRoute extends GoRouteData with $CreatePostRoute, GuardedRoute {
   RouteGuard get guard => const AuthGuard();
 
   @override
-  Widget build(BuildContext context, GoRouterState state) {
+  Page<void> buildPage(BuildContext context, GoRouterState state) {
     final draft = $extra;
     if (draft == null) {
-      final l10n = AppLocalizations.of(context);
-      return Scaffold(
-        body: Center(child: Text(l10n.socialFlyCheckMissing)),
-      );
+      return appPage(context, state, const MissingDraftPage());
     }
-    return CreatePostPage(draft: draft);
+    return appPage(context, state, CreatePostPage(draft: draft));
   }
 }
 
@@ -329,7 +335,7 @@ class PostRoute extends GoRouteData with $PostRoute, GuardedRoute {
   RouteGuard get guard => const AuthGuard();
 
   @override
-  Widget build(BuildContext context, GoRouterState state) {
-    return PostDetailPage(postId: postId);
+  Page<void> buildPage(BuildContext context, GoRouterState state) {
+    return appPage(context, state, PostDetailPage(postId: postId));
   }
 }

@@ -23,7 +23,8 @@ Future<Response> onRequest(RequestContext context) async {
       'content-type': 'application/geo+json',
       'ETag': feed.etag,
       'X-Zone-Version': feed.version,
-      'X-Zone-Updated-At': feed.updatedAt.toUtc().toIso8601String(),
+      if (feed.updatedAt case final updatedAt?)
+        'X-Zone-Updated-At': updatedAt.toUtc().toIso8601String(),
     },
   );
 }

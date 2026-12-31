@@ -13,15 +13,15 @@ Tap anywhere on the map and the app tells you whether you may fly there for your
 
 ### Map & flight rules
 
-- **Interactive map** — [flutter_map](https://pub.dev/packages/flutter_map) with **CARTO** basemaps (Voyager light / Dark Matter dark, no API key). Colour-coded restriction zones across Argentina; optional [MapTiler](https://www.maptiler.com/) styles via `--dart-define` (see [Map tiles](#map-tiles)).
-- **Tap-to-check** — verdicts *Podés volar* / *Podés volar con tu permiso* / *No podés volar*, with the zones involved.
+- **Interactive map** — [flutter_map](https://pub.dev/packages/flutter_map) with the official **IGN Argenmap** basemap (light and dark, no API key; see [Map tiles](#map-tiles)). Colour-coded restriction zones across Argentina.
+- **Tap-to-check** — verdicts *Podés volar* / *Podés volar con tu permiso* / *No podés volar* / *No estamos seguros*, with the zones involved. When the zones were last checked more than 28 days ago, the app says it is not sure instead of saying you can fly; it still shows where you can't.
 - **Flight modality** — VLOS, EVLOS, **BVLOS / full FPV**, night, and over-people; each modality maps to a minimum ANAC authorization (e.g. BVLOS blocked for recreational pilots even in open airspace).
 - **Permission levels** — Recreativo, piloto registrado ANAC, autorizado/comercial, permiso especial por zona; verdict updates live.
 - **Zone categories** — controlled airspace (CTR), prohibited, restricted, national parks, critical infrastructure — fed from the backend (ANAC MADHEL, OpenAIP, bundled baseline).
 - **Locate me** — centre on GPS and check the spot immediately.
 - **Search** — geocode Argentine places via OpenStreetMap Nominatim (no API key); successful lookups cached for **offline** resolution.
 - **Offline rules** — zone cache + local `FlightRulesRepository` verdicts work without a network; map tiles and first-time zone sync need connectivity.
-- **Wind overlay** — optional Open-Meteo gust raster (`.om` + `wasm_run`); see [Wind field](#wind-field-open-meteo).
+- **Wind overlay** — off by default because the Open-Meteo tile host no longer resolves; gust raster (`.om` + `wasm_run`); see [Wind field](#wind-field-open-meteo).
 - **Resources** — step-by-step guidance and links to official ANAC / Argentina.gob.ar permission pages.
 
 ### Account, social & messaging
@@ -84,20 +84,14 @@ Point the app at your backend (see `lib/config/api_config.dart` or `--dart-defin
 
 ### Map tiles
 
-Default: **CARTO** raster tiles via flutter_map (attribution on-map). Custom MapTiler URLs:
-
-```bash
-flutter run \
-  --dart-define=MAP_STYLE_URL_LIGHT=https://api.maptiler.com/maps/streets-v2/style.json?key=YOUR_KEY \
-  --dart-define=MAP_STYLE_URL_DARK=https://api.maptiler.com/maps/dataviz-dark/style.json?key=YOUR_KEY
-```
+The basemap is **Argenmap** from the Instituto Geográfico Nacional (IGN): `mapabase_gris` in light mode and `argenmap_oscuro` in dark mode. It needs no API key. The URLs are in `lib/map/map_config.dart`; IGN serves TMS, so tile rows count from the south. The credit to IGN must stay visible on the map.
 
 ### Wind field (Open-Meteo)
 
-Toggle with the **wind** FAB. Android/desktop decode `.om` tiles in-app (WASM in `assets/om/`, GPL-2.0-only). iOS and other targets fetch PNG tiles from the backend at `GET /v1/wind/tiles/{z}/{x}/{y}.png` (same API host as weather). Optional dev server: `dart run tooling/om_tile_server/bin/server.dart` with `--dart-define=WIND_TILE_BASE_URL=http://127.0.0.1:8765`.
+Off by default: `map-tiles.open-meteo.com` no longer resolves. Build with `--dart-define=WIND_MAP_ENABLED=true` to show the **wind** FAB; the wind and store screenshot tests in `integration_test/` need that flag too. Android/desktop decode `.om` tiles in-app (WASM in `assets/om/`, GPL-2.0-only). iOS and other targets fetch PNG tiles from the backend at `GET /v1/wind/tiles/{z}/{x}/{y}.png` (same API host as weather). Optional dev server: `dart run tooling/om_tile_server/bin/server.dart` with `--dart-define=WIND_TILE_BASE_URL=http://127.0.0.1:8765`.
 
 ```bash
-flutter run --dart-define=WIND_MAP_ENABLED=false   # hide FAB
+flutter run --dart-define=WIND_MAP_ENABLED=true   # show the wind FAB
 ```
 
 ### Platform permissions
@@ -117,7 +111,7 @@ dart run flutter_native_splash:create
 
 Published by the **Dónde Volar backend** (`GET /v1/zones`), merging:
 
-1. **Bundled baseline** — parks, prohibited/restricted government sites, critical infrastructure.
+1. **Bundled baseline** — national parks and other nationally protected areas with the official IGN boundaries, prohibited/restricted government sites, critical infrastructure.
 2. **ANAC MADHEL** — `https://datos.anac.gob.ar/madhel/api/v2/airports/`.
 3. **OpenAIP** — controlled/restricted airspace when `OPENAIP_API_KEY` is set on the backend.
 
@@ -128,11 +122,19 @@ The app caches zones locally; unreachable backend + empty cache falls back to a 
 curl -X POST http://localhost:8080/v1/zones/ingest \
   -H "Authorization: Bearer <access-token>"
 
-# Optional static mirror
+# Replace only the protected areas in an existing feed file
+dart run packages/zones_api_client/tool/update_feed_protected_areas.dart \
+  feed/zones.geojson backend/data/zones.geojson
+
+# Rebuild the static mirror from the bundled zones
 dart run packages/zones_api_client/tool/export_geojson.dart > feed/zones.geojson
 ```
 
-Zones are modelled as circles (MADHEL centres + category default radii). **Always confirm current ANAC NOTAMs/AIP before flying.**
+The ingest publishes nothing if MADHEL or a configured OpenAIP fails, so old data is never dated as current. The feed's ETag is a hash of the file and its date is the file's `dataUpdatedAt`.
+
+**Before running the ingest or `export_geojson`:** the published feed uses a 5 km radius for uncontrolled aerodromes and the current code uses 2.5 km, so both commands shrink those circles.
+
+Protected areas are drawn with their real outline. In the feed each zone is still a `Point` with a radius, and the outline is in `properties.boundary`, so older app versions can read it. Aerodromes are circles (MADHEL centres + category default radii). **Always confirm current ANAC NOTAMs/AIP before flying.**
 
 ## Regulatory sources
 

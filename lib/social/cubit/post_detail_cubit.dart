@@ -77,7 +77,12 @@ class PostDetailCubit extends Cubit<PostDetailState> {
 
   Future<void> addComment(String body) async {
     if (body.trim().isEmpty) return;
-    emit(state.copyWith(status: PostDetailStatus.submittingComment));
+    emit(
+      state.copyWith(
+        status: PostDetailStatus.submittingComment,
+        clearError: true,
+      ),
+    );
     try {
       final comment = await _socialRepository.addComment(
         postId: postId,

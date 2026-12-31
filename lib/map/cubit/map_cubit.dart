@@ -5,6 +5,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flight_rules_repository/flight_rules_repository.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:settings_repository/settings_repository.dart';
+import 'package:where_to_fly/map/height_advice.dart';
 
 part 'map_state.dart';
 
@@ -17,6 +18,8 @@ class MapCubit extends Cubit<MapState> {
         super(
           MapState(
             zones: _repository.zones,
+            zonesDate: _repository.zonesDate,
+            zonesAreOutdated: _repository.zonesAreOutdated,
             permission:
                 PermissionLevel.fromId(settingsRepository?.permissionId),
             modality: FlightModality.fromId(settingsRepository?.modalityId),
@@ -24,7 +27,7 @@ class MapCubit extends Cubit<MapState> {
           ),
         );
 
-  final FlightRulesRepository _repository;
+  FlightRulesRepository _repository;
   final SettingsRepository? _settings;
 
   static AltitudeRange _initialAltitudeRange(SettingsRepository? settings) {
@@ -69,26 +72,33 @@ class MapCubit extends Cubit<MapState> {
   }
 
   /// Evaluate the tapped [point] under the current permission and modality.
-  void checkPoint(LatLng point) {
-    emit(
-      state.copyWith(
-        selectedPoint: point,
-        assessment: _repository.assess(
-          point,
-          state.permission,
-          state.modality,
-          altitudeRange: state.altitudeRange,
+  void checkPoint(LatLng point) => emit(
+        _reassessed(
+          state.copyWith(selectedPoint: point, clearFocusedZone: true),
         ),
-      ),
-    );
-  }
+      );
+
+  /// Highlight one zone of the answer on the map. Null removes the highlight.
+  void focusZone(FlyZone? zone) => emit(
+        state.copyWith(focusedZone: zone, clearFocusedZone: zone == null),
+      );
 
   /// Clear the current selection / assessment.
   void clearSelection() => emit(state.copyWith(clearSelection: true));
 
-  /// Replaces rendered zones after a backend sync.
-  void updateZones(List<FlyZone> zones) {
-    emit(_reassessed(state.copyWith(zones: zones)));
+  /// Switches to newly synced zones and re-evaluates.
+  void updateZones(FlightRulesRepository repository) {
+    _repository = repository;
+    emit(
+      _reassessed(
+        state.copyWith(
+          clearFocusedZone: true,
+          zones: repository.zones,
+          zonesDate: repository.zonesDate,
+          zonesAreOutdated: repository.zonesAreOutdated,
+        ),
+      ),
+    );
   }
 
   void _persistAltitude(AltitudeRange range) {
@@ -103,15 +113,57 @@ class MapCubit extends Cubit<MapState> {
   /// Recomputes the assessment for the current selection (if any).
   MapState _reassessed(MapState next) {
     final point = next.selectedPoint;
-    return next.copyWith(
-      assessment: point == null
-          ? null
-          : _repository.assess(
-              point,
-              next.permission,
-              next.modality,
-              altitudeRange: next.altitudeRange,
-            ),
+    if (point == null) return next;
+    final assessment = _assess(point, next, next.altitudeRange);
+    return next.withAssessment(
+      assessment,
+      heightAdvice: _heightAdvice(point, next, assessment),
+    );
+  }
+
+  FlightAssessment _assess(LatLng point, MapState next, AltitudeRange range) =>
+      _repository.assess(
+        point,
+        next.permission,
+        next.modality,
+        altitudeRange: range,
+      );
+
+  /// Looks for a lower band with a better answer, when every zone that blocks
+  /// the flight starts above ground. The rules are asked again for that band.
+  HeightAdvice? _heightAdvice(
+    LatLng point,
+    MapState next,
+    FlightAssessment assessment,
+  ) {
+    if (assessment.status != VerdictStatus.blocked ||
+        !assessment.modalityAllowed) {
+      return null;
+    }
+    final min = next.altitudeRange.minMetersAgl;
+    final zone = HeightAdvice.lowestStarting(
+      assessment.blockingZones,
+      aboveMeters: min,
+    );
+    if (zone == null) return null;
+    final max = HeightAdvice.highestMetersBelow(zone);
+    final lower = _assess(
+      point,
+      next,
+      AltitudeRange(minMetersAgl: min, maxMetersAgl: max.toDouble()),
+    );
+    if (lower.status != VerdictStatus.allowed &&
+        lower.status != VerdictStatus.conditional) {
+      return null;
+    }
+    if (lower.reasons.contains(VerdictReason.mslGroundElevationUnknown)) {
+      return null;
+    }
+    return HeightAdvice(
+      minMetersAgl: min.round(),
+      maxMetersAgl: max,
+      status: lower.status,
+      zone: zone,
     );
   }
 }
