@@ -15,13 +15,14 @@ void main() {
     await pumpFor(tester, const Duration(seconds: 12));
     await captureStoreScreenshot(binding, tester, '01-map-zones');
 
-    final windFab = find.byKey(const ValueKey('map_wind_overlay_toggle'));
+    await openMapLegend(tester);
+    final windSwitch = find.byKey(const ValueKey('map_wind_overlay_toggle'));
     expect(
-      windFab,
+      windSwitch,
       findsOneWidget,
-      reason: 'Wind overlay FAB not found — is WIND_MAP_ENABLED=false?',
+      reason: 'Wind switch not found — is WIND_MAP_ENABLED=false?',
     );
-    await tester.tap(windFab);
+    await tester.tap(windSwitch);
     await tester.pump();
     await pumpFor(tester, const Duration(seconds: 30));
     await captureStoreScreenshot(binding, tester, '02-map-wind');

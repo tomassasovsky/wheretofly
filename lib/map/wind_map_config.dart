@@ -7,13 +7,11 @@ abstract final class WindMapConfig {
   @visibleForTesting
   static bool? enabledOverride;
 
-  /// Set `--dart-define=WIND_MAP_ENABLED=false` to hide the wind layer toggle.
+  /// Off by default: Open-Meteo shut down the tile host this layer reads.
+  /// `--dart-define=WIND_MAP_ENABLED=true` turns the layer and its button on.
   static bool get enabled =>
       enabledOverride ??
-      const bool.fromEnvironment(
-        'WIND_MAP_ENABLED',
-        defaultValue: true,
-      );
+      const bool.fromEnvironment('WIND_MAP_ENABLED');
 
   static const model = 'dwd_icon';
 

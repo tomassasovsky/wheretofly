@@ -110,12 +110,6 @@ abstract class AppLocalizations {
   /// **'Your permission'**
   String get yourPermission;
 
-  /// No description provided for @tapHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap a point on the map to see if you can fly. Guidance only — always verify with ANAC before operating.'**
-  String get tapHint;
-
   /// No description provided for @permissionsAndResources.
   ///
   /// In en, this message translates to:
@@ -140,28 +134,82 @@ abstract class AppLocalizations {
   /// **'You can\'t fly here'**
   String get verdictNotAllowed;
 
-  /// No description provided for @permissionConsidered.
+  /// No description provided for @verdictUncertain.
   ///
   /// In en, this message translates to:
-  /// **'Permission considered: {label} ({category})'**
-  String permissionConsidered(Object label, Object category);
+  /// **'Not sure'**
+  String get verdictUncertain;
 
-  /// No description provided for @noZones.
+  /// No description provided for @uncertainReasonsHeading.
   ///
   /// In en, this message translates to:
-  /// **'No restricted zones registered at this point. General Open Category rules apply: VLOS, daytime, up to 122 m and away from people.'**
-  String get noZones;
+  /// **'Why we\'re not sure'**
+  String get uncertainReasonsHeading;
+
+  /// No description provided for @reasonZoneDataUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Zone data is unavailable — we can\'t confirm this point is clear.'**
+  String get reasonZoneDataUnavailable;
+
+  /// No description provided for @checkingNotams.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking temporary notices…'**
+  String get checkingNotams;
+
+  /// No description provided for @checkingNotamsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'NOTAMs published by ANAC'**
+  String get checkingNotamsBody;
+
+  /// No description provided for @weatherLoadingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Wind and storm alerts'**
+  String get weatherLoadingBody;
+
+  /// No description provided for @weatherReasonWindUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'No wind data for this place'**
+  String get weatherReasonWindUnknown;
+
+  /// No description provided for @weatherReasonAlertsNotChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorable wind. Storm alerts not checked.'**
+  String get weatherReasonAlertsNotChecked;
+
+  /// No description provided for @reasonNotamsNotChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t read the temporary notices (NOTAMs). Check them with ANAC before flying.'**
+  String get reasonNotamsNotChecked;
+
+  /// No description provided for @reasonZoneDataOutdated.
+  ///
+  /// In en, this message translates to:
+  /// **'The zone data is out of date, so we can\'t confirm this answer. Check the AIP and NOTAMs before flying.'**
+  String get reasonZoneDataOutdated;
+
+  /// No description provided for @socialVerdictUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Verdict unavailable'**
+  String get socialVerdictUnavailable;
 
   /// No description provided for @coversZone.
   ///
   /// In en, this message translates to:
-  /// **'✓ Your permit covers this zone'**
+  /// **'Your permit covers this zone'**
   String get coversZone;
 
   /// No description provided for @notCoversZone.
   ///
   /// In en, this message translates to:
-  /// **'✗ Your permit does not cover this zone'**
+  /// **'Your permit does not cover this zone'**
   String get notCoversZone;
 
   /// No description provided for @howToRequest.
@@ -185,7 +233,7 @@ abstract class AppLocalizations {
   /// No description provided for @resourcesIntro.
   ///
   /// In en, this message translates to:
-  /// **'How to request each permission level in Argentina. Links open official ANAC and government pages. This guide is indicative: ANAC is the authoritative source.'**
+  /// **'How to request each permit in Argentina. ANAC is the authoritative source.'**
   String get resourcesIntro;
 
   /// No description provided for @locateMe.
@@ -242,12 +290,6 @@ abstract class AppLocalizations {
   /// **'No results found.'**
   String get searchNoResults;
 
-  /// No description provided for @searchNetworkError.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not search. Check your connection.'**
-  String get searchNetworkError;
-
   /// No description provided for @language.
   ///
   /// In en, this message translates to:
@@ -257,7 +299,7 @@ abstract class AppLocalizations {
   /// No description provided for @languageSystem.
   ///
   /// In en, this message translates to:
-  /// **'System default'**
+  /// **'System'**
   String get languageSystem;
 
   /// No description provided for @languageSpanish.
@@ -331,12 +373,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{modality} requires {category}.'**
   String modalityRequires(Object modality, Object category);
-
-  /// No description provided for @tapToCheck.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap the map to check a spot'**
-  String get tapToCheck;
 
   /// No description provided for @done.
   ///
@@ -509,7 +545,7 @@ abstract class AppLocalizations {
   /// No description provided for @zcControlled.
   ///
   /// In en, this message translates to:
-  /// **'Controlled airspace (CTR)'**
+  /// **'Controlled airspace'**
   String get zcControlled;
 
   /// No description provided for @zcProhibited.
@@ -563,7 +599,7 @@ abstract class AppLocalizations {
   /// No description provided for @resSpecSummary.
   ///
   /// In en, this message translates to:
-  /// **'To fly in controlled airspace or restricted areas you need a case-by-case permit: coordination with the control tower (ATC), the National Parks Administration, or the facility authority.'**
+  /// **'To fly in controlled airspace, near an aerodrome or heliport, or in a restricted area you need a case-by-case permit, even if you hold a commercial authorisation.'**
   String get resSpecSummary;
 
   /// No description provided for @r1Title.
@@ -647,7 +683,7 @@ abstract class AppLocalizations {
   /// No description provided for @r7Desc.
   ///
   /// In en, this message translates to:
-  /// **'Coordination with the air traffic control unit of the airport involved.'**
+  /// **'Coordination with the air traffic control unit of the airport.'**
   String get r7Desc;
 
   /// No description provided for @r8Title.
@@ -677,32 +713,20 @@ abstract class AppLocalizations {
   /// No description provided for @plannedAltitude.
   ///
   /// In en, this message translates to:
-  /// **'Planned altitude (AGL)'**
+  /// **'Planned altitude'**
   String get plannedAltitude;
 
   /// No description provided for @plannedAltitudeHintOpen.
   ///
   /// In en, this message translates to:
-  /// **'Set takeoff (usually 0 m) through your max altitude. Categoría Abierta is generally up to 122 m AGL. Airspaces along the climb path are included.'**
+  /// **'The Open Category goes up to 122 m. Zones you cross on the way up count too.'**
   String get plannedAltitudeHintOpen;
 
   /// No description provided for @plannedAltitudeHintExtended.
   ///
   /// In en, this message translates to:
-  /// **'Set takeoff through max altitude. Above 122 m requires ANAC Specific Category authorization or a written permit stating your ceiling.'**
+  /// **'Above 122 m you need a Specific Category authorisation from ANAC, or a written permit that states your maximum altitude.'**
   String get plannedAltitudeHintExtended;
-
-  /// No description provided for @altitudeRangeMeters.
-  ///
-  /// In en, this message translates to:
-  /// **'{min}–{max} m AGL'**
-  String altitudeRangeMeters(String min, String max);
-
-  /// No description provided for @altitudeRangeConsidered.
-  ///
-  /// In en, this message translates to:
-  /// **'Altitude considered: {min}–{max} m AGL'**
-  String altitudeRangeConsidered(String min, String max);
 
   /// No description provided for @altitudeMeters.
   ///
@@ -710,94 +734,76 @@ abstract class AppLocalizations {
   /// **'{meters} m AGL'**
   String altitudeMeters(String meters);
 
-  /// No description provided for @altitudeConsidered.
-  ///
-  /// In en, this message translates to:
-  /// **'Altitude considered: {meters} m AGL'**
-  String altitudeConsidered(String meters);
-
   /// No description provided for @zoneVerticalUnknown.
   ///
   /// In en, this message translates to:
-  /// **'Active at all altitudes (vertical limits unknown)'**
+  /// **'Treated as active at every altitude.'**
   String get zoneVerticalUnknown;
 
   /// No description provided for @zoneVerticalRangeAgl.
   ///
   /// In en, this message translates to:
-  /// **'{lower}–{upper} m AGL'**
+  /// **'{lower}–{upper} m above ground'**
   String zoneVerticalRangeAgl(Object lower, Object upper);
 
   /// No description provided for @zoneVerticalFloorAgl.
   ///
   /// In en, this message translates to:
-  /// **'Floor: {lower} m AGL'**
+  /// **'From {lower} m above ground'**
   String zoneVerticalFloorAgl(Object lower);
 
   /// No description provided for @zoneVerticalCeilingAgl.
   ///
   /// In en, this message translates to:
-  /// **'Ceiling: {upper} m AGL'**
+  /// **'Up to {upper} m above ground'**
   String zoneVerticalCeilingAgl(Object upper);
 
   /// No description provided for @zoneVerticalFloorMsl.
   ///
   /// In en, this message translates to:
-  /// **'Floor: {lower} m MSL (approx.)'**
+  /// **'From about {lower} m above sea level'**
   String zoneVerticalFloorMsl(Object lower);
 
   /// No description provided for @zoneVerticalCeilingMsl.
   ///
   /// In en, this message translates to:
-  /// **'Ceiling: {upper} m MSL (approx.)'**
+  /// **'Up to about {upper} m above sea level'**
   String zoneVerticalCeilingMsl(Object upper);
 
   /// No description provided for @zonesSkippedByAltitude.
   ///
   /// In en, this message translates to:
-  /// **'Not active at your altitude (for reference)'**
+  /// **'Zones outside your altitude'**
   String get zonesSkippedByAltitude;
-
-  /// No description provided for @zoneSkippedAltitude.
-  ///
-  /// In en, this message translates to:
-  /// **'Inactive at your planned altitude'**
-  String get zoneSkippedAltitude;
 
   /// No description provided for @mslGroundElevationDisclaimer.
   ///
   /// In en, this message translates to:
-  /// **'MSL altitude limits assume sea-level ground nearby. In mountains, vertical checks may be approximate.'**
+  /// **'Heights above sea level are compared as if the ground were at sea level. In the mountains the result may be wrong; check the AIP.'**
   String get mslGroundElevationDisclaimer;
-
-  /// No description provided for @minimumFlightRequirement.
-  ///
-  /// In en, this message translates to:
-  /// **'Minimum required: {label} ({category})'**
-  String minimumFlightRequirement(Object label, Object category);
 
   /// No description provided for @flightNotPossibleHere.
   ///
   /// In en, this message translates to:
-  /// **'Flight is not possible here with any standard authorization.'**
+  /// **'No standard authorisation allows flying here.'**
   String get flightNotPossibleHere;
 
   /// No description provided for @controlledAirspaceCoordination.
   ///
   /// In en, this message translates to:
-  /// **'Controlled airspace nearby — coordinate with ATC before flying. Your authorization does not replace tower clearance.'**
+  /// **'Coordinate with ATC before flying. Your authorisation doesn\'t replace clearance from the tower.'**
   String get controlledAirspaceCoordination;
 
   /// No description provided for @permCommercialConfigHint.
   ///
   /// In en, this message translates to:
-  /// **'National ANAC Specific Category authorization. Does not replace local ATC or site clearance.'**
+  /// **'Specific Category. Doesn\'t replace ATC or site permission.'**
   String get permCommercialConfigHint;
 
   /// No description provided for @permSpecialConfigHint.
   ///
   /// In en, this message translates to:
-  /// **'You already have case-by-case approval for this location (ATC, APN, facility).'**
+  /// **'You already have approval for this place.'**
   String get permSpecialConfigHint;
 
   /// No description provided for @authLoginTitle.
@@ -875,14 +881,8 @@ abstract class AppLocalizations {
   /// No description provided for @splashLoading.
   ///
   /// In en, this message translates to:
-  /// **'Checking your session…'**
+  /// **'Loading zones…'**
   String get splashLoading;
-
-  /// No description provided for @weatherAdvisoryTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Weather advisory'**
-  String get weatherAdvisoryTitle;
 
   /// No description provided for @weatherWind.
   ///
@@ -893,7 +893,7 @@ abstract class AppLocalizations {
   /// No description provided for @weatherDisclaimer.
   ///
   /// In en, this message translates to:
-  /// **'Advisory only — pilot responsibility under RAAC 100.'**
+  /// **'Guidance only. The pilot is responsible under RAAC 100.'**
   String get weatherDisclaimer;
 
   /// No description provided for @weatherReasonSmnAlert.
@@ -911,13 +911,13 @@ abstract class AppLocalizations {
   /// No description provided for @weatherReasonWindElevated.
   ///
   /// In en, this message translates to:
-  /// **'Wind elevated for light drones'**
+  /// **'Strong wind for light drones'**
   String get weatherReasonWindElevated;
 
   /// No description provided for @weatherReasonWindModerate.
   ///
   /// In en, this message translates to:
-  /// **'Caution: moderate wind'**
+  /// **'Take care: moderate wind'**
   String get weatherReasonWindModerate;
 
   /// No description provided for @weatherReasonFavorable.
@@ -925,18 +925,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Favorable conditions'**
   String get weatherReasonFavorable;
-
-  /// No description provided for @mapLayerZones.
-  ///
-  /// In en, this message translates to:
-  /// **'Zones'**
-  String get mapLayerZones;
-
-  /// No description provided for @mapLayerWind.
-  ///
-  /// In en, this message translates to:
-  /// **'Wind'**
-  String get mapLayerWind;
 
   /// No description provided for @mapWindOverlayToggle.
   ///
@@ -950,34 +938,16 @@ abstract class AppLocalizations {
   /// **'Wind gusts (10 m)'**
   String get mapWindLegendTitle;
 
-  /// No description provided for @mapWindLegendUnit.
-  ///
-  /// In en, this message translates to:
-  /// **'m/s'**
-  String get mapWindLegendUnit;
-
-  /// No description provided for @openMeteoAttribution.
-  ///
-  /// In en, this message translates to:
-  /// **'© Open-Meteo · DWD ICON'**
-  String get openMeteoAttribution;
-
   /// No description provided for @weatherLoading.
   ///
   /// In en, this message translates to:
   /// **'Loading weather…'**
   String get weatherLoading;
 
-  /// No description provided for @weatherRequiresAuth.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign in to see weather for this point.'**
-  String get weatherRequiresAuth;
-
   /// No description provided for @weatherFetchFailed.
   ///
   /// In en, this message translates to:
-  /// **'Weather unavailable. Zone check still applies.'**
+  /// **'The zone answer still applies.'**
   String get weatherFetchFailed;
 
   /// No description provided for @weatherNetworkTimeout.
@@ -995,14 +965,20 @@ abstract class AppLocalizations {
   /// No description provided for @weatherUpstreamUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'Weather service is temporarily down. Zone check still applies.'**
+  /// **'The weather service is down. The zone answer still applies.'**
   String get weatherUpstreamUnavailable;
 
   /// No description provided for @zoneFeedStale.
   ///
   /// In en, this message translates to:
-  /// **'Zone data may be outdated (version {version}).'**
-  String zoneFeedStale(Object version);
+  /// **'Zone data is from {date}. Until it is updated, the app can\'t say a place is clear.'**
+  String zoneFeedStale(DateTime date);
+
+  /// No description provided for @zoneFeedStaleUnknownDate.
+  ///
+  /// In en, this message translates to:
+  /// **'The age of the zone data is unknown. Until it is updated, the app can\'t say a place is clear.'**
+  String get zoneFeedStaleUnknownDate;
 
   /// No description provided for @weatherAlertsTitle.
   ///
@@ -1040,16 +1016,10 @@ abstract class AppLocalizations {
   /// **'Wind alert at {speed} m/s'**
   String weatherAlertWindThreshold(Object speed);
 
-  /// No description provided for @socialFeedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Community feed'**
-  String get socialFeedTitle;
-
   /// No description provided for @socialFeedEmpty.
   ///
   /// In en, this message translates to:
-  /// **'No reels yet. Follow pilots to see their fly-check photos and videos here.'**
+  /// **'Follow pilots to see their checks here.'**
   String get socialFeedEmpty;
 
   /// No description provided for @socialCreatePostMediaHint.
@@ -1082,16 +1052,10 @@ abstract class AppLocalizations {
   /// **'Share fly check'**
   String get socialCreatePostTitle;
 
-  /// No description provided for @socialCreatePostHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Add a caption for your followers (optional).'**
-  String get socialCreatePostHint;
-
   /// No description provided for @socialCaptionLabel.
   ///
   /// In en, this message translates to:
-  /// **'Caption'**
+  /// **'Comment (optional)'**
   String get socialCaptionLabel;
 
   /// No description provided for @socialPublish.
@@ -1166,12 +1130,6 @@ abstract class AppLocalizations {
   /// **'Feed'**
   String get navFeed;
 
-  /// No description provided for @navExplore.
-  ///
-  /// In en, this message translates to:
-  /// **'Explore'**
-  String get navExplore;
-
   /// No description provided for @navMap.
   ///
   /// In en, this message translates to:
@@ -1190,29 +1148,11 @@ abstract class AppLocalizations {
   /// **'Profile'**
   String get navProfile;
 
-  /// No description provided for @exploreSearchHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Search pilots by @handle'**
-  String get exploreSearchHint;
-
-  /// No description provided for @exploreShortcuts.
-  ///
-  /// In en, this message translates to:
-  /// **'Shortcuts'**
-  String get exploreShortcuts;
-
   /// No description provided for @exploreResourcesSubtitle.
   ///
   /// In en, this message translates to:
   /// **'Permits, guides, and official links'**
   String get exploreResourcesSubtitle;
-
-  /// No description provided for @exploreMapSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Check where you can fly'**
-  String get exploreMapSubtitle;
 
   /// No description provided for @messagesRequiresAuth.
   ///
@@ -1229,7 +1169,7 @@ abstract class AppLocalizations {
   /// No description provided for @messagesEmptySubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Direct messages with other pilots will appear here.'**
+  /// **'Your messages with other pilots will appear here.'**
   String get messagesEmptySubtitle;
 
   /// No description provided for @messagesLoadFailed.
@@ -1316,12 +1256,6 @@ abstract class AppLocalizations {
   /// **'Missing fly-check data.'**
   String get socialFlyCheckMissing;
 
-  /// No description provided for @socialReelBadge.
-  ///
-  /// In en, this message translates to:
-  /// **'REEL'**
-  String get socialReelBadge;
-
   /// No description provided for @socialReelRetryVideo.
   ///
   /// In en, this message translates to:
@@ -1334,12 +1268,6 @@ abstract class AppLocalizations {
   /// **'Where our data comes from'**
   String get flightDataSourcesTitle;
 
-  /// No description provided for @flightDataSourcesIntro.
-  ///
-  /// In en, this message translates to:
-  /// **'This app helps you explore where you may fly under Argentina’s drone rules. It combines public datasets, curated zones, and your chosen permission level. Guidance only. Always confirm with ANAC, NOTAMs, and the official AIP before operating.'**
-  String get flightDataSourcesIntro;
-
   /// No description provided for @flightDataSourcesHowWeDecideTitle.
   ///
   /// In en, this message translates to:
@@ -1349,7 +1277,7 @@ abstract class AppLocalizations {
   /// No description provided for @flightDataSourcesHowWeDecideBody.
   ///
   /// In en, this message translates to:
-  /// **'When you tap the map, we check whether any registered restriction circles overlap that point and whether your selected permission level and flight modality (recreational, commercial, etc.) are allowed there. Altitude and VLOS rules from ANAC Res. 550/2025 and RAAC 100 are summarized in the verdict text.'**
+  /// **'When you tap the map, we check which zones contain that point at your planned altitude, and whether your permit and type of flight are allowed in each one. The altitude and line-of-sight rules come from ANAC Resolution 550/2025 and RAAC 100.'**
   String get flightDataSourcesHowWeDecideBody;
 
   /// No description provided for @flightDataSourcesPermissionsTitle.
@@ -1361,13 +1289,13 @@ abstract class AppLocalizations {
   /// No description provided for @flightDataSourcesPermissionsBody.
   ///
   /// In en, this message translates to:
-  /// **'Permission categories (recreational open category, specific category, certified operator, etc.) follow Argentina’s ANAC framework (Res. 550/2025 and RAAC 100). You choose them in the app; they are not downloaded from a government API. See Permits and resources for how to obtain each authorization.'**
+  /// **'You choose your permit in the app; it is not checked against any registry. The categories follow ANAC Resolution 550/2025 and RAAC 100.'**
   String get flightDataSourcesPermissionsBody;
 
   /// No description provided for @flightDataSourcesZonesTitle.
   ///
   /// In en, this message translates to:
-  /// **'Restriction zones on the map'**
+  /// **'Restriction zones'**
   String get flightDataSourcesZonesTitle;
 
   /// No description provided for @flightDataSourcesZoneMadhelTitle.
@@ -1379,7 +1307,7 @@ abstract class AppLocalizations {
   /// No description provided for @flightDataSourcesZoneMadhelBody.
   ///
   /// In en, this message translates to:
-  /// **'Aerodromes and heliports from Argentina’s MADHEL open data (ANAC). Shown as protection circles around published coordinates. The app also keeps a bundled snapshot for offline use.'**
+  /// **'Aerodromes and heliports. An aerodrome\'s zone is measured from its runway thresholds, or from the published position when they are not known.'**
   String get flightDataSourcesZoneMadhelBody;
 
   /// No description provided for @flightDataSourcesZoneOpenAipTitle.
@@ -1391,56 +1319,26 @@ abstract class AppLocalizations {
   /// No description provided for @flightDataSourcesZoneOpenAipBody.
   ///
   /// In en, this message translates to:
-  /// **'Community-maintained airspace (controlled areas, restrictions, etc.) from OpenAIP country exports, merged on the server when configured. Zones are approximated as circles for performance.'**
+  /// **'Airspace maintained by the community, with its published outline.'**
   String get flightDataSourcesZoneOpenAipBody;
 
   /// No description provided for @flightDataSourcesZoneCuratedTitle.
   ///
   /// In en, this message translates to:
-  /// **'Curated zones'**
+  /// **'Government sites and infrastructure'**
   String get flightDataSourcesZoneCuratedTitle;
 
   /// No description provided for @flightDataSourcesZoneCuratedBody.
   ///
   /// In en, this message translates to:
-  /// **'Additional circles for parks, critical infrastructure, and other areas maintained in the project’s zone packages and baseline feed. These are not live government polygons.'**
+  /// **'Outlines and positions from IGN and OpenStreetMap, and some measured on satellite images. Sites with a position and no outline are shown as a circle.'**
   String get flightDataSourcesZoneCuratedBody;
-
-  /// No description provided for @flightDataSourcesZoneFeedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Dónde Volar zone feed'**
-  String get flightDataSourcesZoneFeedTitle;
 
   /// No description provided for @flightDataSourcesZoneFeedBody.
   ///
   /// In en, this message translates to:
-  /// **'The backend merges MADHEL, OpenAIP, and curated sources into a published GeoJSON feed. The app downloads updates from the API when online and falls back to the last cached or bundled copy.'**
+  /// **'Our server joins these sources. The app downloads them when it is online, and otherwise uses the last saved copy.'**
   String get flightDataSourcesZoneFeedBody;
-
-  /// No description provided for @flightDataSourcesSearchTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Place search'**
-  String get flightDataSourcesSearchTitle;
-
-  /// No description provided for @flightDataSourcesSearchBody.
-  ///
-  /// In en, this message translates to:
-  /// **'City and address search goes through the Dónde Volar API, which queries a self-hosted Photon geocoder built from OpenStreetMap data (Argentina index). Contains OSM © contributors under ODbL.'**
-  String get flightDataSourcesSearchBody;
-
-  /// No description provided for @flightDataSourcesWeatherTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Weather advisory'**
-  String get flightDataSourcesWeatherTitle;
-
-  /// No description provided for @flightDataSourcesWeatherBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Wind and temperature at the tapped point come from Open-Meteo (DWD ICON). Active short-term alerts use Argentina’s SMN CAP RSS feed. Weather does not change zone geometry; it adds an advisory layer only.'**
-  String get flightDataSourcesWeatherBody;
 
   /// No description provided for @flightDataSourcesWeatherOpenMeteoTitle.
   ///
@@ -1451,25 +1349,25 @@ abstract class AppLocalizations {
   /// No description provided for @flightDataSourcesWeatherOpenMeteoBody.
   ///
   /// In en, this message translates to:
-  /// **'Hourly wind gusts and related fields for the map overlay and fly-check card.'**
+  /// **'Wind and gusts (DWD ICON model).'**
   String get flightDataSourcesWeatherOpenMeteoBody;
 
   /// No description provided for @flightDataSourcesWeatherSmnTitle.
   ///
   /// In en, this message translates to:
-  /// **'SMN (Servicio Meteorológico Nacional)'**
+  /// **'SMN'**
   String get flightDataSourcesWeatherSmnTitle;
 
   /// No description provided for @flightDataSourcesWeatherSmnBody.
   ///
   /// In en, this message translates to:
-  /// **'Official Argentina weather alerts (CAP RSS) surfaced when an active warning applies to the area.'**
+  /// **'Official weather alerts.'**
   String get flightDataSourcesWeatherSmnBody;
 
   /// No description provided for @flightDataSourcesDisclaimer.
   ///
   /// In en, this message translates to:
-  /// **'Zone boundaries are simplified circles and may be incomplete or out of date. ANAC, aerodrome operators, NOTAMs, and the official AIP remain authoritative. Never rely on this app alone for operational decisions.'**
+  /// **'Zones may be incomplete or out of date. The Buenos Aires helicopter corridors, the Sarmiento corridor in Córdoba and public buildings that are not in OpenStreetMap are missing. ANAC, the aerodromes, the NOTAMs and the AIP are the authoritative sources.'**
   String get flightDataSourcesDisclaimer;
 
   /// No description provided for @flightDataSourcesSettingsSubtitle.
@@ -1478,23 +1376,11 @@ abstract class AppLocalizations {
   /// **'Zones, permissions framework, search, and weather'**
   String get flightDataSourcesSettingsSubtitle;
 
-  /// No description provided for @flightDataSourcesOpenLink.
-  ///
-  /// In en, this message translates to:
-  /// **'Open official site'**
-  String get flightDataSourcesOpenLink;
-
   /// No description provided for @flightDataSourcesMapLink.
   ///
   /// In en, this message translates to:
   /// **'Where does this data come from?'**
   String get flightDataSourcesMapLink;
-
-  /// No description provided for @flightDataSourcesResourcesLink.
-  ///
-  /// In en, this message translates to:
-  /// **'How we build the map'**
-  String get flightDataSourcesResourcesLink;
 
   /// No description provided for @privacyPolicy.
   ///
@@ -1507,6 +1393,732 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'How we handle your data'**
   String get privacyPolicySubtitle;
+
+  /// No description provided for @goToMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to the map'**
+  String get goToMap;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get retry;
+
+  /// No description provided for @send.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get send;
+
+  /// No description provided for @remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get remove;
+
+  /// No description provided for @listAnd.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {last}'**
+  String listAnd(String first, String last);
+
+  /// No description provided for @reasonInsideZone.
+  ///
+  /// In en, this message translates to:
+  /// **'It is inside {zone}, which your permit doesn\'t cover.'**
+  String reasonInsideZone(String zone);
+
+  /// No description provided for @reasonInsideZoneMore.
+  ///
+  /// In en, this message translates to:
+  /// **'It is inside {zone} and {count, plural, =1{1 more zone} other{{count} more zones}} your permit doesn\'t cover.'**
+  String reasonInsideZoneMore(String zone, int count);
+
+  /// No description provided for @reasonClosedZone.
+  ///
+  /// In en, this message translates to:
+  /// **'{category}: {zone}. No standard permit covers it.'**
+  String reasonClosedZone(String category, String zone);
+
+  /// No description provided for @reasonHeight.
+  ///
+  /// In en, this message translates to:
+  /// **'At {min}–{max} m you enter this zone: {zone}.'**
+  String reasonHeight(int min, int max, String zone);
+
+  /// No description provided for @reasonNoZones.
+  ///
+  /// In en, this message translates to:
+  /// **'No restricted zones registered at this point.'**
+  String get reasonNoZones;
+
+  /// No description provided for @reasonClearBelow.
+  ///
+  /// In en, this message translates to:
+  /// **'No zones registered up to {max} m. Above that you enter this one: {zone}.'**
+  String reasonClearBelow(int max, String zone);
+
+  /// No description provided for @reasonCovered.
+  ///
+  /// In en, this message translates to:
+  /// **'Your permit covers every zone at this point.'**
+  String get reasonCovered;
+
+  /// No description provided for @reasonCoveredAtc.
+  ///
+  /// In en, this message translates to:
+  /// **'Your permit covers every zone at this point. Coordinate with ATC before flying.'**
+  String get reasonCoveredAtc;
+
+  /// No description provided for @reasonDataOld.
+  ///
+  /// In en, this message translates to:
+  /// **'The zone data is from {date}. Check the AIP and NOTAMs before flying.'**
+  String reasonDataOld(DateTime date);
+
+  /// No description provided for @reasonDataOldUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'We don\'t know how old the zone data is. Check the AIP and NOTAMs before flying.'**
+  String get reasonDataOldUnknown;
+
+  /// No description provided for @withThisFlight.
+  ///
+  /// In en, this message translates to:
+  /// **'{place}, with this flight'**
+  String withThisFlight(String place);
+
+  /// No description provided for @heightAdviceAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {max} m you can fly'**
+  String heightAdviceAllowed(int max);
+
+  /// No description provided for @heightAdviceCovered.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {max} m your permit covers the flight'**
+  String heightAdviceCovered(int max);
+
+  /// No description provided for @heightAdviceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{zone} starts at {max} m above ground.'**
+  String heightAdviceBody(String zone, int max);
+
+  /// No description provided for @heightAdviceAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Change my flight to {min}–{max} m'**
+  String heightAdviceAction(int min, int max);
+
+  /// No description provided for @answerChangesAt.
+  ///
+  /// In en, this message translates to:
+  /// **'The answer changes at {max} m, where this zone starts: {zone}.'**
+  String answerChangesAt(int max, String zone);
+
+  /// No description provided for @whoCanAuthorise.
+  ///
+  /// In en, this message translates to:
+  /// **'Who can authorise it'**
+  String get whoCanAuthorise;
+
+  /// No description provided for @authorityAtc.
+  ///
+  /// In en, this message translates to:
+  /// **'air traffic control (ATC)'**
+  String get authorityAtc;
+
+  /// No description provided for @authorityParks.
+  ///
+  /// In en, this message translates to:
+  /// **'the National Parks Administration'**
+  String get authorityParks;
+
+  /// No description provided for @authorityAerodrome.
+  ///
+  /// In en, this message translates to:
+  /// **'the head of the aerodrome'**
+  String get authorityAerodrome;
+
+  /// No description provided for @authorityHeliport.
+  ///
+  /// In en, this message translates to:
+  /// **'the owner of each heliport'**
+  String get authorityHeliport;
+
+  /// No description provided for @authorityFacility.
+  ///
+  /// In en, this message translates to:
+  /// **'the operator of the facility'**
+  String get authorityFacility;
+
+  /// No description provided for @authorityArea.
+  ///
+  /// In en, this message translates to:
+  /// **'the authority in charge of the area'**
+  String get authorityArea;
+
+  /// No description provided for @minimumPermit.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum required: {label}.'**
+  String minimumPermit(String label);
+
+  /// No description provided for @commercialNotEnough.
+  ///
+  /// In en, this message translates to:
+  /// **'A commercial authorisation alone isn\'t enough.'**
+  String get commercialNotEnough;
+
+  /// No description provided for @zonesHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Zones at this point ({count})'**
+  String zonesHere(int count);
+
+  /// No description provided for @zoneRadius.
+  ///
+  /// In en, this message translates to:
+  /// **'{km} km radius'**
+  String zoneRadius(String km);
+
+  /// No description provided for @zoneNameCtr.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} control zone'**
+  String zoneNameCtr(String name);
+
+  /// No description provided for @zoneNameTma.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} terminal area'**
+  String zoneNameTma(String name);
+
+  /// No description provided for @zoneNameAtz.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} aerodrome traffic zone'**
+  String zoneNameAtz(String name);
+
+  /// No description provided for @zoneNameHeliport.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} heliport'**
+  String zoneNameHeliport(String name);
+
+  /// No description provided for @heliportsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 heliport} other{{count} heliports}}'**
+  String heliportsCount(int count);
+
+  /// No description provided for @heliportNearest.
+  ///
+  /// In en, this message translates to:
+  /// **'the nearest at {km} km'**
+  String heliportNearest(String km);
+
+  /// No description provided for @showOnMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Show on the map'**
+  String get showOnMap;
+
+  /// No description provided for @backToAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the answer'**
+  String get backToAnswer;
+
+  /// No description provided for @zoneOfficialName.
+  ///
+  /// In en, this message translates to:
+  /// **'Official name: {name}'**
+  String zoneOfficialName(String name);
+
+  /// No description provided for @coordinates.
+  ///
+  /// In en, this message translates to:
+  /// **'Coordinates'**
+  String get coordinates;
+
+  /// No description provided for @zoneDataDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Zone data from {date}'**
+  String zoneDataDate(DateTime date);
+
+  /// No description provided for @zoneDataDateUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Zone data of unknown date'**
+  String get zoneDataDateUnknown;
+
+  /// No description provided for @staleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Data from {date}: out of date'**
+  String staleTitle(DateTime date);
+
+  /// No description provided for @staleTitleUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Data of unknown date'**
+  String get staleTitleUnknown;
+
+  /// No description provided for @guidanceOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Guidance only. Always check with ANAC before flying.'**
+  String get guidanceOnly;
+
+  /// No description provided for @beforeTakeOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Before take-off'**
+  String get beforeTakeOff;
+
+  /// No description provided for @mapPromptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Can I fly here?'**
+  String get mapPromptTitle;
+
+  /// No description provided for @mapPromptBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the map or search for a place.'**
+  String get mapPromptBody;
+
+  /// No description provided for @checkMyLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Check my location'**
+  String get checkMyLocation;
+
+  /// No description provided for @locating.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding your location…'**
+  String get locating;
+
+  /// No description provided for @flightSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Your flight'**
+  String get flightSetup;
+
+  /// No description provided for @seeZonesAndPermits.
+  ///
+  /// In en, this message translates to:
+  /// **'See zones and permits'**
+  String get seeZonesAndPermits;
+
+  /// No description provided for @seeDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'See details'**
+  String get seeDetails;
+
+  /// No description provided for @hideDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide details'**
+  String get hideDetails;
+
+  /// No description provided for @locationDeniedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We can\'t see your location'**
+  String get locationDeniedTitle;
+
+  /// No description provided for @locationDeniedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow location in the phone settings, or tap a point on the map.'**
+  String get locationDeniedBody;
+
+  /// No description provided for @openPhoneSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open phone settings'**
+  String get openPhoneSettings;
+
+  /// No description provided for @mapLegend.
+  ///
+  /// In en, this message translates to:
+  /// **'Map key'**
+  String get mapLegend;
+
+  /// No description provided for @legendRestricted.
+  ///
+  /// In en, this message translates to:
+  /// **'Restricted area, aerodrome or heliport'**
+  String get legendRestricted;
+
+  /// No description provided for @zoomIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom in'**
+  String get zoomIn;
+
+  /// No description provided for @zoomOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom out'**
+  String get zoomOut;
+
+  /// No description provided for @clearSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get clearSearch;
+
+  /// No description provided for @basemapUnavailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The map background isn\'t loading.'**
+  String get basemapUnavailableTitle;
+
+  /// No description provided for @basemapUnavailableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Zones and answers still work with the saved data.'**
+  String get basemapUnavailableBody;
+
+  /// No description provided for @windLegendMax.
+  ///
+  /// In en, this message translates to:
+  /// **'{max} m/s or more'**
+  String windLegendMax(int max);
+
+  /// No description provided for @altitudeAboveGround.
+  ///
+  /// In en, this message translates to:
+  /// **'{min}–{max} m above ground'**
+  String altitudeAboveGround(int min, int max);
+
+  /// No description provided for @lowestAltitude.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest altitude'**
+  String get lowestAltitude;
+
+  /// No description provided for @highestAltitude.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest altitude'**
+  String get highestAltitude;
+
+  /// No description provided for @lockedRequires.
+  ///
+  /// In en, this message translates to:
+  /// **'Requires: {category}'**
+  String lockedRequires(String category);
+
+  /// No description provided for @searching.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching…'**
+  String get searching;
+
+  /// No description provided for @searchFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t search'**
+  String get searchFailedTitle;
+
+  /// No description provided for @searchFailedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your connection. The map still works: you can tap a point.'**
+  String get searchFailedBody;
+
+  /// No description provided for @searchNoResultsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the spelling, or tap the point on the map.'**
+  String get searchNoResultsBody;
+
+  /// No description provided for @settingsSectionApp.
+  ///
+  /// In en, this message translates to:
+  /// **'App'**
+  String get settingsSectionApp;
+
+  /// No description provided for @settingsSectionData.
+  ///
+  /// In en, this message translates to:
+  /// **'Data and rules'**
+  String get settingsSectionData;
+
+  /// No description provided for @settingsSectionAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get settingsSectionAbout;
+
+  /// No description provided for @dataFreshness.
+  ///
+  /// In en, this message translates to:
+  /// **'Zones updated on {date}. After {days} days without an update, the app answers “Not sure”.'**
+  String dataFreshness(DateTime date, int days);
+
+  /// No description provided for @dataFreshnessOld.
+  ///
+  /// In en, this message translates to:
+  /// **'Zones updated on {date}, more than {days} days ago. Until they are updated, the app answers “Not sure” where it finds no restriction.'**
+  String dataFreshnessOld(DateTime date, int days);
+
+  /// No description provided for @dataFreshnessUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'We don\'t know when the zones were last updated. The app answers “Not sure” where it finds no restriction.'**
+  String get dataFreshnessUnknown;
+
+  /// No description provided for @otherPermits.
+  ///
+  /// In en, this message translates to:
+  /// **'Other permits'**
+  String get otherPermits;
+
+  /// No description provided for @allPermits.
+  ///
+  /// In en, this message translates to:
+  /// **'Permits'**
+  String get allPermits;
+
+  /// No description provided for @flightDataSourcesZoneAipTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'ANAC AIP'**
+  String get flightDataSourcesZoneAipTitle;
+
+  /// No description provided for @flightDataSourcesZoneAipBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Control zones, prohibited areas and restricted areas, with their published outline. Some stretches along streets, railways and the coast are simplified. The project calculates the approach surfaces from the runways and the terrain.'**
+  String get flightDataSourcesZoneAipBody;
+
+  /// No description provided for @flightDataSourcesZoneParksTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'National parks'**
+  String get flightDataSourcesZoneParksTitle;
+
+  /// No description provided for @flightDataSourcesZoneParksBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Boundaries from the Instituto Geográfico Nacional (IGN).'**
+  String get flightDataSourcesZoneParksBody;
+
+  /// No description provided for @flightDataSourcesOtherTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather and search'**
+  String get flightDataSourcesOtherTitle;
+
+  /// No description provided for @flightDataSourcesOsmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'OpenStreetMap'**
+  String get flightDataSourcesOsmTitle;
+
+  /// No description provided for @flightDataSourcesOsmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sites, power lines, runways and borders used in the zones, and city and address search. Data © OpenStreetMap contributors, under the ODbL licence.'**
+  String get flightDataSourcesOsmBody;
+
+  /// No description provided for @appName.
+  ///
+  /// In en, this message translates to:
+  /// **'Where to Fly'**
+  String get appName;
+
+  /// No description provided for @authSignUpFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not create the account. Check your details and connection.'**
+  String get authSignUpFailed;
+
+  /// No description provided for @weatherAlertSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the alert.'**
+  String get weatherAlertSaveFailed;
+
+  /// No description provided for @weatherAlertsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update your weather alerts.'**
+  String get weatherAlertsFailed;
+
+  /// No description provided for @findPilots.
+  ///
+  /// In en, this message translates to:
+  /// **'Find pilots'**
+  String get findPilots;
+
+  /// No description provided for @openProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Open profile'**
+  String get openProfile;
+
+  /// No description provided for @exploreEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the exact username to open the profile.'**
+  String get exploreEmptyBody;
+
+  /// No description provided for @commentsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No comments} =1{1 comment} other{{count} comments}}'**
+  String commentsCount(int count);
+
+  /// No description provided for @socialFeedEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No posts yet'**
+  String get socialFeedEmptyTitle;
+
+  /// No description provided for @socialCreatePostFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not publish. Try again.'**
+  String get socialCreatePostFailed;
+
+  /// No description provided for @socialFollowFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send the request. Try again.'**
+  String get socialFollowFailed;
+
+  /// No description provided for @socialCommentFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send the comment. Try again.'**
+  String get socialCommentFailed;
+
+  /// No description provided for @chatSendFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send the message. Try again.'**
+  String get chatSendFailed;
+
+  /// No description provided for @photoUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo not available'**
+  String get photoUnavailable;
+
+  /// No description provided for @videoUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Video not available'**
+  String get videoUnavailable;
+
+  /// No description provided for @selectedPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected point'**
+  String get selectedPoint;
+
+  /// No description provided for @reasonNoZonesAtHeight.
+  ///
+  /// In en, this message translates to:
+  /// **'No restricted zones registered at this point between {min} and {max} m.'**
+  String reasonNoZonesAtHeight(int min, int max);
+
+  /// No description provided for @authorityAnac.
+  ///
+  /// In en, this message translates to:
+  /// **'ANAC'**
+  String get authorityAnac;
+
+  /// No description provided for @zoneNameUnnamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unnamed zone'**
+  String get zoneNameUnnamed;
+
+  /// No description provided for @reasonUnknownHeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Some zones start at a height above sea level that cannot be compared with yours exactly.'**
+  String get reasonUnknownHeight;
+
+  /// No description provided for @altitudeBand.
+  ///
+  /// In en, this message translates to:
+  /// **'{min}–{max} m'**
+  String altitudeBand(int min, int max);
+
+  /// No description provided for @weatherUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather not available'**
+  String get weatherUnavailable;
+
+  /// No description provided for @weatherWindOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Wind {speed} m/s'**
+  String weatherWindOnly(String speed);
+
+  /// No description provided for @generalRules.
+  ///
+  /// In en, this message translates to:
+  /// **'General rules: fly in daylight, keep the drone in sight, stay below 122 m and away from people.'**
+  String get generalRules;
+
+  /// No description provided for @licenseMapData.
+  ///
+  /// In en, this message translates to:
+  /// **'Map data'**
+  String get licenseMapData;
+
+  /// No description provided for @licenseZones.
+  ///
+  /// In en, this message translates to:
+  /// **'Flight restriction zones'**
+  String get licenseZones;
+
+  /// No description provided for @licensePlaceSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Place search'**
+  String get licensePlaceSearch;
+
+  /// No description provided for @licenseWeatherOverlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather'**
+  String get licenseWeatherOverlay;
+
+  /// No description provided for @licenseWeatherAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather alerts'**
+  String get licenseWeatherAlerts;
 }
 
 class _AppLocalizationsDelegate

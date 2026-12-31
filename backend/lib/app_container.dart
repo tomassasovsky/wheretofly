@@ -7,6 +7,7 @@ import 'package:backend/services/auth_service.dart';
 import 'package:backend/services/geocoding_service.dart';
 import 'package:backend/services/jwt_service.dart';
 import 'package:backend/services/messaging_service.dart';
+import 'package:backend/services/notam_service.dart';
 import 'package:backend/services/notification_service.dart';
 import 'package:backend/services/post_service.dart';
 import 'package:backend/services/weather_alert_service.dart';
@@ -29,12 +30,14 @@ class AppContainer {
     required this.geocodingService,
     required this.zoneService,
     required this.zoneIngestService,
+    required this.notamService,
     required this.postService,
     required this.messagingService,
     required this.notificationService,
   });
 
   static AppContainer? _instance;
+  static Future<AppContainer>? _starting;
 
   /// Runtime configuration loaded from the environment.
   final AppConfig config;
@@ -66,6 +69,9 @@ class AppContainer {
   /// Bundled + live zone ingest pipeline.
   final ZoneIngestService zoneIngestService;
 
+  /// Temporary restrictions (NOTAMs) from ANAC.
+  final NotamService notamService;
+
   /// Social posts, comments, and follows.
   final PostService postService;
 
@@ -85,12 +91,23 @@ class AppContainer {
   }
 
   /// Connects to Postgres, runs migrations, and wires all services.
-  static Future<AppContainer> initialize() async {
-    if (_instance != null) return _instance!;
+  ///
+  /// Requests that arrive while it starts wait for the same start. When it
+  /// fails, the next request tries again.
+  static Future<AppContainer> initialize() async =>
+      _instance ??
+      await (_starting ??= _start().whenComplete(() => _starting = null));
+
+  static Future<AppContainer> _start() async {
     final config = AppConfig.fromEnvironment();
     validateZoneFeedPath(config.zoneFeedPath);
     final database = await Database.connect(config);
-    await database.runMigrations();
+    try {
+      await database.runMigrations();
+    } on Object {
+      await database.close();
+      rethrow;
+    }
     final jwtService = JwtService(config);
     final authService = AuthService(database: database, config: config);
     final weatherService = WeatherService(
@@ -130,6 +147,7 @@ class AppContainer {
       geocodingService: geocodingService,
       zoneService: zoneService,
       zoneIngestService: zoneIngestService,
+      notamService: NotamService(),
       postService: postService,
       messagingService: messagingService,
       notificationService: notificationService,
@@ -143,7 +161,12 @@ class AppContainer {
   ) async {
     final feedFile = File(config.zoneFeedPath);
     if (feedFile.existsSync() && feedFile.lengthSync() > 2) return;
-    await zoneIngestService.ingestAndPublish(outputPath: config.zoneFeedPath);
+    try {
+      await zoneIngestService.ingestAndPublish(outputPath: config.zoneFeedPath);
+    } on Exception catch (error) {
+      // The rest of the API must still start; apps use their bundled zones.
+      stderr.writeln('Zone feed is empty and ingest failed: $error');
+    }
   }
 
   /// Closes the database connection and clears the singleton.

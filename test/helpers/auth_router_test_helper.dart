@@ -1,6 +1,6 @@
 import 'package:auth_repository/auth_repository.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flight_rules_repository/flight_rules_repository.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geocoding_repository/geocoding_repository.dart';
@@ -18,6 +18,7 @@ import 'package:where_to_fly/app/router/app_routes.dart';
 import 'package:where_to_fly/app/router/router_auth_refresh.dart';
 import 'package:where_to_fly/auth/auth_cubit.dart';
 import 'package:where_to_fly/l10n/gen/app_localizations.dart';
+import 'package:where_to_fly/l10n/localizations_delegates.dart';
 import 'package:where_to_fly/map/view/widgets/flutter_map_layer.dart';
 import 'package:where_to_fly/map/wind_map_config.dart';
 import 'package:where_to_fly/settings/settings_cubit.dart';
@@ -40,6 +41,20 @@ class MockZoneSyncService extends Mock implements ZoneSyncService {}
 class MockMessagingRepository extends Mock implements MessagingRepository {}
 
 class _EmptyFeed implements ZonesFeedClient {
+  @override
+  Future<({List<ZoneData> zones, DateTime checkedAt})?> fetchNotams() async =>
+      null;
+
+  @override
+  ZoneFeedMetadata get lastMetadata => const ZoneFeedMetadata();
+
+  @override
+  Future<({List<ZoneData> zones, DateTime checkedAt})?> cachedNotams() async =>
+      null;
+
+  @override
+  Future<List<ZoneData>> cachedZones() async => [];
+
   @override
   Future<List<ZoneData>> fetchZones() async => [];
 }
@@ -73,7 +88,8 @@ void _stubMapDependencies({
   required MockWeatherRepository weatherRepository,
   required MockZoneSyncService zoneSyncService,
 }) {
-  when(zoneSyncService.syncZones).thenAnswer((_) async => []);
+  when(zoneSyncService.syncZones)
+      .thenAnswer((_) async => FlightRulesRepository.fromZoneData([]));
   when(() => zoneSyncService.lastMetadata).thenReturn(const ZoneFeedMetadata());
   when(() => geocodingRepository.search(any())).thenAnswer((_) async => []);
   when(() => weatherRepository.getWeather(any())).thenThrow(
@@ -123,8 +139,8 @@ Widget buildAuthRouterTestApp({
         ),
         ...extraBlocProviders,
       ],
-      child: MaterialApp.router(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+      child: CupertinoApp.router(
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         routerConfig: router,
       ),

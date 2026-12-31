@@ -50,6 +50,32 @@ void main() {
       expect(visible, hasLength(1));
     });
 
+    test('keeps the largest site when small buildings exceed the limit', () {
+      FlyZone site(String id, ZoneCategory category, double radiusMeters) =>
+          FlyZone(
+            id: id,
+            name: id,
+            category: category,
+            center: const LatLng(-34.61, -58.36),
+            radiusMeters: radiusMeters,
+            permissionsThatAllowFlight: const {PermissionLevel.specialPermit},
+            details: 'test',
+          );
+
+      final visible = MapZoneDisplay.visibleZones(
+        zones: [
+          for (var i = 0; i < MapZoneDisplay.maxCircles; i++)
+            site('building_$i', ZoneCategory.restricted, 40),
+          site('power_plant', ZoneCategory.sensitiveInfrastructure, 700),
+        ],
+        bounds: null,
+        zoom: 12,
+      );
+
+      expect(visible, hasLength(MapZoneDisplay.maxCircles));
+      expect(visible.map((zone) => zone.id), contains('power_plant'));
+    });
+
     test('filters zones outside visible bounds', () {
       const bounds = MapVisibleBounds(
         southWest: LatLng(-34.7, -58.5),

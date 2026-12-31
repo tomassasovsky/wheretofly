@@ -2,24 +2,38 @@
 // snapshot for [BundledZonesApiClient].
 //
 // Usage (from the app root):
-//   dart run packages/zones_api_client/tool/import_madhel.dart
+//   dart run packages/zones_api_client/tool/import_madhel.dart [list.json]
+//
+// Without an argument it downloads the list. With one it reads a saved copy of
+// it, dated by the file's modification time.
+//
+// Run import_aerodrome_runways.dart afterwards.
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:http/http.dart' as http;
 import 'package:zones_api_client/src/madhel_zone_mapper.dart';
 
-Future<void> main() async {
-  const url = 'https://datos.anac.gob.ar/madhel/api/v2/airports/';
-  final response =
-      await http.get(Uri.parse(url)).timeout(const Duration(seconds: 30));
-  if (response.statusCode != 200) {
-    stderr.writeln('MADHEL fetch failed: HTTP ${response.statusCode}');
-    exitCode = 1;
-    return;
+import 'src/source_client.dart';
+
+Future<void> main(List<String> args) async {
+  final String body;
+  final DateTime downloadedAt;
+  if (args case [final path]) {
+    final file = File(path);
+    body = file.readAsStringSync();
+    downloadedAt = file.lastModifiedSync();
+  } else {
+    const url = 'https://datos.anac.gob.ar/madhel/api/v2/airports/';
+    final client = SourceClient();
+    try {
+      body = utf8.decode(await client.get(Uri.parse(url)));
+    } finally {
+      client.close();
+    }
+    downloadedAt = DateTime.now();
   }
 
-  final decoded = jsonDecode(response.body);
+  final decoded = jsonDecode(body);
   if (decoded is! Map<String, dynamic>) {
     stderr.writeln('Unexpected MADHEL response shape');
     exitCode = 1;
@@ -33,6 +47,12 @@ Future<void> main() async {
     return;
   }
 
+  if (decoded['next'] != null) {
+    stderr.writeln('MADHEL now answers in pages; read them all');
+    exitCode = 1;
+    return;
+  }
+
   final zones = MadhelZoneMapper.fromSnapshotJson(results);
   stderr.writeln('MADHEL entries: ${results.length}, zones: ${zones.length}');
 
@@ -40,7 +60,7 @@ Future<void> main() async {
       Platform.script.resolve('../lib/src/madhel_aerodromes.g.dart');
   final file = File.fromUri(outputPath);
   final jsonLiteral = jsonEncode(results);
-  final generatedAt = DateTime.now().toUtc().toIso8601String();
+  final generatedAt = downloadedAt.toUtc().toIso8601String();
   final entryCount = results.length;
 
   final buffer = StringBuffer()
@@ -64,6 +84,9 @@ Future<void> main() async {
     ..writeln("const _madhelSnapshotJson = r'''")
     ..write(jsonLiteral)
     ..writeln("''';")
+    ..writeln()
+    ..writeln('/// When this snapshot was downloaded from ANAC.')
+    ..writeln("const madhelSnapshotDate = '$generatedAt';")
     ..writeln()
     ..writeln('/// Parses the bundled MADHEL snapshot into [ZoneData] circles.')
     ..writeln('List<ZoneData> loadBundledMadhelAerodromes() {')

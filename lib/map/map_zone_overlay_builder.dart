@@ -1,11 +1,15 @@
+import 'dart:ui' show Brightness;
+
 import 'package:latlong2/latlong.dart';
+import 'package:where_to_fly/map/approach_outline.dart';
 import 'package:where_to_fly/map/cubit/map_cubit.dart';
 import 'package:where_to_fly/map/map_visible_bounds.dart';
 import 'package:where_to_fly/map/map_zone_circle_style.dart';
 import 'package:where_to_fly/map/map_zone_display.dart';
+import 'package:where_to_fly/map/verdict_summary.dart';
 import 'package:where_to_fly/theme/app_theme.dart';
 
-/// Builds platform-neutral zone circle styles from [MapState].
+/// Builds platform-neutral zone styles from [MapState].
 abstract final class MapZoneOverlayBuilder {
   static List<MapZoneCircleStyle> circles(
     MapState state, {
@@ -13,43 +17,71 @@ abstract final class MapZoneOverlayBuilder {
     required double zoom,
     required bool isDark,
   }) {
-    final highlightIds = {
-      ...?state.assessment?.zones.map((z) => z.id),
-      ...?state.assessment?.skippedByAltitude.map((z) => z.id),
+    final assessment = state.assessment;
+    final atPoint = {
+      for (final zone in [
+        ...?assessment?.zones,
+        ...?assessment?.skippedByAltitude,
+      ])
+        ApproachOutline.surfaceIdOf(zone.id),
     };
+    final strong = state.focusedZone ??
+        (assessment == null
+            ? null
+            : VerdictSummary.of(assessment).decidingZone);
+    final zones = ApproachOutline.joined(state.zones);
+    // Only the cell that matters is highlighted, not its whole surface.
+    final strongCell =
+        strong != null && ApproachOutline.surfaceIdOf(strong.id) != strong.id
+            ? strong
+            : null;
     final visible = MapZoneDisplay.visibleZones(
-      zones: state.zones,
+      zones: strongCell == null ? zones : [...zones, strongCell],
       bounds: visibleBounds,
       zoom: zoom,
-      highlightIds: highlightIds,
+      highlightIds: {...atPoint, if (strongCell != null) strongCell.id},
     );
 
+    ZoneEmphasis emphasisOf(String id) {
+      if (id == strong?.id) return ZoneEmphasis.strong;
+      if (state.focusedZone != null) return ZoneEmphasis.faint;
+      if (assessment == null || atPoint.contains(id)) {
+        return ZoneEmphasis.normal;
+      }
+      return ZoneEmphasis.faint;
+    }
+
     return visible.map((zone) {
-      final highlighted = highlightIds.contains(zone.id);
-      final color = AppTheme.zoneColor(zone.category);
-      final fillAlpha = MapZoneDisplay.fillAlpha(
-        zone,
-        isDark: isDark,
-        highlighted: highlighted,
-        zoom: zoom,
-      );
-      final strokeAlpha = MapZoneDisplay.strokeAlpha(
-        isDark: isDark,
-        highlighted: highlighted,
-        zone: zone,
-        zoom: zoom,
+      final emphasis = emphasisOf(zone.id);
+      final isStrong = emphasis == ZoneEmphasis.strong;
+      final faintness = emphasis == ZoneEmphasis.faint ? 0.5 : 1.0;
+      final color = AppTheme.zoneColor(
+        zone.category,
+        brightness: isDark ? Brightness.dark : Brightness.light,
       );
       return MapZoneCircleStyle(
-        id: zone.id,
-        center: zone.center,
-        radiusMeters: zone.radiusMeters,
-        fillColor: color.withValues(alpha: fillAlpha),
-        strokeColor: color.withValues(alpha: strokeAlpha),
-        strokeWidth: MapZoneDisplay.strokeWidth(
-          highlighted: highlighted,
-          zone: zone,
-          zoom: zoom,
+        zone: zone,
+        color: color,
+        fillColor: color.withValues(
+          alpha: faintness *
+              MapZoneDisplay.fillAlpha(
+                zone,
+                isDark: isDark,
+                highlighted: isStrong,
+                zoom: zoom,
+              ),
         ),
+        strokeColor: color.withValues(
+          alpha: faintness *
+              MapZoneDisplay.strokeAlpha(
+                isDark: isDark,
+                highlighted: isStrong,
+                zone: zone,
+                zoom: zoom,
+              ),
+        ),
+        strokeWidth: isStrong ? 2.5 : 1.25,
+        emphasis: emphasis,
       );
     }).toList();
   }

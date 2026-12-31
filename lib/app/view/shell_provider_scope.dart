@@ -1,5 +1,5 @@
 import 'package:flight_rules_repository/flight_rules_repository.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geocoding_repository/geocoding_repository.dart';
 import 'package:go_router/go_router.dart';
@@ -10,7 +10,7 @@ import 'package:where_to_fly/zone_sync/zone_sync_service.dart';
 
 /// Re-exposes app repositories for [StatefulShellRoute] branch navigators.
 ///
-/// Shell branches can miss ancestors of [MaterialApp] in widget tests and some
+/// Shell branches can miss ancestors of the app widget in widget tests and some
 /// go_router navigator layouts; this keeps map and social tabs able to read
 /// data-layer dependencies.
 class ShellProviderScope extends StatelessWidget {

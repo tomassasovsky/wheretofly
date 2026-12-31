@@ -1,6 +1,7 @@
 import 'package:argentina_bounds/argentina_bounds.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:settings_repository/settings_repository.dart';
 import 'package:where_to_fly/map/map_config.dart';
 import 'package:where_to_fly/map/map_initializer.dart';
 
@@ -16,37 +17,32 @@ void main() {
     expect(bounds.east, closeTo(extent.maxLon, 0.01));
   });
 
-  testWidgets('mapBrightnessFor honors ThemeMode.dark', (tester) async {
+  testWidgets('mapBrightnessFor uses the chosen appearance', (tester) async {
     late BuildContext context;
 
     await tester.pumpWidget(
-      MaterialApp(
-        theme: ThemeData.light(),
-        darkTheme: ThemeData.dark(),
-        themeMode: ThemeMode.dark,
-        home: Builder(
-          builder: (ctx) {
-            context = ctx;
-            return const SizedBox();
-          },
-        ),
+      Builder(
+        builder: (ctx) {
+          context = ctx;
+          return const SizedBox();
+        },
       ),
     );
 
     expect(
-      MapInitializer.mapBrightnessFor(context, ThemeMode.dark),
+      MapInitializer.mapBrightnessFor(context, AppThemeMode.dark),
       Brightness.dark,
     );
   });
 
-  test('tileUrlTemplateFor uses CARTO raster defaults', () {
+  test('tileUrlTemplateFor picks the IGN style for each brightness', () {
     expect(
       MapConfig.tileUrlTemplateFor(Brightness.light),
-      MapConfig.cartoVoyagerTileUrl,
+      contains('mapabase_gris'),
     );
     expect(
       MapConfig.tileUrlTemplateFor(Brightness.dark),
-      MapConfig.cartoDarkMatterTileUrl,
+      contains('argenmap_oscuro'),
     );
   });
 }

@@ -3,9 +3,12 @@ import 'dart:math' as math;
 import 'package:equatable/equatable.dart';
 import 'package:flight_rules_repository/src/models/permission_level.dart';
 import 'package:flight_rules_repository/src/models/zone_category.dart';
+import 'package:flight_rules_repository/src/models/zone_polygon.dart';
 import 'package:latlong2/latlong.dart';
 
-/// Domain model: a circular geofenced area with a flight restriction.
+/// Domain model: a geofenced area with a flight restriction. The footprint is
+/// the [boundary] when present, otherwise a circle of [radiusMeters]
+/// around [center].
 class FlyZone extends Equatable {
   const FlyZone({
     required this.id,
@@ -15,17 +18,29 @@ class FlyZone extends Equatable {
     required this.radiusMeters,
     required this.permissionsThatAllowFlight,
     required this.details,
+    this.boundary,
     this.lowerLimitMetersAgl,
     this.upperLimitMetersAgl,
     this.lowerLimitMetersMsl,
     this.upperLimitMetersMsl,
+    this.activeFrom,
+    this.activeTo,
   });
 
   final String id;
   final String name;
   final ZoneCategory category;
+
+  /// Bounding-circle centre. With [boundary] set this is the approximate
+  /// centroid, retained for culling and as a circular fallback.
   final LatLng center;
+
+  /// Bounding-circle radius in metres. See [center].
   final double radiusMeters;
+
+  /// Exact outline, or `null` for circular zones. A zone can have several
+  /// separate parts.
+  final List<ZonePolygon>? boundary;
 
   /// The permission levels under which flight in this zone is allowed. An empty
   /// set means flight is never allowed here without a bespoke clearance.
@@ -38,14 +53,47 @@ class FlyZone extends Equatable {
   final double? lowerLimitMetersMsl;
   final double? upperLimitMetersMsl;
 
+  /// When a temporary zone starts and ends. `null` for a permanent zone.
+  final DateTime? activeFrom;
+  final DateTime? activeTo;
+
   bool get hasVerticalLimits =>
       lowerLimitMetersAgl != null ||
       upperLimitMetersAgl != null ||
       lowerLimitMetersMsl != null ||
       upperLimitMetersMsl != null;
 
-  /// Whether [point] falls inside this zone (haversine distance).
-  bool contains(LatLng point) => _distanceMeters(center, point) <= radiusMeters;
+  /// Whether [point] falls inside this zone: inside any part of [boundary]
+  /// when present, otherwise within [radiusMeters] of [center].
+  bool contains(LatLng point) {
+    if (!_isNearby(point)) return false;
+    final polygons = boundary;
+    if (polygons == null) {
+      return _vincenty(center, point) <= radiusMeters;
+    }
+    return polygons.any((polygon) => polygon.contains(point));
+  }
+
+  /// Whether this zone applies at [time]. Only temporary zones have an end.
+  bool isActiveAt(DateTime time) =>
+      !(activeFrom?.isAfter(time) ?? false) &&
+      !(activeTo?.isBefore(time) ?? false);
+
+  /// A cheap check that leaves out almost every zone: whether [point] is in the
+  /// box around the bounding circle, taken 1% larger.
+  bool _isNearby(LatLng point) {
+    final degrees = radiusMeters * 1.01 / _minMetersPerDegree;
+    if ((point.latitude - center.latitude).abs() > degrees) return false;
+    final scale = math.cos(center.latitudeInRad);
+    return (point.longitude - center.longitude).abs() * scale <= degrees * 1.05;
+  }
+
+  /// Length of the shortest degree of latitude on WGS84.
+  static const _minMetersPerDegree = 110574.0;
+
+  /// Geodesic distance on WGS84.
+  static double _vincenty(LatLng a, LatLng b) =>
+      const Vincenty().distance(a, b);
 
   /// Whether any part of [[minAgl], [maxAgl]] overlaps this zone vertically.
   bool overlapsAltitudeRange(
@@ -92,22 +140,6 @@ class FlyZone extends Equatable {
   bool allowsFlightFor(PermissionLevel permission) =>
       permissionsThatAllowFlight.contains(permission);
 
-  static double _distanceMeters(LatLng a, LatLng b) {
-    const earthRadius = 6371000.0;
-    final dLat = _toRad(b.latitude - a.latitude);
-    final dLon = _toRad(b.longitude - a.longitude);
-    final lat1 = _toRad(a.latitude);
-    final lat2 = _toRad(b.latitude);
-    final h = math.sin(dLat / 2) * math.sin(dLat / 2) +
-        math.sin(dLon / 2) *
-            math.sin(dLon / 2) *
-            math.cos(lat1) *
-            math.cos(lat2);
-    return earthRadius * 2 * math.asin(math.min(1, math.sqrt(h)));
-  }
-
-  static double _toRad(double deg) => deg * (math.pi / 180.0);
-
   @override
   List<Object?> get props => [
         id,
@@ -116,11 +148,14 @@ class FlyZone extends Equatable {
         center.latitude,
         center.longitude,
         radiusMeters,
+        boundary,
         permissionsThatAllowFlight,
         details,
         lowerLimitMetersAgl,
         upperLimitMetersAgl,
         lowerLimitMetersMsl,
         upperLimitMetersMsl,
+        activeFrom,
+        activeTo,
       ];
 }

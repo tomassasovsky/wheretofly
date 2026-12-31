@@ -1,41 +1,31 @@
-// Regenerates a GeoJSON FeatureCollection from the bundled zone snapshot, in
-// the exact schema RemoteZonesApiClient expects.
+// Writes the bundled zones as a zone feed, one zone per line.
 //
 // Usage (from the app root):
-//   dart run packages/zones_api_client/tool/export_geojson.dart > feed/zones.geojson
+//   dart run packages/zones_api_client/tool/export_geojson.dart \
+//     feed/zones.geojson backend/data/zones.geojson
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:zones_api_client/zones_api_client.dart';
 
-void main() {
+void main(List<String> paths) {
   const client = BundledZonesApiClient();
-  final features = client.zones
-      .map(
-        (z) => {
-          'type': 'Feature',
-          'properties': {
-            'id': z.id,
-            'name': z.name,
-            'categoryId': z.categoryId,
-            'radiusMeters': z.radiusMeters,
-            'allowedPermissionIds': z.allowedPermissionIds.toList(),
-            'details': z.details,
-          },
-          'geometry': {
-            'type': 'Point',
-            'coordinates': [z.longitude, z.latitude],
-          },
-        },
-      )
-      .toList();
-
-  final featureCollection = {
-    'type': 'FeatureCollection',
-    'name': 'argentina_drone_zones',
-    'features': features,
-  };
-
-  const encoder = JsonEncoder.withIndent('  ');
-  // ignore: avoid_print
-  print(encoder.convert(featureCollection));
+  final updatedAt = client.snapshotDate.toUtc().toIso8601String();
+  final features = [
+    for (final zone in client.zones)
+      jsonEncode(ZoneGeoJson.encodeFeature(zone)),
+  ];
+  for (final path in paths) {
+    File(path).writeAsStringSync('''
+{
+  "type": "FeatureCollection",
+  "name": "argentina_drone_zones",
+  "dataUpdatedAt": "$updatedAt",
+  "features": [
+    ${features.join(',\n    ')}
+  ]
+}
+''');
+    stdout.writeln('$path: ${features.length} zones, data of $updatedAt');
+  }
 }

@@ -1,8 +1,10 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:backend/config/app_config.dart';
 import 'package:backend/db/database.dart';
 import 'package:backend/util/zone_feed_path.dart';
+import 'package:crypto/crypto.dart';
 import 'package:postgres/postgres.dart';
 
 /// Serves the zone GeoJSON feed with versioning metadata.
@@ -14,28 +16,59 @@ class ZoneService {
 
   final Database _db;
   final AppConfig _config;
+  _FeedFile? _file;
 
   /// Returns the zone feed or a 304-style not-modified response.
+  ///
+  /// The ETag is a hash of the file, so deploying a new feed file is enough for
+  /// clients to download it. The date comes from the file's `dataUpdatedAt`,
+  /// because the database keeps its old date when only the file changes.
   Future<ZoneFeedResponse> getFeed({String? ifNoneMatch}) async {
     final meta = await _db.connection.execute(
       'SELECT version, updated_at FROM zone_feed_meta WHERE id = 1',
     );
     final version = meta.isEmpty ? 'bundled-v1' : meta.first[0]! as String;
-    final updatedAt = meta.isEmpty
-        ? DateTime.now()
-        : meta.first[1]! as DateTime;
-    final etag = '"$version"';
-    if (ifNoneMatch == etag) {
+    validateZoneFeedPath(_config.zoneFeedPath);
+    final file = await _readFile();
+    final etag = file.etag;
+    // Proxies that compress the body turn the ETag into a weak one (W/"…").
+    if (ifNoneMatch?.replaceFirst('W/', '') == etag) {
       return ZoneFeedResponse.notModified(etag: etag, version: version);
     }
-    validateZoneFeedPath(_config.zoneFeedPath);
-    final geojson = await File(_config.zoneFeedPath).readAsString();
+    final updatedAt =
+        file.updatedAt ?? (meta.isEmpty ? null : meta.first[1]! as DateTime);
     return ZoneFeedResponse(
       etag: etag,
       version: version,
       updatedAt: updatedAt,
-      geojson: geojson,
+      geojson: file.geojson,
+      compressed: file.compressed,
       notModified: false,
+    );
+  }
+
+  /// The feed is several megabytes, so it is only read again when it changes.
+  Future<_FeedFile> _readFile() async {
+    final file = File(_config.zoneFeedPath);
+    final stat = file.statSync();
+    final cached = _file;
+    if (cached != null &&
+        cached.modified == stat.modified &&
+        cached.size == stat.size) {
+      return cached;
+    }
+    final bytes = await file.readAsBytes();
+    final geojson = utf8.decode(bytes);
+    final feed = jsonDecode(geojson);
+    return _file = (
+      modified: stat.modified,
+      size: stat.size,
+      geojson: geojson,
+      compressed: gzip.encode(bytes),
+      etag: '"${sha256.convert(bytes)}"',
+      updatedAt: feed is Map<String, dynamic>
+          ? DateTime.tryParse('${feed['dataUpdatedAt']}')
+          : null,
     );
   }
 
@@ -52,6 +85,15 @@ class ZoneService {
   }
 }
 
+typedef _FeedFile = ({
+  DateTime modified,
+  int size,
+  String geojson,
+  List<int> compressed,
+  String etag,
+  DateTime? updatedAt,
+});
+
 /// Result of a zone feed read, including conditional GET metadata.
 class ZoneFeedResponse {
   /// Creates a full feed response with GeoJSON body.
@@ -61,6 +103,7 @@ class ZoneFeedResponse {
     required this.updatedAt,
     required this.geojson,
     required this.notModified,
+    this.compressed,
   });
 
   /// Builds a not-modified response when ETags match.
@@ -71,7 +114,7 @@ class ZoneFeedResponse {
     return ZoneFeedResponse(
       etag: etag,
       version: version,
-      updatedAt: DateTime.now(),
+      updatedAt: null,
       geojson: '',
       notModified: true,
     );
@@ -85,7 +128,7 @@ class ZoneFeedResponse {
     return ZoneFeedResponse(
       etag: etag,
       version: version,
-      updatedAt: DateTime.now(),
+      updatedAt: null,
       geojson: '{"type":"FeatureCollection","features":[]}',
       notModified: false,
     );
@@ -97,11 +140,14 @@ class ZoneFeedResponse {
   /// Published feed version string.
   final String version;
 
-  /// Last time the feed metadata was updated.
-  final DateTime updatedAt;
+  /// When the zones were last checked against their sources, if known.
+  final DateTime? updatedAt;
 
   /// GeoJSON feature collection body (empty when not modified).
   final String geojson;
+
+  /// [geojson] compressed with gzip.
+  final List<int>? compressed;
 
   /// True when the client already has the current feed.
   final bool notModified;

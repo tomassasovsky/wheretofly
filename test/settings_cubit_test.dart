@@ -1,5 +1,4 @@
 import 'package:bloc_test/bloc_test.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:settings_repository/settings_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -29,9 +28,9 @@ void main() {
     blocTest<SettingsCubit, SettingsState>(
       'setThemeMode persists dark theme',
       build: () => SettingsCubit(repository),
-      act: (cubit) => cubit.setThemeMode(ThemeMode.dark),
+      act: (cubit) => cubit.setThemeMode(AppThemeMode.dark),
       verify: (cubit) {
-        expect(cubit.state.themeMode, ThemeMode.dark);
+        expect(cubit.state.themeMode, AppThemeMode.dark);
         expect(repository.themeMode.name, 'dark');
       },
     );

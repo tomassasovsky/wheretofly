@@ -24,6 +24,7 @@ class WeatherSnapshot {
     required this.alerts,
     required this.advisoryLevel,
     required this.advisoryReasons,
+    this.alertsChecked = false,
   });
 
   factory WeatherSnapshot.fromJson(Map<String, dynamic> json) {
@@ -44,6 +45,8 @@ class WeatherSnapshot {
               .map((e) => e.cast<String, dynamic>())
               .toList() ??
           const [],
+      // Servers that do not say it never managed to read them.
+      alertsChecked: json['alertsChecked'] as bool? ?? false,
       advisoryLevel: WeatherAdvisoryLevel.fromString(
         advisory['level'] as String? ?? 'caution',
       ),
@@ -59,6 +62,10 @@ class WeatherSnapshot {
   final Map<String, dynamic> current;
   final List<Map<String, dynamic>> hourly;
   final List<Map<String, dynamic>> alerts;
+
+  /// Whether the warnings of the SMN could be read. When false, there may be
+  /// some that are not in [alerts].
+  final bool alertsChecked;
   final WeatherAdvisoryLevel advisoryLevel;
   final List<String> advisoryReasons;
 

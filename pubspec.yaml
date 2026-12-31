@@ -4,7 +4,7 @@ description: >-
   Argentina, based on ANAC regulations (Res. 550/2025 / RAAC 100) and the
   permissions you hold.
 publish_to: "none"
-version: 1.0.0+3
+version: 1.0.0+4
 
 environment:
   sdk: ">=3.6.0 <4.0.0"
@@ -19,6 +19,8 @@ dependencies:
   backend_zones_api_client:
     path: packages/backend_zones_api_client
   bloc: ^8.1.4
+  cupertino_icons: ^2.0.0
+  cupertino_ui: ^1.1.8
   equatable: ^2.0.5
   flight_rules_repository:
     path: packages/flight_rules_repository
@@ -32,6 +34,7 @@ dependencies:
     path: packages/geocoding_api_client
   geocoding_repository:
     path: packages/geocoding_repository
+  geolocator: ^13.0.1
   go_router: ^16.3.0
   go_router_guards: ^2.0.0+2
   http: ^1.2.2
@@ -88,8 +91,9 @@ flutter:
   uses-material-design: true
   generate: true
   assets:
-    - assets/om/om_reader_wasm.wasm
-    - assets/om/om_reader_wasm_wasmi.wasm
+    - assets/icon/app_icon_foreground.png
+    # The GPL-2.0-only decoder in assets/om/ stays out of the app while the wind
+    # layer is off. A build with WIND_MAP_ENABLED needs `- assets/om/` here.
 
 flutter_launcher_icons:
   image_path: "assets/icon/app_icon.png"

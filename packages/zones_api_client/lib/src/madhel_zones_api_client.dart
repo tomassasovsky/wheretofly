@@ -51,13 +51,7 @@ class MadhelZonesApiClient {
       throw const MadhelException('missing results array');
     }
 
-    final zones = <ZoneData>[];
-    for (final entry in results) {
-      if (entry is! Map<String, dynamic>) continue;
-      final zone = MadhelZoneMapper.fromListEntry(entry);
-      if (zone != null) zones.add(zone);
-    }
-
+    final zones = MadhelZoneMapper.fromSnapshotJson(results);
     if (zones.isEmpty) {
       throw const MadhelException('empty aerodrome catalog');
     }

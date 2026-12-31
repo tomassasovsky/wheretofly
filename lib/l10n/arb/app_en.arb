@@ -2,25 +2,34 @@
   "@@locale": "en",
   "appTitle": "Where to Fly · Argentina",
   "yourPermission": "Your permission",
-  "tapHint": "Tap a point on the map to see if you can fly. Guidance only — always verify with ANAC before operating.",
   "permissionsAndResources": "Permits and resources",
   "verdictAllowed": "You can fly here",
   "verdictAllowedWithPermission": "You can fly with your permit",
   "verdictNotAllowed": "You can't fly here",
-  "permissionConsidered": "Permission considered: {label} ({category})",
-  "@permissionConsidered": {
-    "placeholders": { "label": {}, "category": {} }
-  },
-  "noZones": "No restricted zones registered at this point. General Open Category rules apply: VLOS, daytime, up to 122 m and away from people.",
-  "coversZone": "✓ Your permit covers this zone",
-  "notCoversZone": "✗ Your permit does not cover this zone",
+  "verdictUncertain": "Not sure",
+  "uncertainReasonsHeading": "Why we're not sure",
+  "reasonZoneDataUnavailable": "Zone data is unavailable — we can't confirm this point is clear.",
+  "checkingNotams": "Checking temporary notices…",
+  "checkingNotamsBody": "NOTAMs published by ANAC",
+  "weatherLoadingBody": "Wind and storm alerts",
+  "weatherReasonWindUnknown": "No wind data for this place",
+  "weatherReasonAlertsNotChecked": "Favorable wind. Storm alerts not checked.",
+  "reasonNotamsNotChecked": "We couldn't read the temporary notices (NOTAMs). Check them with ANAC before flying.",
+  "reasonZoneDataOutdated": "The zone data is out of date, so we can't confirm this answer. Check the AIP and NOTAMs before flying.",
+  "socialVerdictUnavailable": "Verdict unavailable",
+  "coversZone": "Your permit covers this zone",
+  "notCoversZone": "Your permit does not cover this zone",
   "howToRequest": "How to request a permit",
   "recommendedPermitGuide": "Recommended for this location",
   "resourcesTitle": "Permits and resources",
-  "resourcesIntro": "How to request each permission level in Argentina. Links open official ANAC and government pages. This guide is indicative: ANAC is the authoritative source.",
+  "resourcesIntro": "How to request each permit in Argentina. ANAC is the authoritative source.",
   "locateMe": "Use my location",
   "couldNotOpen": "Could not open {url}",
-  "@couldNotOpen": { "placeholders": { "url": {} } },
+  "@couldNotOpen": {
+    "placeholders": {
+      "url": {}
+    }
+  },
   "locationServiceDisabled": "Location services are off. Enable them and try again.",
   "locationPermissionDenied": "Location permission denied.",
   "locationPermissionDeniedForever": "Location permission permanently denied. Enable it in system settings.",
@@ -28,9 +37,8 @@
   "outsideArgentina": "This location may be outside Argentina. Zone data may be incomplete or unavailable.",
   "searchHint": "City or address",
   "searchNoResults": "No results found.",
-  "searchNetworkError": "Could not search. Check your connection.",
   "language": "Language",
-  "languageSystem": "System default",
+  "languageSystem": "System",
   "languageSpanish": "Español",
   "languageEnglish": "English",
   "settings": "Settings",
@@ -44,9 +52,11 @@
   "flightModality": "Flight modality",
   "modalityRequires": "{modality} requires {category}.",
   "@modalityRequires": {
-    "placeholders": { "modality": {}, "category": {} }
+    "placeholders": {
+      "modality": {},
+      "category": {}
+    }
   },
-  "tapToCheck": "Tap the map to check a spot",
   "done": "Done",
   "sponsorMe": "Sponsor me",
   "sponsorMeDescription": "Support development on Cafecito.",
@@ -75,7 +85,7 @@
   "modNightDesc": "Operation at night. Requires operational authorization (Specific Category).",
   "modOverPeople": "Over people",
   "modOverPeopleDesc": "Flight over people or crowds. Requires operational authorization (Specific Category).",
-  "zcControlled": "Controlled airspace (CTR)",
+  "zcControlled": "Controlled airspace",
   "zcProhibited": "Prohibited area",
   "zcRestricted": "Restricted area",
   "zcPark": "Protected natural area",
@@ -84,7 +94,7 @@
   "resRecSummary": "Recreational flight in the Open Category needs no license. Drones under 250 g are essentially deregulated. Keep VLOS, daytime, max 122 m and away from people.",
   "resRegSummary": "Register as an operator with ANAC. Registration enables full Open Category operation and is the first step to request Specific Category authorizations.",
   "resComSummary": "For commercial or higher-risk operations (Specific Category) you need an ANAC operational authorization: risk assessment (SORA) and an operations manual.",
-  "resSpecSummary": "To fly in controlled airspace or restricted areas you need a case-by-case permit: coordination with the control tower (ATC), the National Parks Administration, or the facility authority.",
+  "resSpecSummary": "To fly in controlled airspace, near an aerodrome or heliport, or in a restricted area you need a case-by-case permit, even if you hold a commercial authorisation.",
   "r1Title": "Drone regulations (ANAC)",
   "r1Desc": "Official summary of Resolution 550/2025 and RAAC 100.",
   "r2Title": "Basic operating rules",
@@ -98,62 +108,60 @@
   "r6Title": "Contact ANAC",
   "r6Desc": "Questions about certifications and operational authorizations.",
   "r7Title": "Controlled airspace (ATC)",
-  "r7Desc": "Coordination with the air traffic control unit of the airport involved.",
+  "r7Desc": "Coordination with the air traffic control unit of the airport.",
   "r8Title": "Protected natural areas (APN)",
   "r8Desc": "Permit from the National Parks Administration to fly in national parks.",
   "r9Title": "NOTAM / AIP",
   "r9Desc": "Check notices to airmen and the aeronautical information publication before each flight.",
-  "plannedAltitude": "Planned altitude (AGL)",
-  "plannedAltitudeHintOpen": "Set takeoff (usually 0 m) through your max altitude. Categoría Abierta is generally up to 122 m AGL. Airspaces along the climb path are included.",
-  "plannedAltitudeHintExtended": "Set takeoff through max altitude. Above 122 m requires ANAC Specific Category authorization or a written permit stating your ceiling.",
-  "altitudeRangeMeters": "{min}–{max} m AGL",
-  "@altitudeRangeMeters": {
-    "placeholders": { "min": { "type": "String" }, "max": { "type": "String" } }
-  },
-  "altitudeRangeConsidered": "Altitude considered: {min}–{max} m AGL",
-  "@altitudeRangeConsidered": {
-    "placeholders": { "min": { "type": "String" }, "max": { "type": "String" } }
-  },
+  "plannedAltitude": "Planned altitude",
+  "plannedAltitudeHintOpen": "The Open Category goes up to 122 m. Zones you cross on the way up count too.",
+  "plannedAltitudeHintExtended": "Above 122 m you need a Specific Category authorisation from ANAC, or a written permit that states your maximum altitude.",
   "altitudeMeters": "{meters} m AGL",
   "@altitudeMeters": {
-    "placeholders": { "meters": { "type": "String" } }
+    "placeholders": {
+      "meters": {
+        "type": "String"
+      }
+    }
   },
-  "altitudeConsidered": "Altitude considered: {meters} m AGL",
-  "@altitudeConsidered": {
-    "placeholders": { "meters": { "type": "String" } }
-  },
-  "zoneVerticalUnknown": "Active at all altitudes (vertical limits unknown)",
-  "zoneVerticalRangeAgl": "{lower}–{upper} m AGL",
+  "zoneVerticalUnknown": "Treated as active at every altitude.",
+  "zoneVerticalRangeAgl": "{lower}–{upper} m above ground",
   "@zoneVerticalRangeAgl": {
-    "placeholders": { "lower": {}, "upper": {} }
+    "placeholders": {
+      "lower": {},
+      "upper": {}
+    }
   },
-  "zoneVerticalFloorAgl": "Floor: {lower} m AGL",
+  "zoneVerticalFloorAgl": "From {lower} m above ground",
   "@zoneVerticalFloorAgl": {
-    "placeholders": { "lower": {} }
+    "placeholders": {
+      "lower": {}
+    }
   },
-  "zoneVerticalCeilingAgl": "Ceiling: {upper} m AGL",
+  "zoneVerticalCeilingAgl": "Up to {upper} m above ground",
   "@zoneVerticalCeilingAgl": {
-    "placeholders": { "upper": {} }
+    "placeholders": {
+      "upper": {}
+    }
   },
-  "zoneVerticalFloorMsl": "Floor: {lower} m MSL (approx.)",
+  "zoneVerticalFloorMsl": "From about {lower} m above sea level",
   "@zoneVerticalFloorMsl": {
-    "placeholders": { "lower": {} }
+    "placeholders": {
+      "lower": {}
+    }
   },
-  "zoneVerticalCeilingMsl": "Ceiling: {upper} m MSL (approx.)",
+  "zoneVerticalCeilingMsl": "Up to about {upper} m above sea level",
   "@zoneVerticalCeilingMsl": {
-    "placeholders": { "upper": {} }
+    "placeholders": {
+      "upper": {}
+    }
   },
-  "zonesSkippedByAltitude": "Not active at your altitude (for reference)",
-  "zoneSkippedAltitude": "Inactive at your planned altitude",
-  "mslGroundElevationDisclaimer": "MSL altitude limits assume sea-level ground nearby. In mountains, vertical checks may be approximate.",
-  "minimumFlightRequirement": "Minimum required: {label} ({category})",
-  "@minimumFlightRequirement": {
-    "placeholders": { "label": {}, "category": {} }
-  },
-  "flightNotPossibleHere": "Flight is not possible here with any standard authorization.",
-  "controlledAirspaceCoordination": "Controlled airspace nearby — coordinate with ATC before flying. Your authorization does not replace tower clearance.",
-  "permCommercialConfigHint": "National ANAC Specific Category authorization. Does not replace local ATC or site clearance.",
-  "permSpecialConfigHint": "You already have case-by-case approval for this location (ATC, APN, facility).",
+  "zonesSkippedByAltitude": "Zones outside your altitude",
+  "mslGroundElevationDisclaimer": "Heights above sea level are compared as if the ground were at sea level. In the mountains the result may be wrong; check the AIP.",
+  "flightNotPossibleHere": "No standard authorisation allows flying here.",
+  "controlledAirspaceCoordination": "Coordinate with ATC before flying. Your authorisation doesn't replace clearance from the tower.",
+  "permCommercialConfigHint": "Specific Category. Doesn't replace ATC or site permission.",
+  "permSpecialConfigHint": "You already have approval for this place.",
   "authLoginTitle": "Log in",
   "authSignUpTitle": "Create account",
   "authSignUpPrompt": "Need an account? Sign up",
@@ -166,34 +174,37 @@
   "authLogIn": "Log in",
   "authLoginFailed": "Could not log in. Check your credentials and connection.",
   "authContinueWithoutAccount": "Continue without account",
-  "splashLoading": "Checking your session…",
-  "weatherAdvisoryTitle": "Weather advisory",
+  "splashLoading": "Loading zones…",
   "weatherWind": "Wind {speed} m/s · gusts {gust} m/s",
   "@weatherWind": {
-    "placeholders": { "speed": {}, "gust": {} }
+    "placeholders": {
+      "speed": {},
+      "gust": {}
+    }
   },
-  "weatherDisclaimer": "Advisory only — pilot responsibility under RAAC 100.",
+  "weatherDisclaimer": "Guidance only. The pilot is responsible under RAAC 100.",
   "weatherReasonSmnAlert": "Active weather alert (SMN)",
   "weatherReasonWindHigh": "Wind too strong for safe flight",
-  "weatherReasonWindElevated": "Wind elevated for light drones",
-  "weatherReasonWindModerate": "Caution: moderate wind",
+  "weatherReasonWindElevated": "Strong wind for light drones",
+  "weatherReasonWindModerate": "Take care: moderate wind",
   "weatherReasonFavorable": "Favorable conditions",
-  "mapLayerZones": "Zones",
-  "mapLayerWind": "Wind",
   "mapWindOverlayToggle": "Show wind gusts",
   "mapWindLegendTitle": "Wind gusts (10 m)",
-  "mapWindLegendUnit": "m/s",
-  "openMeteoAttribution": "© Open-Meteo · DWD ICON",
   "weatherLoading": "Loading weather…",
-  "weatherRequiresAuth": "Sign in to see weather for this point.",
-  "weatherFetchFailed": "Weather unavailable. Zone check still applies.",
+  "weatherFetchFailed": "The zone answer still applies.",
   "weatherNetworkTimeout": "Weather timed out. Try again in a moment.",
   "weatherRateLimited": "Weather service is busy. Wait a minute and try again.",
-  "weatherUpstreamUnavailable": "Weather service is temporarily down. Zone check still applies.",
-  "zoneFeedStale": "Zone data may be outdated (version {version}).",
+  "weatherUpstreamUnavailable": "The weather service is down. The zone answer still applies.",
+  "zoneFeedStale": "Zone data is from {date}. Until it is updated, the app can't say a place is clear.",
   "@zoneFeedStale": {
-    "placeholders": { "version": {} }
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMd"
+      }
+    }
   },
+  "zoneFeedStaleUnknownDate": "The age of the zone data is unknown. Until it is updated, the app can't say a place is clear.",
   "weatherAlertsTitle": "Weather alerts",
   "weatherAlertSave": "Alert me here",
   "weatherAlertSaved": "Weather alert saved.",
@@ -201,17 +212,17 @@
   "weatherAlertEmpty": "No saved weather alerts.",
   "weatherAlertWindThreshold": "Wind alert at {speed} m/s",
   "@weatherAlertWindThreshold": {
-    "placeholders": { "speed": {} }
+    "placeholders": {
+      "speed": {}
+    }
   },
-  "socialFeedTitle": "Community feed",
-  "socialFeedEmpty": "No reels yet. Follow pilots to see their fly-check photos and videos here.",
+  "socialFeedEmpty": "Follow pilots to see their checks here.",
   "socialCreatePostMediaHint": "A snapshot from your fly check will be attached when you publish.",
   "socialFeedLoadFailed": "Could not load the feed.",
   "socialFeedOffline": "Offline — showing saved posts",
   "socialShareFlyCheck": "Share fly check",
   "socialCreatePostTitle": "Share fly check",
-  "socialCreatePostHint": "Add a caption for your followers (optional).",
-  "socialCaptionLabel": "Caption",
+  "socialCaptionLabel": "Comment (optional)",
   "socialPublish": "Publish",
   "socialPostTitle": "Post",
   "socialPostLoadFailed": "Could not load this post.",
@@ -224,17 +235,13 @@
   "socialProfileLoadFailed": "Could not load this profile.",
   "socialProfilePostsEmpty": "No posts yet.",
   "navFeed": "Feed",
-  "navExplore": "Explore",
   "navMap": "Map",
   "navMessages": "Messages",
   "navProfile": "Profile",
-  "exploreSearchHint": "Search pilots by @handle",
-  "exploreShortcuts": "Shortcuts",
   "exploreResourcesSubtitle": "Permits, guides, and official links",
-  "exploreMapSubtitle": "Check where you can fly",
   "messagesRequiresAuth": "Sign in to view your messages.",
   "messagesEmpty": "No conversations yet",
-  "messagesEmptySubtitle": "Direct messages with other pilots will appear here.",
+  "messagesEmptySubtitle": "Your messages with other pilots will appear here.",
   "messagesLoadFailed": "Could not load your messages.",
   "chatLoadFailed": "Could not load this conversation.",
   "chatEmpty": "No messages yet. Say hello!",
@@ -249,36 +256,433 @@
   "notificationPrefsLoadFailed": "Could not load notification settings.",
   "profileSignInPrompt": "Sign in to see your profile, posts, and saved alerts.",
   "socialFlyCheckMissing": "Missing fly-check data.",
-  "socialReelBadge": "REEL",
   "socialReelRetryVideo": "Retry video",
   "flightDataSourcesTitle": "Where our data comes from",
-  "flightDataSourcesIntro": "This app helps you explore where you may fly under Argentina’s drone rules. It combines public datasets, curated zones, and your chosen permission level. Guidance only. Always confirm with ANAC, NOTAMs, and the official AIP before operating.",
   "flightDataSourcesHowWeDecideTitle": "How we decide if you can fly",
-  "flightDataSourcesHowWeDecideBody": "When you tap the map, we check whether any registered restriction circles overlap that point and whether your selected permission level and flight modality (recreational, commercial, etc.) are allowed there. Altitude and VLOS rules from ANAC Res. 550/2025 and RAAC 100 are summarized in the verdict text.",
+  "flightDataSourcesHowWeDecideBody": "When you tap the map, we check which zones contain that point at your planned altitude, and whether your permit and type of flight are allowed in each one. The altitude and line-of-sight rules come from ANAC Resolution 550/2025 and RAAC 100.",
   "flightDataSourcesPermissionsTitle": "Your permission and modality",
-  "flightDataSourcesPermissionsBody": "Permission categories (recreational open category, specific category, certified operator, etc.) follow Argentina’s ANAC framework (Res. 550/2025 and RAAC 100). You choose them in the app; they are not downloaded from a government API. See Permits and resources for how to obtain each authorization.",
-  "flightDataSourcesZonesTitle": "Restriction zones on the map",
+  "flightDataSourcesPermissionsBody": "You choose your permit in the app; it is not checked against any registry. The categories follow ANAC Resolution 550/2025 and RAAC 100.",
+  "flightDataSourcesZonesTitle": "Restriction zones",
   "flightDataSourcesZoneMadhelTitle": "ANAC MADHEL",
-  "flightDataSourcesZoneMadhelBody": "Aerodromes and heliports from Argentina’s MADHEL open data (ANAC). Shown as protection circles around published coordinates. The app also keeps a bundled snapshot for offline use.",
+  "flightDataSourcesZoneMadhelBody": "Aerodromes and heliports. An aerodrome's zone is measured from its runway thresholds, or from the published position when they are not known.",
   "flightDataSourcesZoneOpenAipTitle": "OpenAIP",
-  "flightDataSourcesZoneOpenAipBody": "Community-maintained airspace (controlled areas, restrictions, etc.) from OpenAIP country exports, merged on the server when configured. Zones are approximated as circles for performance.",
-  "flightDataSourcesZoneCuratedTitle": "Curated zones",
-  "flightDataSourcesZoneCuratedBody": "Additional circles for parks, critical infrastructure, and other areas maintained in the project’s zone packages and baseline feed. These are not live government polygons.",
-  "flightDataSourcesZoneFeedTitle": "Dónde Volar zone feed",
-  "flightDataSourcesZoneFeedBody": "The backend merges MADHEL, OpenAIP, and curated sources into a published GeoJSON feed. The app downloads updates from the API when online and falls back to the last cached or bundled copy.",
-  "flightDataSourcesSearchTitle": "Place search",
-  "flightDataSourcesSearchBody": "City and address search goes through the Dónde Volar API, which queries a self-hosted Photon geocoder built from OpenStreetMap data (Argentina index). Contains OSM © contributors under ODbL.",
-  "flightDataSourcesWeatherTitle": "Weather advisory",
-  "flightDataSourcesWeatherBody": "Wind and temperature at the tapped point come from Open-Meteo (DWD ICON). Active short-term alerts use Argentina’s SMN CAP RSS feed. Weather does not change zone geometry; it adds an advisory layer only.",
+  "flightDataSourcesZoneOpenAipBody": "Airspace maintained by the community, with its published outline.",
+  "flightDataSourcesZoneCuratedTitle": "Government sites and infrastructure",
+  "flightDataSourcesZoneCuratedBody": "Outlines and positions from IGN and OpenStreetMap, and some measured on satellite images. Sites with a position and no outline are shown as a circle.",
+  "flightDataSourcesZoneFeedBody": "Our server joins these sources. The app downloads them when it is online, and otherwise uses the last saved copy.",
   "flightDataSourcesWeatherOpenMeteoTitle": "Open-Meteo",
-  "flightDataSourcesWeatherOpenMeteoBody": "Hourly wind gusts and related fields for the map overlay and fly-check card.",
-  "flightDataSourcesWeatherSmnTitle": "SMN (Servicio Meteorológico Nacional)",
-  "flightDataSourcesWeatherSmnBody": "Official Argentina weather alerts (CAP RSS) surfaced when an active warning applies to the area.",
-  "flightDataSourcesDisclaimer": "Zone boundaries are simplified circles and may be incomplete or out of date. ANAC, aerodrome operators, NOTAMs, and the official AIP remain authoritative. Never rely on this app alone for operational decisions.",
+  "flightDataSourcesWeatherOpenMeteoBody": "Wind and gusts (DWD ICON model).",
+  "flightDataSourcesWeatherSmnTitle": "SMN",
+  "flightDataSourcesWeatherSmnBody": "Official weather alerts.",
+  "flightDataSourcesDisclaimer": "Zones may be incomplete or out of date. The Buenos Aires helicopter corridors, the Sarmiento corridor in Córdoba and public buildings that are not in OpenStreetMap are missing. ANAC, the aerodromes, the NOTAMs and the AIP are the authoritative sources.",
   "flightDataSourcesSettingsSubtitle": "Zones, permissions framework, search, and weather",
-  "flightDataSourcesOpenLink": "Open official site",
   "flightDataSourcesMapLink": "Where does this data come from?",
-  "flightDataSourcesResourcesLink": "How we build the map",
   "privacyPolicy": "Privacy policy",
-  "privacyPolicySubtitle": "How we handle your data"
+  "privacyPolicySubtitle": "How we handle your data",
+  "goToMap": "Go to the map",
+  "close": "Close",
+  "back": "Back",
+  "retry": "Try again",
+  "send": "Send",
+  "remove": "Remove",
+  "listAnd": "{first} and {last}",
+  "@listAnd": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "reasonInsideZone": "It is inside {zone}, which your permit doesn't cover.",
+  "@reasonInsideZone": {
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
+  "reasonInsideZoneMore": "It is inside {zone} and {count, plural, =1{1 more zone} other{{count} more zones}} your permit doesn't cover.",
+  "@reasonInsideZoneMore": {
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reasonClosedZone": "{category}: {zone}. No standard permit covers it.",
+  "@reasonClosedZone": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
+  "reasonHeight": "At {min}–{max} m you enter this zone: {zone}.",
+  "@reasonHeight": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      },
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
+  "reasonNoZones": "No restricted zones registered at this point.",
+  "reasonClearBelow": "No zones registered up to {max} m. Above that you enter this one: {zone}.",
+  "@reasonClearBelow": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      },
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
+  "reasonCovered": "Your permit covers every zone at this point.",
+  "reasonCoveredAtc": "Your permit covers every zone at this point. Coordinate with ATC before flying.",
+  "reasonDataOld": "The zone data is from {date}. Check the AIP and NOTAMs before flying.",
+  "@reasonDataOld": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMd"
+      }
+    }
+  },
+  "reasonDataOldUnknown": "We don't know how old the zone data is. Check the AIP and NOTAMs before flying.",
+  "withThisFlight": "{place}, with this flight",
+  "@withThisFlight": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "heightAdviceAllowed": "Up to {max} m you can fly",
+  "@heightAdviceAllowed": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "heightAdviceCovered": "Up to {max} m your permit covers the flight",
+  "@heightAdviceCovered": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "heightAdviceBody": "{zone} starts at {max} m above ground.",
+  "@heightAdviceBody": {
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "heightAdviceAction": "Change my flight to {min}–{max} m",
+  "@heightAdviceAction": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "answerChangesAt": "The answer changes at {max} m, where this zone starts: {zone}.",
+  "@answerChangesAt": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      },
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
+  "whoCanAuthorise": "Who can authorise it",
+  "authorityAtc": "air traffic control (ATC)",
+  "authorityParks": "the National Parks Administration",
+  "authorityAerodrome": "the head of the aerodrome",
+  "authorityHeliport": "the owner of each heliport",
+  "authorityFacility": "the operator of the facility",
+  "authorityArea": "the authority in charge of the area",
+  "minimumPermit": "Minimum required: {label}.",
+  "@minimumPermit": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "commercialNotEnough": "A commercial authorisation alone isn't enough.",
+  "zonesHere": "Zones at this point ({count})",
+  "@zonesHere": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "zoneRadius": "{km} km radius",
+  "@zoneRadius": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "zoneNameCtr": "{name} control zone",
+  "@zoneNameCtr": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "zoneNameTma": "{name} terminal area",
+  "@zoneNameTma": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "zoneNameAtz": "{name} aerodrome traffic zone",
+  "@zoneNameAtz": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "zoneNameHeliport": "{name} heliport",
+  "@zoneNameHeliport": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "heliportsCount": "{count, plural, =1{1 heliport} other{{count} heliports}}",
+  "@heliportsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "heliportNearest": "the nearest at {km} km",
+  "@heliportNearest": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "showOnMap": "Show on the map",
+  "backToAnswer": "Back to the answer",
+  "zoneOfficialName": "Official name: {name}",
+  "@zoneOfficialName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "coordinates": "Coordinates",
+  "zoneDataDate": "Zone data from {date}",
+  "@zoneDataDate": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMd"
+      }
+    }
+  },
+  "zoneDataDateUnknown": "Zone data of unknown date",
+  "staleTitle": "Data from {date}: out of date",
+  "@staleTitle": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMd"
+      }
+    }
+  },
+  "staleTitleUnknown": "Data of unknown date",
+  "guidanceOnly": "Guidance only. Always check with ANAC before flying.",
+  "beforeTakeOff": "Before take-off",
+  "mapPromptTitle": "Can I fly here?",
+  "mapPromptBody": "Tap the map or search for a place.",
+  "checkMyLocation": "Check my location",
+  "locating": "Finding your location…",
+  "flightSetup": "Your flight",
+  "seeZonesAndPermits": "See zones and permits",
+  "seeDetails": "See details",
+  "hideDetails": "Hide details",
+  "locationDeniedTitle": "We can't see your location",
+  "locationDeniedBody": "Allow location in the phone settings, or tap a point on the map.",
+  "openPhoneSettings": "Open phone settings",
+  "mapLegend": "Map key",
+  "legendRestricted": "Restricted area, aerodrome or heliport",
+  "zoomIn": "Zoom in",
+  "zoomOut": "Zoom out",
+  "clearSearch": "Clear search",
+  "basemapUnavailableTitle": "The map background isn't loading.",
+  "basemapUnavailableBody": "Zones and answers still work with the saved data.",
+  "windLegendMax": "{max} m/s or more",
+  "@windLegendMax": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "altitudeAboveGround": "{min}–{max} m above ground",
+  "@altitudeAboveGround": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "lowestAltitude": "Lowest altitude",
+  "highestAltitude": "Highest altitude",
+  "lockedRequires": "Requires: {category}",
+  "@lockedRequires": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "searching": "Searching…",
+  "searchFailedTitle": "Couldn't search",
+  "searchFailedBody": "Check your connection. The map still works: you can tap a point.",
+  "searchNoResultsBody": "Check the spelling, or tap the point on the map.",
+  "settingsSectionApp": "App",
+  "settingsSectionData": "Data and rules",
+  "settingsSectionAbout": "About",
+  "dataFreshness": "Zones updated on {date}. After {days} days without an update, the app answers “Not sure”.",
+  "@dataFreshness": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMd"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "dataFreshnessOld": "Zones updated on {date}, more than {days} days ago. Until they are updated, the app answers “Not sure” where it finds no restriction.",
+  "@dataFreshnessOld": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMd"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "dataFreshnessUnknown": "We don't know when the zones were last updated. The app answers “Not sure” where it finds no restriction.",
+  "otherPermits": "Other permits",
+  "allPermits": "Permits",
+  "flightDataSourcesZoneAipTitle": "ANAC AIP",
+  "flightDataSourcesZoneAipBody": "Control zones, prohibited areas and restricted areas, with their published outline. Some stretches along streets, railways and the coast are simplified. The project calculates the approach surfaces from the runways and the terrain.",
+  "flightDataSourcesZoneParksTitle": "National parks",
+  "flightDataSourcesZoneParksBody": "Boundaries from the Instituto Geográfico Nacional (IGN).",
+  "flightDataSourcesOtherTitle": "Weather and search",
+  "flightDataSourcesOsmTitle": "OpenStreetMap",
+  "flightDataSourcesOsmBody": "Sites, power lines, runways and borders used in the zones, and city and address search. Data © OpenStreetMap contributors, under the ODbL licence.",
+  "appName": "Where to Fly",
+  "authSignUpFailed": "Could not create the account. Check your details and connection.",
+  "weatherAlertSaveFailed": "Could not save the alert.",
+  "weatherAlertsFailed": "Could not update your weather alerts.",
+  "findPilots": "Find pilots",
+  "openProfile": "Open profile",
+  "exploreEmptyBody": "Type the exact username to open the profile.",
+  "commentsCount": "{count, plural, =0{No comments} =1{1 comment} other{{count} comments}}",
+  "@commentsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "socialFeedEmptyTitle": "No posts yet",
+  "socialCreatePostFailed": "Could not publish. Try again.",
+  "socialFollowFailed": "Could not send the request. Try again.",
+  "socialCommentFailed": "Could not send the comment. Try again.",
+  "chatSendFailed": "Could not send the message. Try again.",
+  "photoUnavailable": "Photo not available",
+  "videoUnavailable": "Video not available",
+  "selectedPoint": "Selected point",
+  "reasonNoZonesAtHeight": "No restricted zones registered at this point between {min} and {max} m.",
+  "@reasonNoZonesAtHeight": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "authorityAnac": "ANAC",
+  "zoneNameUnnamed": "Unnamed zone",
+  "reasonUnknownHeight": "Some zones start at a height above sea level that cannot be compared with yours exactly.",
+  "altitudeBand": "{min}–{max} m",
+  "@altitudeBand": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "weatherUnavailable": "Weather not available",
+  "weatherWindOnly": "Wind {speed} m/s",
+  "@weatherWindOnly": {
+    "placeholders": {
+      "speed": {
+        "type": "String"
+      }
+    }
+  },
+  "generalRules": "General rules: fly in daylight, keep the drone in sight, stay below 122 m and away from people.",
+  "licenseMapData": "Map data",
+  "licenseZones": "Flight restriction zones",
+  "licensePlaceSearch": "Place search",
+  "licenseWeatherOverlay": "Weather",
+  "licenseWeatherAlerts": "Weather alerts"
 }

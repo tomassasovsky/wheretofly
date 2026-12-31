@@ -1,6 +1,6 @@
 # Store listing copy
 
-Used for both Google Play and the App Store. English is the primary listing; Spanish (es-419 on Play, es-AR / es-ES on App Store) is the localised listing.
+Used for both Google Play and the App Store. English is the default listing; Spanish (es-419 on Play, es-MX on the App Store) is the translation.
 
 ---
 
@@ -8,74 +8,74 @@ Used for both Google Play and the App Store. English is the primary listing; Spa
 
 **App name:** Where To Fly
 
-**Subtitle (App Store, 30 chars max):** Drone zones for Argentina
+**Subtitle (App Store, 30 characters max):** Drone zones for Argentina
 
-**Short description (Play Store, 80 chars max):**
-Know instantly where you can fly a drone in Argentina — based on ANAC rules.
+**Short description (Play Store, 80 characters max):**
+See if you can fly your drone anywhere in Argentina and which permit you need.
 
 **Full description:**
 
-Where To Fly shows you at a glance whether a point in Argentina is open, restricted, or forbidden for drone operations — based on ANAC Resolution 550/2025 and the RAAC 100 regulations.
+Where To Fly tells you whether you can fly a drone at a point in Argentina, and why. Tap the map, search for an address or use your location.
 
-Tap anywhere on the map and get an immediate verdict tailored to the permissions you hold: recreational flyer, registered ANAC pilot, or special authorisation. No guessing, no digging through PDFs.
+The answer takes into account your permit, how you fly and how high you plan to go, following ANAC Resolution 550/2025.
 
-**What's on the map**
-- Controlled airspace (CTR, TMA, CTA)
-- Aerodrome and heliport exclusion zones
-- No-fly zones near sensitive areas
-- Restricted and danger airspace from the official AIP
+What's on the map
+• Controlled airspace around airports
+• Prohibited, restricted and danger areas from the official AIP
+• Aerodromes and heliports
+• National parks
+• Military sites, prisons, power stations and other sensitive places
 
-**Wind overlay**
-See hourly wind gusts over the map so you can time your flights — powered by Open-Meteo with SMN weather alerts when an official warning is active.
+For each point you also see
+• Every zone that applies, and who can authorise a flight there
+• Current wind, gusts and storm warnings
+• Temporary notices (NOTAMs), when ANAC's service is available
 
-**Stay informed**
-- Subscribe to wind-speed alerts for your favourite flying spots and get notified when gusts drop below your threshold.
-- Browse the built-in resources section for ANAC regulations, certification guides, and operational links — all in one place.
+The zones are saved on your phone, so the app also answers without a connection. It has no ads and needs no account.
 
-**Disclaimer:** Zone boundaries are simplified and may be incomplete or out of date. Always verify with ANAC, NOTAMs, and the official AIP before operating.
+This app is not an official ANAC service and does not replace one. Zones can be incomplete or out of date. Always check with ANAC, the NOTAMs and the AIP before you fly.
 
-**Keywords (App Store, 100 chars):** drone, argentina, anac, no-fly zone, airspace, UAV, DJI, regulations, fly, map
+Sources: ANAC and EANA (anac.gob.ar, ais.anac.gob.ar), Instituto Geográfico Nacional (ign.gob.ar), OpenStreetMap contributors, Open-Meteo and Servicio Meteorológico Nacional.
+
+**Keywords (App Store, 100 characters max):** drone,argentina,anac,no-fly zone,airspace,uav,rpas,vant,notam,permit,flight map
+
+**Release notes:** First release.
 
 ---
 
-## Spanish (es-419 / es-AR)
+## Spanish (es-419 / es-MX)
 
 **Nombre de la app:** Dónde Vuelo
 
-**Subtítulo (App Store, 30 chars):** Zonas de drones en Argentina
+**Subtítulo (App Store, 30 caracteres):** Zonas de drones en Argentina
 
-**Descripción corta (Play Store, 80 chars):**
-Sabé al instante dónde podés volar un dron en Argentina según las normas ANAC.
+**Descripción corta (Play Store, 80 caracteres):**
+Mirá si podés volar tu dron en cualquier punto de Argentina y con qué permiso.
 
 **Descripción completa:**
 
-Dónde Vuelo te muestra de un vistazo si un punto de Argentina está habilitado, restringido o prohibido para operar drones — según la Resolución 550/2025 de ANAC y el RAAC 100.
+Dónde Vuelo te dice si podés volar un dron en un punto de Argentina, y por qué. Tocá el mapa, buscá una dirección o usá tu ubicación.
 
-Tocá cualquier punto del mapa y obtené un veredicto inmediato adaptado a tus habilitaciones: piloto recreacional, piloto registrado ANAC o autorización especial. Sin suposiciones, sin buscar en PDFs.
+La respuesta tiene en cuenta tu permiso, cómo volás y a qué altura, según la Resolución 550/2025 de la ANAC.
 
-**Qué hay en el mapa**
-- Espacio aéreo controlado (CTR, TMA, CTA)
-- Zonas de exclusión de aeródromos y helipuertos
-- Zonas de vuelo prohibido cerca de áreas sensibles
-- Espacio aéreo restringido y peligroso del AIP oficial
+Qué hay en el mapa
+• Espacio aéreo controlado alrededor de los aeropuertos
+• Zonas prohibidas, restringidas y peligrosas de la AIP oficial
+• Aeródromos y helipuertos
+• Parques nacionales
+• Sitios militares, cárceles, centrales eléctricas y otros lugares sensibles
 
-**Capa de viento**
-Visualizá las ráfagas horarias sobre el mapa para elegir el mejor momento de volar — con datos de Open-Meteo y alertas del SMN cuando hay un aviso oficial activo.
+En cada punto también ves
+• Todas las zonas que se aplican y quién puede autorizar el vuelo
+• Viento, ráfagas y alertas de tormenta
+• Avisos temporales (NOTAM), cuando el servicio de la ANAC está disponible
 
-**Mantente al tanto**
-- Suscribite a alertas de velocidad de viento para tus spots favoritos y recibí una notificación cuando las ráfagas bajen de tu umbral.
-- Explorá la sección de recursos con normativa ANAC, guías de habilitación y enlaces operativos — todo en un solo lugar.
+Las zonas quedan guardadas en tu teléfono, así que la app también responde sin conexión. No tiene publicidad ni necesita una cuenta.
 
-**Aviso:** Los límites de zona son círculos simplificados y pueden estar incompletos o desactualizados. Siempre verificá con ANAC, NOTAM y el AIP oficial antes de operar.
+Esta app no es un servicio oficial de la ANAC ni lo reemplaza. Las zonas pueden estar incompletas o desactualizadas. Consultá siempre con la ANAC, los NOTAM y la AIP antes de volar.
 
-**Palabras clave (App Store, 100 chars):** dron, argentina, anac, zona prohibida, espacio aéreo, UAV, DJI, regulaciones, volar, mapa
+Fuentes: ANAC y EANA (anac.gob.ar, ais.anac.gob.ar), Instituto Geográfico Nacional (ign.gob.ar), colaboradores de OpenStreetMap, Open-Meteo y Servicio Meteorológico Nacional.
 
----
+**Palabras clave (App Store, 100 caracteres):** dron,drones,argentina,anac,zona prohibida,espacio aéreo,vant,rpas,notam,permiso,mapa de vuelo
 
-## Release notes (first release)
-
-**English:**
-First release. Check where you can fly a drone in Argentina based on ANAC regulations, with wind overlays and weather alerts.
-
-**Spanish:**
-Primera versión. Consultá dónde podés volar un dron en Argentina según la normativa ANAC, con capa de viento y alertas meteorológicas.
+**Notas de la versión:** Primera versión.

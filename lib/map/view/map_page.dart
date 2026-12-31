@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flight_rules_repository/flight_rules_repository.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geocoding_repository/geocoding_repository.dart';
 import 'package:location_repository/location_repository.dart';

@@ -1,8 +1,10 @@
 import 'package:argentina_bounds/argentina_bounds.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:settings_repository/settings_repository.dart';
 import 'package:where_to_fly/map/map_theme.dart';
+import 'package:where_to_fly/theme/app_theme.dart';
 
 /// Shared map defaults before the platform map layer is shown.
 abstract final class MapInitializer {
@@ -21,15 +23,13 @@ abstract final class MapInitializer {
   static Color placeholderColorFor(Brightness brightness) =>
       MapTheme.placeholderFor(brightness);
 
-  /// Resolves map appearance from in-app [ThemeMode], not only [Theme].
+  /// Resolves map appearance from the in-app setting and the device.
   static Brightness mapBrightnessFor(
     BuildContext context,
-    ThemeMode themeMode,
-  ) {
-    return switch (themeMode) {
-      ThemeMode.dark => Brightness.dark,
-      ThemeMode.light => Brightness.light,
-      ThemeMode.system => MediaQuery.platformBrightnessOf(context),
-    };
-  }
+    AppThemeMode themeMode,
+  ) =>
+      AppTheme.brightnessFor(
+        themeMode,
+        MediaQuery.platformBrightnessOf(context),
+      );
 }

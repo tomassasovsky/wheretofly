@@ -11,7 +11,7 @@ import 'helpers/store_screenshot_config.dart';
 ///
 /// Run via tooling/store_assets/capture_and_generate.sh (uses flutter drive).
 ///
-/// All six screenshots are attempted regardless of individual step failures —
+/// All the screenshots are attempted regardless of individual step failures —
 /// the test reports which ones were missed at the end rather than aborting
 /// mid-run and leaving the compose step with a partial set.
 void main() {
@@ -79,23 +79,6 @@ void main() {
     // ── 05: resources screen ─────────────────────────────────────────────────
     await step('05-resources', () async {
       await openResourcesScreen(tester);
-    });
-
-    // ── 06: wind overlay ─────────────────────────────────────────────────────
-    // Wind tiles are network-dependent; tile rendering may not finish — capture
-    // whatever is visible. Weather uses [StoreScreenshotWeatherRepository].
-    await step('06-map-wind', () async {
-      await openMapScreen(tester);
-      await clearMapSelection(tester);
-      final windFab = find.byKey(const ValueKey('map_wind_overlay_toggle'));
-      expect(
-        windFab,
-        findsOneWidget,
-        reason: 'Wind FAB not found — is WIND_MAP_ENABLED=false?',
-      );
-      await tester.tap(windFab, warnIfMissed: false);
-      await tester.pump();
-      await pumpFor(tester, const Duration(seconds: 30));
     });
 
     // ── final check ──────────────────────────────────────────────────────────
