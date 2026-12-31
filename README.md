@@ -65,7 +65,7 @@ where_to_fly/
   backend/                      # Dart API — zones ingest, auth, social, messaging
 ```
 
-`MapCubit` composes `FlightRulesRepository` for geofence + verdict logic; zone polygons come from `backend_zones_api_client` with local cache and bundled fallback.
+`MapCubit` composes `FlightRulesRepository` for geofence + verdict logic; zone polygons are the newest of the backend feed (`backend_zones_api_client`, with a local cache) and the bundled ones.
 
 [vgv-arch]: https://engineering.verygood.ventures/development/architecture/architecture/
 
@@ -121,7 +121,7 @@ Published by the **Dónde Volar backend** (`GET /v1/zones`), merging:
 
 Temporary restrictions (NOTAMs) are a separate feed, `GET /v1/zones/notams`. The backend reads them from ANAC at most once an hour. If ANAC does not answer, it keeps serving the last list with its date, or a 503 when it has none. When the app has no list from the last 24 hours, it says that the NOTAMs were not checked.
 
-The app caches zones locally; unreachable backend + empty cache falls back to a bundled emergency snapshot.
+The app opens with the zones on the phone and reads the feed in the background. It uses the feed only when it is newer than the bundled zones.
 
 ```bash
 # Refresh feed (authenticated)
@@ -159,7 +159,7 @@ Where the AIP follows a road, a railway or the coast, the outline follows that l
 Where the data comes from, when it is not ANAC:
 
 - **Runway thresholds.** The AIP publishes 51 aerodromes. The others come from OpenStreetMap (409), satellite images (28) and IGN (27). Compared with the AIP, OpenStreetMap is 9 m off (median). Of the 27 from IGN, 22 were checked on satellite images and agree within 12 m; the other 5 (ALC, CII, CIT, GIT, LVA) cannot be seen there. Four private strips (BLO, CSN, PEP, ROH) appear in no source: they get 850 m more around the MADHEL position.
-- **Sites.** 12,934 of 18,108 have an outline: 10,219 mapped as such, 2,599 from the building or grounds the position is in, and 116 measured on satellite images (`tool/traced_sites.json`, about 10 m of error). The other 5,174 have only a position. 4,651 of those are public buildings and police stations.
+- **Sites.** 12,933 of 18,107 have an outline: 10,218 mapped as such, 2,599 from the building or grounds the position is in, and 116 measured on satellite images (`tool/traced_sites.json`, about 10 m of error). The other 5,174 have only a position. 4,651 of those are public buildings and police stations.
 - **Public buildings.** The ones OpenStreetMap maps as a government office, town hall, courthouse, government building or police station. A building that nobody mapped is missing. RAAC 100.17 (i) does not list which buildings count. 42 of the outlines cover more than 3 hectares, because OpenStreetMap marks the whole grounds.
 - **Approach surfaces.** The AIP text confirms an instrument landing system at 35 runway ends. It does not say which other ends are for instruments, so both ends count at the airports with an instrument chart. Terrain has about 30 m per pixel. Each surface is divided into cells that start at the lowest height of the surface in the cell. Below 150 m above ground, a cell starts 5 m under the real surface (median; 14 m at the 90th percentile). In steep terrain it can be more than 100 m.
 
