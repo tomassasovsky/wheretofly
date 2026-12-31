@@ -59,6 +59,9 @@ class AnswerSheet extends StatelessWidget {
     final open = expanded || floating;
     final hasZones =
         summary.notCovered.isNotEmpty || summary.covered.isNotEmpty;
+    final notamsMissing =
+        assessment.reasons.contains(VerdictReason.notamsNotChecked);
+    final checkingNotams = notamsMissing && state.syncing;
 
     return MapSheet(
       contentKey: contentKey,
@@ -82,10 +85,21 @@ class AnswerSheet extends StatelessWidget {
         ],
         // A clear answer must not look more certain than it is.
         if (assessment.status == VerdictStatus.allowed ||
-            assessment.status == VerdictStatus.conditional)
+            assessment.status == VerdictStatus.conditional) ...[
+          if (checkingNotams) ...[
+            SheetRow(
+              icon: CupertinoIcons.time,
+              title: l10n.checkingNotams,
+              subtitle: l10n.checkingNotamsBody,
+              trailing: CupertinoActivityIndicator(
+                color: context.palette.secondary,
+                radius: 8,
+              ),
+            ),
+            const SheetDivider(),
+          ],
           for (final warning in [
-            if (assessment.reasons.contains(VerdictReason.notamsNotChecked))
-              l10n.reasonNotamsNotChecked,
+            if (notamsMissing && !checkingNotams) l10n.reasonNotamsNotChecked,
             if (assessment.hasMslAltitudeUncertainty) l10n.reasonUnknownHeight,
           ]) ...[
             SheetRow(
@@ -95,6 +109,7 @@ class AnswerSheet extends StatelessWidget {
             ),
             const SheetDivider(),
           ],
+        ],
         WeatherRow(point: point),
         const SheetDivider(),
         const ConfigBar(),
@@ -110,9 +125,9 @@ class AnswerSheet extends StatelessWidget {
         if (!floating)
           Padding(
             padding: const EdgeInsets.fromLTRB(
-              AppSpacing.md,
+              AppSpacing.lg,
               AppSpacing.xs,
-              AppSpacing.md,
+              AppSpacing.lg,
               0,
             ),
             child: AppButton(
@@ -287,9 +302,9 @@ class ZoneSheet extends StatelessWidget {
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
             AppSpacing.md,
-            AppSpacing.md,
-            AppSpacing.md,
+            AppSpacing.lg,
             AppSpacing.xxs,
           ),
           child: AppButton(

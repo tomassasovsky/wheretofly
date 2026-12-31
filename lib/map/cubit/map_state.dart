@@ -9,6 +9,7 @@ class MapState extends Equatable {
     this.zones = const [],
     this.zonesDate,
     this.zonesAreOutdated = false,
+    this.syncing = false,
     this.selectedPoint,
     this.assessment,
     this.heightAdvice,
@@ -32,6 +33,9 @@ class MapState extends Equatable {
 
   /// Whether [zones] are too old to support a clear answer.
   final bool zonesAreOutdated;
+
+  /// Whether newer zones and temporary restrictions are being read.
+  final bool syncing;
 
   /// The point the user tapped to check (if any).
   final LatLng? selectedPoint;
@@ -57,6 +61,7 @@ class MapState extends Equatable {
       zones: zones,
       zonesDate: zonesDate,
       zonesAreOutdated: zonesAreOutdated,
+      syncing: syncing,
       selectedPoint: selectedPoint,
       assessment: assessment,
       heightAdvice: heightAdvice,
@@ -71,6 +76,7 @@ class MapState extends Equatable {
     List<FlyZone>? zones,
     DateTime? zonesDate,
     bool? zonesAreOutdated,
+    bool? syncing,
     LatLng? selectedPoint,
     FlyZone? focusedZone,
     bool clearFocusedZone = false,
@@ -83,6 +89,7 @@ class MapState extends Equatable {
       zones: zones ?? this.zones,
       zonesDate: zonesDate ?? this.zonesDate,
       zonesAreOutdated: zonesAreOutdated ?? this.zonesAreOutdated,
+      syncing: syncing ?? this.syncing,
       selectedPoint:
           clearSelection ? null : (selectedPoint ?? this.selectedPoint),
       assessment: clearSelection ? null : assessment,
@@ -101,6 +108,7 @@ class MapState extends Equatable {
         zones,
         zonesDate,
         zonesAreOutdated,
+        syncing,
         selectedPoint,
         assessment,
         heightAdvice,

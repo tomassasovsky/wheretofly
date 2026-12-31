@@ -59,48 +59,69 @@ void main() {
       ],
     );
 
-    test('returns backend feed zones when available', () async {
+    final snapshot = DateTime.utc(2026, 12, 31);
+    final newer = snapshot.add(const Duration(days: 1));
+    final older = snapshot.subtract(const Duration(days: 1));
+
+    Future<Set<String>> idsOf(_StubFeed feed, {bool savedOnly = false}) async {
       final repo = await FlightRulesRepository.load(
-        feed: _StubFeed([liveOnly]),
-        offlineFallback: _StubBundled([bundledOnly]),
+        feed: feed,
+        offlineFallback: _StubBundled([bundledOnly], snapshotDate: snapshot),
+        savedOnly: savedOnly,
+      );
+      return repo.zones.map((z) => z.id).toSet();
+    }
+
+    test('uses the feed when it is newer than the bundled zones', () async {
+      expect(await idsOf(_StubFeed([liveOnly], updatedAt: newer)), {
+        'live_only',
+      });
+    });
+
+    test('keeps the bundled zones when the feed is older', () async {
+      final repo = await FlightRulesRepository.load(
+        feed: _StubFeed([liveOnly], updatedAt: older),
+        offlineFallback: _StubBundled([bundledOnly], snapshotDate: snapshot),
       );
 
-      final ids = repo.zones.map((z) => z.id).toSet();
-      expect(ids, {'live_only'});
+      expect(repo.zones.map((z) => z.id), ['bundled_only']);
+      expect(repo.zonesDate, snapshot);
+    });
+
+    test('keeps the bundled zones when the age of the feed is unknown',
+        () async {
+      expect(await idsOf(_StubFeed([liveOnly])), {'bundled_only'});
     });
 
     test('falls back to bundled snapshot when feed is empty', () async {
-      final repo = await FlightRulesRepository.load(
-        feed: _StubFeed(const []),
-        offlineFallback: _StubBundled([bundledOnly]),
-      );
-
-      final ids = repo.zones.map((z) => z.id).toSet();
-      expect(ids, {'bundled_only'});
+      expect(await idsOf(_StubFeed([], updatedAt: newer)), {'bundled_only'});
     });
 
-    test('replaces park circles from an old feed with the boundaries',
-        () async {
-      final repo = await FlightRulesRepository.load(
-        feed: _StubFeed([liveOnly, parkCircle]),
-        offlineFallback: _StubBundled([], protectedAreas: [parkBoundary]),
+    test('does not use a feed that describes parks as circles', () async {
+      expect(
+        await idsOf(_StubFeed([liveOnly, parkCircle], updatedAt: newer)),
+        {'bundled_only'},
       );
-
-      final ids = repo.zones.map((z) => z.id).toSet();
-      expect(ids, {'live_only', 'park_official'});
+      expect(
+        await idsOf(_StubFeed([liveOnly, parkBoundary], updatedAt: newer)),
+        {'live_only', 'park_official'},
+      );
     });
 
-    test('keeps the parks of a feed that has boundaries', () async {
-      final repo = await FlightRulesRepository.load(
-        feed: _StubFeed([liveOnly, parkBoundary]),
-        offlineFallback: _StubBundled(
-          [],
-          protectedAreas: const BundledZonesApiClient().protectedAreas,
-        ),
-      );
+    group('with savedOnly', () {
+      test('takes the saved zones without using the network', () async {
+        final feed = _StubFeed([], saved: [liveOnly], updatedAt: newer);
 
-      final ids = repo.zones.map((z) => z.id).toSet();
-      expect(ids, {'live_only', 'park_official'});
+        expect(await idsOf(feed, savedOnly: true), {'live_only'});
+        expect(feed.requests, 0);
+      });
+
+      test('does not even read saved zones that are not newer', () async {
+        final feed = _StubFeed([], saved: [liveOnly], updatedAt: snapshot);
+
+        expect(await idsOf(feed, savedOnly: true), {'bundled_only'});
+        expect(feed.savedReads, 0);
+      });
     });
 
     group('zonesAreOutdated', () {
@@ -202,31 +223,56 @@ void main() {
 }
 
 class _StubBundled extends BundledZonesApiClient {
-  _StubBundled(this._zones, {this.protectedAreas = const []});
+  _StubBundled(this._zones, {DateTime? snapshotDate})
+      : _snapshotDate = snapshotDate;
 
   final List<ZoneData> _zones;
+  final DateTime? _snapshotDate;
 
   @override
-  final List<ZoneData> protectedAreas;
+  DateTime get snapshotDate => _snapshotDate ?? super.snapshotDate;
 
   @override
   Future<List<ZoneData>> fetchZones() async => _zones;
 }
 
 class _StubFeed implements ZonesFeedClient {
-  _StubFeed(this._zones, {this.updatedAt, this.notams});
+  _StubFeed(
+    this._zones, {
+    this.saved = const [],
+    this.updatedAt,
+    this.notams,
+  });
 
   final List<ZoneData> _zones;
+  final List<ZoneData> saved;
+  int requests = 0;
+  int savedReads = 0;
   final DateTime? updatedAt;
   final ({List<ZoneData> zones, DateTime checkedAt})? notams;
 
   @override
-  Future<({List<ZoneData> zones, DateTime checkedAt})?> fetchNotams() async =>
+  Future<({List<ZoneData> zones, DateTime checkedAt})?> fetchNotams() async {
+    requests++;
+    return notams;
+  }
+
+  @override
+  Future<({List<ZoneData> zones, DateTime checkedAt})?> cachedNotams() async =>
       notams;
+
+  @override
+  Future<List<ZoneData>> cachedZones() async {
+    savedReads++;
+    return saved;
+  }
 
   @override
   ZoneFeedMetadata get lastMetadata => ZoneFeedMetadata(updatedAt: updatedAt);
 
   @override
-  Future<List<ZoneData>> fetchZones() async => _zones;
+  Future<List<ZoneData>> fetchZones() async {
+    requests++;
+    return _zones;
+  }
 }

@@ -14,6 +14,14 @@ class ZoneSyncService {
   FlightRulesRepository? get lastSynced => _lastSynced;
   FlightRulesRepository? _lastSynced;
 
-  Future<FlightRulesRepository> syncZones() async =>
+  Future<FlightRulesRepository>? _inProgress;
+
+  /// Reads the feed. A call during another one gets the same result.
+  Future<FlightRulesRepository> syncZones() =>
+      _inProgress ??= _sync().whenComplete(() {
+        _inProgress = null;
+      });
+
+  Future<FlightRulesRepository> _sync() async =>
       _lastSynced = await FlightRulesRepository.load(feed: backendZonesClient);
 }

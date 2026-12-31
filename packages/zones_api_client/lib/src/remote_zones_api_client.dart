@@ -34,6 +34,14 @@ class RemoteZonesApiClient implements ZonesFeedClient {
   Future<({List<ZoneData> zones, DateTime checkedAt})?> fetchNotams() async =>
       null;
 
+  /// This client saves nothing.
+  @override
+  Future<List<ZoneData>> cachedZones() async => const [];
+
+  @override
+  Future<({List<ZoneData> zones, DateTime checkedAt})?> cachedNotams() async =>
+      null;
+
   @override
   Future<List<ZoneData>> fetchZones() async {
     final http.Response response;

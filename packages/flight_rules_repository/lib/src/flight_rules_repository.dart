@@ -70,47 +70,49 @@ class FlightRulesRepository {
     return date == null || _now().difference(date) > maxZonesAge;
   }
 
-  /// Loads zones from the backend feed, falling back to [offlineFallback] when
-  /// the feed and its local cache are both empty.
+  /// Loads the newest zones: those of the backend [feed] or the bundled ones of
+  /// [offlineFallback].
+  ///
+  /// With [savedOnly] it does not use the network: it takes what the feed saved
+  /// before.
   static Future<FlightRulesRepository> load({
     required ZonesFeedClient feed,
     BundledZonesApiClient offlineFallback = const BundledZonesApiClient(),
+    bool savedOnly = false,
     DateTime Function() now = DateTime.now,
   }) async {
+    // Reading the saved zones takes time, so only when they can be the newest.
+    final skipFeed = savedOnly && !_isNewer(feed, offlineFallback);
     final (fromFeed, notams) = await (
-      _safe(feed.fetchZones),
-      feed.fetchNotams().onError((_, __) => null),
+      skipFeed
+          ? Future.value(const <ZoneData>[])
+          : _safe(savedOnly ? feed.cachedZones : feed.fetchZones),
+      (savedOnly ? feed.cachedNotams() : feed.fetchNotams())
+          .onError((_, __) => null),
     ).wait;
-    if (fromFeed.isNotEmpty) {
-      return FlightRulesRepository._(
-        [
-          ..._withProtectedAreas(fromFeed, offlineFallback.protectedAreas),
-          ...?notams?.zones,
-        ],
-        zonesDate: feed.lastMetadata.updatedAt,
-        notamsDate: notams?.checkedAt,
-        now: now,
-      );
-    }
+    final fromBundle = await _safe(offlineFallback.fetchZones);
+    final useFeed = fromFeed.isNotEmpty &&
+        (fromBundle.isEmpty ||
+            (_isNewer(feed, offlineFallback) && !_hasParkCircles(fromFeed)));
     return FlightRulesRepository._(
-      [...await _safe(offlineFallback.fetchZones), ...?notams?.zones],
-      zonesDate: offlineFallback.snapshotDate,
+      [...useFeed ? fromFeed : fromBundle, ...?notams?.zones],
+      zonesDate:
+          useFeed ? feed.lastMetadata.updatedAt : offlineFallback.snapshotDate,
       notamsDate: notams?.checkedAt,
       now: now,
     );
   }
 
-  /// Feeds published before 2027 describe parks as circles, some of them far
-  /// from the real park. Those are replaced by the bundled boundaries.
-  static List<ZoneData> _withProtectedAreas(
-    List<ZoneData> feed,
-    List<ZoneData> protectedAreas,
-  ) {
-    bool isPark(ZoneData zone) =>
-        zone.categoryId == ZoneCategory.nationalPark.id;
-    if (feed.any((zone) => isPark(zone) && zone.boundary != null)) return feed;
-    return [...feed.where((zone) => !isPark(zone)), ...protectedAreas];
-  }
+  static bool _isNewer(ZonesFeedClient feed, BundledZonesApiClient bundled) =>
+      feed.lastMetadata.updatedAt?.isAfter(bundled.snapshotDate) ?? false;
+
+  /// Servers from before 2027 describe parks as circles. Their feed has a
+  /// fraction of the zones, whatever its date.
+  static bool _hasParkCircles(List<ZoneData> feed) => feed.any(
+        (zone) =>
+            zone.categoryId == ZoneCategory.nationalPark.id &&
+            zone.boundary == null,
+      );
 
   static Future<List<ZoneData>> _safe(
     Future<List<ZoneData>> Function() fetch,

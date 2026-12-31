@@ -139,8 +139,11 @@ Future<AppDependencies> buildApp({WeatherRepository? weatherRepository}) async {
     backendZonesClient: backendZonesClient,
   );
 
+  // What is on the phone, so the app opens without waiting for the network.
+  // The map reads the feed once it is on screen.
   final flightRulesRepository = await FlightRulesRepository.load(
     feed: backendZonesClient,
+    savedOnly: true,
   );
   const locationRepository = LocationRepository();
   final geocodingRepository = GeocodingRepository(
