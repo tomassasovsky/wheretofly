@@ -24,6 +24,12 @@ subprojects {
             if (namespace.isNullOrBlank()) {
                 namespace = project.group.toString()
             }
+            // wasm_run_flutter asks for API 31, lower than its AndroidX dependencies accept.
+            if ((compileSdk ?: 0) < 36) {
+                compileSdk = 36
+            }
+            // These two lint checks read comments and crash on Java 17 with AGP 9.3.
+            lint.disable += listOf("EasterEgg", "StopShip")
         }
     }
 }
