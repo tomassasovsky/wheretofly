@@ -9,6 +9,11 @@ abstract class ZonesFeedClient {
   /// are no restrictions.
   Future<({List<ZoneData> zones, DateTime checkedAt})?> fetchNotams();
 
+  /// The zones and restrictions saved by earlier reads, without using the
+  /// network.
+  Future<List<ZoneData>> cachedZones();
+  Future<({List<ZoneData> zones, DateTime checkedAt})?> cachedNotams();
+
   /// Version and date of the zones the last [fetchZones] returned.
   ZoneFeedMetadata get lastMetadata;
 }

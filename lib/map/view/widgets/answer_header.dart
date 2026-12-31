@@ -46,6 +46,7 @@ class AnswerHeader extends StatelessWidget {
               _CloseButton(color: colors.onSolid, onPressed: onClose),
             ],
           ),
+          const SizedBox(height: AppSpacing.xxs),
           Padding(
             padding: const EdgeInsets.only(right: AppSpacing.sm),
             child: Semantics(

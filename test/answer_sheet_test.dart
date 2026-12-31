@@ -37,6 +37,7 @@ void main() {
     WidgetTester tester,
     FlightAssessment assessment, {
     bool expanded = true,
+    bool syncing = false,
     DateTime? zonesDate,
     HeightAdvice? heightAdvice,
     ValueChanged<FlyZone>? onShowZone,
@@ -49,6 +50,7 @@ void main() {
     final state = MapState(
       zones: assessment.zones,
       zonesDate: zonesDate,
+      syncing: syncing,
       selectedPoint: testPoint,
     ).withAssessment(assessment, heightAdvice: heightAdvice);
     await tester.pumpApp(
@@ -193,6 +195,23 @@ void main() {
       expect(find.text(l10n.reasonNotamsNotChecked), findsOneWidget);
     });
   }
+
+  testWidgets('says that NOTAMs are being read before warning about them', (
+    tester,
+  ) async {
+    final l10n = await pumpSheet(
+      tester,
+      testAssessment(
+        VerdictStatus.allowed,
+        reasons: const [VerdictReason.notamsNotChecked],
+      ),
+      expanded: false,
+      syncing: true,
+    );
+
+    expect(find.text(l10n.checkingNotams), findsOneWidget);
+    expect(find.text(l10n.reasonNotamsNotChecked), findsNothing);
+  });
 
   testWidgets('does not mention NOTAMs when they were read', (tester) async {
     final l10n = await pumpSheet(tester, testAssessment(VerdictStatus.allowed));

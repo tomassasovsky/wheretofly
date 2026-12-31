@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:storage/storage.dart';
 import 'package:zones_api_client/zones_api_client.dart';
@@ -56,18 +57,15 @@ class BackendZonesApiClient implements ZonesFeedClient {
       response = await _httpClient
           .get(uri, headers: headers)
           .timeout(const Duration(seconds: 30));
-    } on TimeoutException {
-      return _parseCachedBody();
     } catch (_) {
-      return _parseCachedBody();
+      return cachedZones();
     }
 
-    if (response.statusCode == 304) {
-      return _parseCachedBody();
-    }
-    if (response.statusCode != 200) {
-      return _parseCachedBody();
-    }
+    // 304 when the saved copy is current.
+    if (response.statusCode != 200) return cachedZones();
+
+    // In another isolate: the feed has 20 MB and the map is already in use.
+    final (zones, body) = await compute(_read, response.bodyBytes);
 
     final newEtag = response.headers['etag'] ?? response.headers['ETag'];
     final version = response.headers['x-zone-version'] ??
@@ -80,17 +78,19 @@ class BackendZonesApiClient implements ZonesFeedClient {
     if (updatedAtHeader != null) {
       await storage.write(_updatedAtKey, updatedAtHeader);
     }
-    // GeoJSON is always UTF-8, but `response.body` reads it as Latin-1 when the
-    // header has no charset.
-    final body = utf8.decode(response.bodyBytes);
-    // Compressed: iOS does not reliably keep preferences of more than 4 MB.
-    await storage.write(
-      _bodyKey,
-      base64Encode(gzip.encode(response.bodyBytes)),
-    );
+    await storage.write(_bodyKey, body);
 
-    return ZoneGeoJson.decode(body);
+    return zones;
   }
+
+  /// The zones of a feed, and the feed as it is saved.
+  static (List<ZoneData>, String) _read(Uint8List bytes) => (
+        // GeoJSON is always UTF-8, but `response.body` reads it as Latin-1 when
+        // the header has no charset.
+        ZoneGeoJson.decode(utf8.decode(bytes)),
+        // Compressed: iOS does not reliably keep preferences of more than 4 MB.
+        base64Encode(gzip.encode(bytes)),
+      );
 
   @override
   Future<({List<ZoneData> zones, DateTime checkedAt})?> fetchNotams() async {
@@ -107,6 +107,11 @@ class BackendZonesApiClient implements ZonesFeedClient {
     } catch (_) {
       // The saved ones carry the date they were read.
     }
+    return cachedNotams();
+  }
+
+  @override
+  Future<({List<ZoneData> zones, DateTime checkedAt})?> cachedNotams() async {
     final cached = storage.read(_notamsKey);
     return cached == null ? null : _parseNotams(cached);
   }
@@ -121,18 +126,21 @@ class BackendZonesApiClient implements ZonesFeedClient {
     );
   }
 
-  Future<List<ZoneData>> _parseCachedBody() async {
+  @override
+  Future<List<ZoneData>> cachedZones() async {
     final cached = storage.read(_bodyKey);
     if (cached == null || cached.isEmpty) return const [];
     try {
-      return ZoneGeoJson.decode(
-        // Older versions of the app saved it as plain text.
-        cached.startsWith('{')
-            ? cached
-            : utf8.decode(gzip.decode(base64Decode(cached))),
-      );
+      return await compute(_readSaved, cached);
     } catch (_) {
       return const [];
     }
   }
+
+  static List<ZoneData> _readSaved(String saved) => ZoneGeoJson.decode(
+        // Older versions of the app saved it as plain text.
+        saved.startsWith('{')
+            ? saved
+            : utf8.decode(gzip.decode(base64Decode(saved))),
+      );
 }

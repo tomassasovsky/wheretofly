@@ -6,7 +6,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:settings_repository/settings_repository.dart';
 import 'package:where_to_fly/app/router/app_routes.dart';
-import 'package:where_to_fly/auth/auth_cubit.dart';
 import 'package:where_to_fly/l10n/gen/app_localizations.dart';
 import 'package:where_to_fly/map/argentina_map_bounds.dart';
 import 'package:where_to_fly/map/cubit/map_cubit.dart';
@@ -64,9 +63,7 @@ class _MapViewState extends State<MapView> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _syncSheet();
-      if (context.read<AuthCubit>().state.isAuthenticated) {
-        unawaited(syncMapZonesFromBackend(context));
-      }
+      unawaited(syncMapZonesFromBackend(context));
     });
   }
 

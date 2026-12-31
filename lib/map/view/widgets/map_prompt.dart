@@ -65,9 +65,9 @@ class MapPrompt extends StatelessWidget {
           body: [
             Padding(
               padding: const EdgeInsets.fromLTRB(
-                AppSpacing.md,
+                AppSpacing.lg,
                 0,
-                AppSpacing.md,
+                AppSpacing.lg,
                 AppSpacing.sm,
               ),
               child: Column(

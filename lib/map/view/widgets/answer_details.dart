@@ -48,9 +48,9 @@ class AnswerDetails extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.md,
         AppSpacing.lg,
-        AppSpacing.md,
+        AppSpacing.lg,
+        AppSpacing.lg,
         AppSpacing.xs,
       ),
       child: Column(
@@ -59,14 +59,11 @@ class AnswerDetails extends StatelessWidget {
           if (uncertain)
             _Section(
               title: l10n.uncertainReasonsHeading,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
-                child: Text(
-                  summary.cause == VerdictCause.dataUnavailable
-                      ? l10n.reasonZoneDataUnavailable
-                      : l10n.reasonZoneDataOutdated,
-                  style: context.text.callout,
-                ),
+              child: Text(
+                summary.cause == VerdictCause.dataUnavailable
+                    ? l10n.reasonZoneDataUnavailable
+                    : l10n.reasonZoneDataOutdated,
+                style: context.text.callout,
               ),
             ),
           if (blocked) _Authorisation(assessment: assessment, summary: summary),
@@ -107,10 +104,7 @@ class AnswerDetails extends StatelessWidget {
           else if (summary.cause == VerdictCause.clear)
             _Section(
               title: l10n.beforeTakeOff,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
-                child: Text(l10n.generalRules, style: context.text.callout),
-              ),
+              child: Text(l10n.generalRules, style: context.text.callout),
             ),
           if (!AppMode.isMapOnly)
             _Actions(
@@ -145,10 +139,7 @@ class _Section extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.only(
-            left: AppSpacing.xxs,
-            bottom: AppSpacing.xs,
-          ),
+          padding: const EdgeInsets.only(bottom: AppSpacing.xs),
           child: Semantics(
             header: true,
             child: Text(title, style: context.text.footnoteStrong),
@@ -194,22 +185,14 @@ class _Authorisation extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(l10n.authoritiesOf(summary), style: text.body),
-                if (requirement.isNotEmpty) ...[
-                  const SizedBox(height: 6),
-                  Text(
-                    requirement,
-                    style: text.callout.copyWith(color: palette.secondary),
-                  ),
-                ],
-              ],
+          Text(l10n.authoritiesOf(summary), style: text.body),
+          if (requirement.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(
+              requirement,
+              style: text.callout.copyWith(color: palette.secondary),
             ),
-          ),
+          ],
           const SizedBox(height: AppSpacing.md),
           AppButton(
             label: l10n.howToRequest,
@@ -291,39 +274,36 @@ class _About extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final text = context.text;
     final date = state.zonesDate?.toLocal();
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            '${l10n.coordinates}: ${l10n.coordinatesOf(point)}',
-            style: text.footnote.tabular,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          '${l10n.coordinates}: ${l10n.coordinatesOf(point)}',
+          style: text.footnote.tabular,
+        ),
+        Text(
+          date == null ? l10n.zoneDataDateUnknown : l10n.zoneDataDate(date),
+          style: text.footnote,
+        ),
+        const SizedBox(height: AppSpacing.xxs),
+        Text(l10n.guidanceOnly, style: text.footnote),
+        AppPressable(
+          effect: AppPressEffect.dim,
+          onPressed: () => unawaited(
+            const FlightDataSourcesRoute().push<void>(context),
           ),
-          Text(
-            date == null ? l10n.zoneDataDateUnknown : l10n.zoneDataDate(date),
-            style: text.footnote,
-          ),
-          const SizedBox(height: AppSpacing.xxs),
-          Text(l10n.guidanceOnly, style: text.footnote),
-          AppPressable(
-            effect: AppPressEffect.dim,
-            onPressed: () => unawaited(
-              const FlightDataSourcesRoute().push<void>(context),
+          child: Container(
+            constraints: const BoxConstraints(
+              minHeight: AppSize.minTapTarget,
             ),
-            child: Container(
-              constraints: const BoxConstraints(
-                minHeight: AppSize.minTapTarget,
-              ),
-              alignment: AlignmentDirectional.centerStart,
-              child: Text(
-                l10n.flightDataSourcesMapLink,
-                style: text.calloutStrong,
-              ),
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              l10n.flightDataSourcesMapLink,
+              style: text.calloutStrong,
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

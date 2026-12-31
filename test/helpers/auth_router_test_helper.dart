@@ -49,6 +49,13 @@ class _EmptyFeed implements ZonesFeedClient {
   ZoneFeedMetadata get lastMetadata => const ZoneFeedMetadata();
 
   @override
+  Future<({List<ZoneData> zones, DateTime checkedAt})?> cachedNotams() async =>
+      null;
+
+  @override
+  Future<List<ZoneData>> cachedZones() async => [];
+
+  @override
   Future<List<ZoneData>> fetchZones() async => [];
 }
 

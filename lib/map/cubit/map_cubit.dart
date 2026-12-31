@@ -86,6 +86,10 @@ class MapCubit extends Cubit<MapState> {
   /// Clear the current selection / assessment.
   void clearSelection() => emit(state.copyWith(clearSelection: true));
 
+  /// Says whether newer zones and temporary restrictions are being read.
+  void setSyncing({required bool syncing}) =>
+      emit(state.copyWith(syncing: syncing));
+
   /// Switches to newly synced zones and re-evaluates.
   void updateZones(FlightRulesRepository repository) {
     _repository = repository;
