@@ -2111,7 +2111,7 @@ abstract class AppLocalizations {
   /// No description provided for @licenseWeatherOverlay.
   ///
   /// In en, this message translates to:
-  /// **'Weather overlay'**
+  /// **'Weather'**
   String get licenseWeatherOverlay;
 
   /// No description provided for @licenseWeatherAlerts.
