@@ -89,7 +89,7 @@ class SurfaceCell {
     ];
   }
 
-  /// Divides [surface] into cells whose [floor] is almost constant.
+  /// Divides [surface] into cells whose floor is almost constant.
   ///
   /// The floor of a cell is the lowest height above ground of the surface over
   /// it, so a cell never allows more than the surface does. Where the floor

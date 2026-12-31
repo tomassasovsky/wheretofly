@@ -24,9 +24,9 @@ const _gapCost = 4.0;
 /// A published position this far from the line it names means a wrong line.
 const _maxSnapMeters = 600.0;
 
-/// One border: from [from] to [to] along the ways that [ways] selects inside
-/// [box]. Without a position it starts or ends where it meets the previous or
-/// next border of the same group.
+/// One border: between `from` and `to` along the ways that `ways` selects
+/// inside `box`. Without a position it starts or ends where it meets the
+/// previous or next border of the same group.
 typedef _Border = ({
   String id,
   String box,

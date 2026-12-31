@@ -55,19 +55,21 @@ Future<void> main() async {
     double value(String key, int i) =>
         ((runway[key] as List?)?[i] as num? ?? 0).toDouble();
     for (final i in [0, 1]) {
-      surfaces.add((
-        icao: runway['icao'] as String,
-        end: (runway['runway'] as String).split('/')[i],
-        hasIls: (runway['ils'] as List? ?? const [])
-            .contains((runway['runway'] as String).split('/')[i]),
-        surface: ApproachSurface(
-          threshold: positions[i],
-          oppositeThreshold: positions[1 - i],
-          elevationMeters: value('elevations', i),
-          displacedMeters: value('displacedMeters', i),
-          clearwayMeters: value('clearwayMeters', i),
+      surfaces.add(
+        (
+          icao: runway['icao'] as String,
+          end: (runway['runway'] as String).split('/')[i],
+          hasIls: (runway['ils'] as List? ?? const [])
+              .contains((runway['runway'] as String).split('/')[i]),
+          surface: ApproachSurface(
+            threshold: positions[i],
+            oppositeThreshold: positions[1 - i],
+            elevationMeters: value('elevations', i),
+            displacedMeters: value('displacedMeters', i),
+            clearwayMeters: value('clearwayMeters', i),
+          ),
         ),
-      ));
+      );
     }
   }
 

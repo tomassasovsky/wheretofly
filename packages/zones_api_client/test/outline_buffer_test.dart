@@ -43,11 +43,12 @@ void main() {
 
       test('draws a circle around a single point', () {
         const point = [-68.3, -54.8];
-        final ring = OutlineBuffer.around([
-          [point],
-        ], 2000)
-            .single
-            .single;
+        final ring = OutlineBuffer.around(
+          [
+            [point],
+          ],
+          2000,
+        ).single.single;
         for (final p in ring) {
           expect(Geo.distanceMeters(point, p), closeTo(2000, 3));
         }

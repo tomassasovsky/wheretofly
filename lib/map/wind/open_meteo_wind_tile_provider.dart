@@ -57,13 +57,13 @@ class _OpenMeteoWindTileImage extends ImageProvider<_OpenMeteoWindTileImage> {
     try {
       if (WindDecodeSupport.hasRemoteTileServer) {
         final bytes = await data.tilePngBytes(coordinates);
-        return ui.instantiateImageCodec(bytes);
+        return await ui.instantiateImageCodec(bytes);
       }
       final image = await data.tileImage(coordinates);
       final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
       final bytes = byteData!.buffer.asUint8List();
       image.dispose();
-      return ui.instantiateImageCodec(bytes);
+      return await ui.instantiateImageCodec(bytes);
     } on Object catch (error, stackTrace) {
       if (kDebugMode) {
         developer.log(
