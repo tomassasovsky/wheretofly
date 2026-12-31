@@ -20,8 +20,9 @@ void registerAppLicenses() {
     );
     yield const LicenseEntryWithLineBreaks(
       <String>['Weather overlay'],
-      'Wind gust and direction fields from Open-Meteo (DWD ICON model).\n'
-      'https://open-meteo.com/',
+      'Weather data by Open-Meteo.com, under CC BY 4.0.\n'
+      'https://open-meteo.com/\n'
+      'https://creativecommons.org/licenses/by/4.0/',
     );
     yield const LicenseEntryWithLineBreaks(
       <String>['Flight restriction zones'],
@@ -29,7 +30,7 @@ void registerAppLicenses() {
       'boundaries and sites from the Instituto Geográfico Nacional (IGN),\n'
       'runways, sites, power lines and borders from OpenStreetMap\n'
       '(© contributors, ODbL), terrain from Terrain Tiles (Mapzen), and\n'
-      'optional OpenAIP exports, published via the Dónde Volar API.\n'
+      'optional OpenAIP exports, published via the Dónde Vuelo API.\n'
       'https://ais.anac.gob.ar/aip\n'
       'https://www.ign.gob.ar/\n'
       'https://datos.anac.gob.ar/madhel/\n'

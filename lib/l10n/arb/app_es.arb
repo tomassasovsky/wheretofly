@@ -1,6 +1,6 @@
 {
   "@@locale": "es",
-  "appTitle": "Dónde Volar · Argentina",
+  "appTitle": "Dónde Vuelo · Argentina",
   "yourPermission": "Tu permiso",
   "permissionsAndResources": "Permisos y recursos",
   "verdictAllowed": "Podés volar acá",
@@ -327,7 +327,7 @@
   "flightDataSourcesOtherTitle": "Clima y búsqueda",
   "flightDataSourcesOsmTitle": "OpenStreetMap",
   "flightDataSourcesOsmBody": "Sitios, líneas eléctricas, pistas y límites de las zonas, y búsqueda de ciudades y direcciones. Datos © colaboradores de OpenStreetMap, con licencia ODbL.",
-  "appName": "Dónde Volar",
+  "appName": "Dónde Vuelo",
   "authSignUpFailed": "No se pudo crear la cuenta. Revisá tus datos y la conexión.",
   "weatherAlertSaveFailed": "No se pudo guardar la alerta.",
   "weatherAlertsFailed": "No se pudieron actualizar tus alertas meteorológicas.",
@@ -354,6 +354,6 @@
   "licenseMapData": "Datos del mapa",
   "licenseZones": "Zonas de restricción de vuelo",
   "licensePlaceSearch": "Búsqueda de lugares",
-  "licenseWeatherOverlay": "Capa de viento",
+  "licenseWeatherOverlay": "Clima",
   "licenseWeatherAlerts": "Alertas meteorológicas"
 }

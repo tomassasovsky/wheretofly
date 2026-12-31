@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wasm_run/wasm_run.dart';
@@ -14,9 +16,9 @@ void main() {
   });
 
   test('compiles Open-Meteo om reader wasm (simd)', () async {
-    final data = await rootBundle.load('assets/om/om_reader_wasm.wasm');
+    final data = await File('assets/om/om_reader_wasm.wasm').readAsBytes();
     final module = await compileWasmModule(
-      data.buffer.asUint8List(),
+      data,
       config: const ModuleConfig(
         wasmtime: ModuleConfigWasmtime(wasmSimd: true),
       ),
@@ -25,9 +27,10 @@ void main() {
   });
 
   test('compiles Open-Meteo om reader wasm (wasmi)', () async {
-    final data = await rootBundle.load('assets/om/om_reader_wasm_wasmi.wasm');
+    final data =
+        await File('assets/om/om_reader_wasm_wasmi.wasm').readAsBytes();
     final module = await compileWasmModule(
-      data.buffer.asUint8List(),
+      data,
       config: const ModuleConfig(wasmi: ModuleConfigWasmi()),
     );
     expect(module.getExports(), isNotEmpty);

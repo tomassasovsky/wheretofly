@@ -88,7 +88,7 @@ The basemap is **Argenmap** from the Instituto Geográfico Nacional (IGN): `mapa
 
 ### Wind field (Open-Meteo)
 
-Off by default: `map-tiles.open-meteo.com` no longer resolves. Build with `--dart-define=WIND_MAP_ENABLED=true` to show the **wind** switch in the map legend; the wind and store screenshot tests in `integration_test/` need that flag too. Android/desktop decode `.om` tiles in-app (WASM in `assets/om/`, GPL-2.0-only). iOS and other targets fetch PNG tiles from the backend at `GET /v1/wind/tiles/{z}/{x}/{y}.png` (same API host as weather). Optional dev server: `dart run tooling/om_tile_server/bin/server.dart` with `--dart-define=WIND_TILE_BASE_URL=http://127.0.0.1:8765`.
+Off by default: `map-tiles.open-meteo.com` no longer resolves. To build it, add `- assets/om/` to the assets in `pubspec.yaml` (it is GPL-2.0-only, so the published app does not include it) and pass `--dart-define=WIND_MAP_ENABLED=true` to show the **wind** switch in the map legend; the wind and store screenshot tests in `integration_test/` need that flag too. Android/desktop decode `.om` tiles in-app (WASM in `assets/om/`, GPL-2.0-only). iOS and other targets fetch PNG tiles from the backend at `GET /v1/wind/tiles/{z}/{x}/{y}.png` (same API host as weather). Optional dev server: `dart run tooling/om_tile_server/bin/server.dart` with `--dart-define=WIND_TILE_BASE_URL=http://127.0.0.1:8765`.
 
 ```bash
 flutter run --dart-define=WIND_MAP_ENABLED=true   # show the wind switch in the map legend
@@ -124,9 +124,9 @@ Temporary restrictions (NOTAMs) are a separate feed, `GET /v1/zones/notams`. The
 The app opens with the zones on the phone and reads the feed in the background. It uses the feed only when it is newer than the bundled zones.
 
 ```bash
-# Refresh feed (authenticated)
-curl -X POST http://localhost:8080/v1/zones/ingest \
-  -H "Authorization: Bearer <access-token>"
+# Refresh feed
+curl -X POST http://localhost:8080/v1/cron/zone_ingest \
+  -H "x-cron-secret: <JWT_SECRET>"
 
 # Refresh the bundled zones from their sources, then rebuild the feed files
 dart run packages/zones_api_client/tool/import_madhel.dart

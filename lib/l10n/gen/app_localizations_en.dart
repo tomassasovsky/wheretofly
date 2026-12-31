@@ -1211,7 +1211,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get licensePlaceSearch => 'Place search';
 
   @override
-  String get licenseWeatherOverlay => 'Weather overlay';
+  String get licenseWeatherOverlay => 'Weather';
 
   @override
   String get licenseWeatherAlerts => 'Weather alerts';

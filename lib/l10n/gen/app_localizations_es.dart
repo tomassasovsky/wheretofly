@@ -9,7 +9,7 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
-  String get appTitle => 'Dónde Volar · Argentina';
+  String get appTitle => 'Dónde Vuelo · Argentina';
 
   @override
   String get yourPermission => 'Tu permiso';
@@ -1115,7 +1115,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Sitios, líneas eléctricas, pistas y límites de las zonas, y búsqueda de ciudades y direcciones. Datos © colaboradores de OpenStreetMap, con licencia ODbL.';
 
   @override
-  String get appName => 'Dónde Volar';
+  String get appName => 'Dónde Vuelo';
 
   @override
   String get authSignUpFailed =>
@@ -1219,7 +1219,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get licensePlaceSearch => 'Búsqueda de lugares';
 
   @override
-  String get licenseWeatherOverlay => 'Capa de viento';
+  String get licenseWeatherOverlay => 'Clima';
 
   @override
   String get licenseWeatherAlerts => 'Alertas meteorológicas';

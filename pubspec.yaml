@@ -4,7 +4,7 @@ description: >-
   Argentina, based on ANAC regulations (Res. 550/2025 / RAAC 100) and the
   permissions you hold.
 publish_to: "none"
-version: 1.0.0+3
+version: 1.0.0+4
 
 environment:
   sdk: ">=3.6.0 <4.0.0"
@@ -92,8 +92,8 @@ flutter:
   generate: true
   assets:
     - assets/icon/app_icon_foreground.png
-    - assets/om/om_reader_wasm.wasm
-    - assets/om/om_reader_wasm_wasmi.wasm
+    # The GPL-2.0-only decoder in assets/om/ stays out of the app while the wind
+    # layer is off. A build with WIND_MAP_ENABLED needs `- assets/om/` here.
 
 flutter_launcher_icons:
   image_path: "assets/icon/app_icon.png"
