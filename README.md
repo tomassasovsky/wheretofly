@@ -128,21 +128,31 @@ The app opens with the zones on the phone and reads the feed in the background. 
 curl -X POST http://localhost:8080/v1/cron/zone_ingest \
   -H "x-cron-secret: <JWT_SECRET>"
 
-# Refresh the bundled zones from their sources, then rebuild the feed files
-dart run packages/zones_api_client/tool/import_madhel.dart
-dart run packages/zones_api_client/tool/import_aerodrome_runways.dart
-dart run packages/zones_api_client/tool/import_protected_areas.dart
-dart run packages/zones_api_client/tool/trace_borders.dart
-dart run packages/zones_api_client/tool/import_aip_airspace.dart
-dart run packages/zones_api_client/tool/import_sites.dart
-dart run packages/zones_api_client/tool/import_approach_surfaces.dart
-dart run packages/zones_api_client/tool/export_geojson.dart \
-  feed/zones.geojson backend/data/zones.geojson
+# Refresh the bundled zones from their sources and rebuild the feed files
+dart run packages/zones_api_client/tool/refresh_zones.dart
 ```
 
 The ingest publishes nothing if MADHEL or a configured OpenAIP fails, so old data is never dated as current. The feed is dated no later than the last check of the AIP zones. The feed's ETag is a hash of the file and its date is the file's `dataUpdatedAt`.
 
-**Refresh the zones at least every 28 days.** After that the app answers "not sure" instead of "you can fly". `import_aip_airspace.dart` compares ANAC's published documents with the ones listed in `packages/zones_api_client/tool/aip_airspace.json`. If one changed it stops and names it: read the new version, correct the JSON and run it again.
+**Refresh the zones at least every 28 days.** After that the app answers "not sure" instead of "you can fly".
+
+`refresh_zones.dart` runs every importer and writes a summary of the zones added, removed and changed. It puts the files back, with their dates, and fails when a source does not answer after three tries, when its answer is incomplete, when a document of the AIP changed, or when a kind of zone loses more than 5% (and more than two) of its zones or of its outlines.
+
+The workflow [`refresh-zones.yml`](.github/workflows/refresh-zones.yml) runs it every Monday, tests the package and opens or updates one pull request from `automation/zone-refresh`. It never merges. After merging, rebuild the `api` image: the server publishes the feed that is in the image. The workflow needs:
+
+- the setting *Settings > Actions > General > Allow GitHub Actions to create and approve pull requests*;
+- a connection to ANAC. If GitHub's machines have none, run the script on a machine that does and open the pull request from there, or save ANAC's three pages on that machine and pass them with `--madhel` and `--aip`;
+- some activity in the repository: GitHub stops scheduled workflows after 60 days without any.
+
+| Source | Refresh |
+| --- | --- |
+| MADHEL (ANAC): aerodromes and heliports | Automatic |
+| OpenStreetMap: runways, sites, buildings and borders that follow a road, a railway or the coast | Automatic |
+| IGN: parks, sites and runways | Automatic |
+| Terrain for the approach surfaces | Automatic |
+| AIP (ANAC): zones, thresholds and instrument runways | The check is automatic. When a document changed, the run names it and fails until a person reads it and corrects `aip_airspace.json`, `aip_thresholds.json` or `aip_instrument_runways.json` in `packages/zones_api_client/tool/` |
+| Measured on satellite images: `measured_runways.json`, `traced_sites.json` | By hand |
+| AIP supplements, AIP charts and new instrument approaches; closed sites that a source still lists | By hand. Nothing warns of a change |
 
 | Place | Zone | Rule |
 | --- | --- | --- |

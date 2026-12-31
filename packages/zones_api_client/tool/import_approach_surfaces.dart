@@ -133,6 +133,8 @@ const approachSurfaces = <({
 ${lines.join('\n')}
 ];
 ''');
+  final format = await Process.run('dart', ['format', output.path]);
+  if (format.exitCode != 0) stderr.writeln(format.stderr);
   stdout.writeln('Wrote ${output.path}');
 }
 

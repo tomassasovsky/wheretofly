@@ -8,10 +8,11 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 
-import 'package:http/http.dart' as http;
 import 'package:zones_api_client/src/aip_zone_parser.dart';
 import 'package:zones_api_client/src/geo.dart';
 import 'package:zones_api_client/src/outline_buffer.dart';
+
+import 'src/source_client.dart';
 
 /// Points this close to the line that is left are removed.
 const _toleranceMeters = 2.0;
@@ -310,7 +311,7 @@ final _groups = <List<_Border>>[
 ];
 
 Future<void> main(List<String> arguments) async {
-  final client = http.Client();
+  final client = SourceClient();
   final traced = <String, List<GeoPoint>>{};
   var failed = false;
   try {
@@ -388,7 +389,7 @@ $body
 /// The ways of every border, in one request: the public Overpass server limits
 /// how often an address may ask.
 Future<Map<String, List<List<GeoPoint>>>> _fetch(
-  http.Client client,
+  SourceClient client,
   List<_Border> borders,
 ) async {
   final query = StringBuffer('[out:json][timeout:100];');
@@ -405,24 +406,9 @@ Future<Map<String, List<List<GeoPoint>>>> _fetch(
     // The count marks where the ways of this border end.
     query.write(')->.b;way.b;out geom;.b out count;');
   }
-  final response = await client.post(
-    Uri.parse('https://overpass-api.de/api/interpreter'),
-    headers: {'User-Agent': 'zone-import/1.0'},
-    body: {'data': '$query'},
-  ).timeout(const Duration(minutes: 2));
-  if (response.statusCode != 200) {
-    throw HttpException('Overpass: HTTP ${response.statusCode}');
-  }
-  final body =
-      jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
-  if (body['remark'] case final Object remark) {
-    throw HttpException('Overpass: $remark');
-  }
-
   final result = <String, List<List<GeoPoint>>>{};
   var ways = <List<GeoPoint>>[];
-  for (final element
-      in (body['elements'] as List).cast<Map<String, dynamic>>()) {
+  for (final element in await client.overpass('$query')) {
     if (element['type'] == 'count') {
       result[borders[result.length].id] = ways;
       ways = [];
