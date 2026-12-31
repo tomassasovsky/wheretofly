@@ -30,5 +30,23 @@ void main() {
       expect(endpoint.password, 'from-env');
       expect(endpoint.username, 'dondevolar');
     });
+
+    test('accounts are closed in production unless they are turned on', () {
+      const production = {'APP_ENV': 'production'};
+
+      expect(AppConfig.accountsEnabledIn({}), isTrue);
+      expect(AppConfig.accountsEnabledIn(production), isFalse);
+      expect(
+        AppConfig.accountsEnabledIn({...production, 'ACCOUNTS_ENABLED': ''}),
+        isFalse,
+      );
+      expect(
+        AppConfig.accountsEnabledIn({
+          ...production,
+          'ACCOUNTS_ENABLED': 'true',
+        }),
+        isTrue,
+      );
+    });
   });
 }

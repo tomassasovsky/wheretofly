@@ -31,49 +31,41 @@ Response _english() => Response(
 </head>
 <body>
   <h1>Privacy Policy</h1>
-  <p class="updated">Last updated: June 4, 2025</p>
+  <p class="updated">Last updated: December 31, 2026</p>
 
-  <p><strong>Where To Fly</strong> ("the app") is developed by Tomás Sasovsky. This policy explains what data we collect, how we use it, and your rights over it.</p>
+  <p><strong>Where To Fly</strong> ("the app") is developed by Tomás Sasovsky. The app has no accounts, no ads and no trackers. This policy explains what leaves your phone when you use it, and why.</p>
 
-  <h2>1. Data We Collect</h2>
+  <h2>1. What the app sends</h2>
   <ul>
-    <li><strong>Account information</strong> — email address and password hash (if you register), or your name and profile picture via Google / Apple Sign-In.</li>
-    <li><strong>Location</strong> — only when you tap "locate me". Location is used on-device to center the map and is never stored on our servers.</li>
-    <li><strong>Usage data</strong> — anonymous crash reports and performance metrics via Flutter diagnostics. No personally identifiable information is included.</li>
-    <li><strong>Device push token</strong> — if you enable weather alerts, your device token is stored to deliver notifications.</li>
+    <li><strong>The points you check</strong> — when you tap the map, choose a search result or use your location, the coordinates of that point go to our server. It uses them to find the address and the weather there.</li>
+    <li><strong>Your searches</strong> — the text you type in the search bar goes to our server to find places.</li>
+    <li><strong>The part of the map you look at</strong> — the map images come straight from the Instituto Geográfico Nacional (IGN) of Argentina, which receives the request and your IP address.</li>
   </ul>
+  <p>We do not link any of this to your name, email address or a device identifier. The app does not ask for them.</p>
 
-  <h2>2. How We Use Your Data</h2>
-  <ul>
-    <li>To authenticate you and maintain your session.</li>
-    <li>To send weather alerts and notifications you have subscribed to.</li>
-    <li>To improve app stability via anonymous diagnostics.</li>
-  </ul>
+  <h2>2. Your location</h2>
+  <p>The app reads the location of your phone only while it is open, when you ask it to check where you are and you gave it permission. It does not follow you in the background. That point is then handled like any other point you check. You can remove the permission in the settings of your phone and keep using the app.</p>
 
-  <h2>3. Data Sharing</h2>
-  <p>We do not sell your data. We share it only with:</p>
-  <ul>
-    <li><strong>Google / Apple</strong> — when you use social sign-in (subject to their own privacy policies).</li>
-    <li><strong>Our infrastructure providers</strong> — for hosting and storage, under data-processing agreements.</li>
-  </ul>
+  <h2>3. What stays on your phone</h2>
+  <p>Your permit, flight settings, language, theme, recent addresses and a copy of the zones are saved on your phone. Deleting the app deletes them.</p>
 
-  <h2>4. Data Retention</h2>
-  <p>Your account data is kept for as long as your account is active. You may request deletion at any time (see Section 6).</p>
+  <h2>4. What our server keeps</h2>
+  <p>The server keeps the weather of a point in memory for a short time, without who asked for it. Like any web server, it can keep technical logs with IP addresses and requests, which can include coordinates or search text. We use them only to fix faults and stop abuse.</p>
 
-  <h2>5. Security</h2>
-  <p>Passwords are hashed with bcrypt and never stored in plain text. All traffic between the app and our servers uses HTTPS/TLS.</p>
+  <h2>5. Who else receives data</h2>
+  <p>We do not sell data. Our server asks <a href="https://open-meteo.com/">Open-Meteo</a> for the forecast and sends it the coordinates of the point, but not your IP address. IGN receives the map requests described in section 1. Links in the app open other websites, which have their own policies.</p>
 
-  <h2>6. Your Rights</h2>
-  <p>You may request access to, correction of, or deletion of your personal data by emailing <a href="mailto:tomas@aquiles.dev">tomas@aquiles.dev</a>. We will respond within 30 days.</p>
+  <h2>6. Security</h2>
+  <p>The app connects to our server with HTTPS.</p>
 
-  <h2>7. Children</h2>
-  <p>The app is not directed at children under 13. We do not knowingly collect data from children.</p>
+  <h2>7. Your rights</h2>
+  <p>You can ask for access to, correction of or deletion of your personal data by writing to <a href="mailto:tomas@aquiles.dev">tomas@aquiles.dev</a>. We answer within 30 days. In Argentina, the Agencia de Acceso a la Información Pública supervises Law 25.326 on personal data.</p>
 
-  <h2>8. Changes to This Policy</h2>
-  <p>We may update this policy. The current version is always available at <a href="https://dondevolar.aquiles.dev/privacy">dondevolar.aquiles.dev/privacy</a>. Continued use of the app after changes constitutes acceptance.</p>
+  <h2>8. Children</h2>
+  <p>The app is not directed at children under 13.</p>
 
-  <h2>9. Contact</h2>
-  <p><a href="mailto:tomas@aquiles.dev">tomas@aquiles.dev</a></p>
+  <h2>9. Changes and contact</h2>
+  <p>The current version of this policy is always at <a href="https://dondevolar.aquiles.dev/privacy">dondevolar.aquiles.dev/privacy</a>. Questions: <a href="mailto:tomas@aquiles.dev">tomas@aquiles.dev</a>.</p>
 </body>
 </html>''',
 );
@@ -98,49 +90,41 @@ Response _spanish() => Response(
 </head>
 <body>
   <h1>Política de Privacidad</h1>
-  <p class="updated">Última actualización: 4 de junio de 2025</p>
+  <p class="updated">Última actualización: 31 de diciembre de 2026</p>
 
-  <p><strong>Dónde Vuelo</strong> ("la app") es desarrollada por Tomás Sasovsky. Esta política explica qué datos recopilamos, cómo los usamos y tus derechos sobre ellos.</p>
+  <p><strong>Dónde Vuelo</strong> ("la app") es desarrollada por Tomás Sasovsky. La app no tiene cuentas, publicidad ni rastreadores. Esta política explica qué sale de tu teléfono cuando la usás, y para qué.</p>
 
-  <h2>1. Datos que recopilamos</h2>
+  <h2>1. Qué envía la app</h2>
   <ul>
-    <li><strong>Información de cuenta</strong> — correo electrónico y contraseña hasheada (si te registrás), o tu nombre y foto de perfil mediante Google / Apple Sign-In.</li>
-    <li><strong>Ubicación</strong> — solo cuando tocás "ubicarme". La ubicación se usa en el dispositivo para centrar el mapa y nunca se almacena en nuestros servidores.</li>
-    <li><strong>Datos de uso</strong> — reportes de errores y métricas de rendimiento anónimos. No incluyen información de identificación personal.</li>
-    <li><strong>Token de notificaciones</strong> — si activás alertas meteorológicas, tu token de dispositivo se almacena para enviar notificaciones.</li>
+    <li><strong>Los puntos que consultás</strong> — cuando tocás el mapa, elegís un resultado de búsqueda o usás tu ubicación, las coordenadas de ese punto van a nuestro servidor, que las usa para buscar la dirección y el clima.</li>
+    <li><strong>Tus búsquedas</strong> — el texto que escribís en el buscador va a nuestro servidor para encontrar lugares.</li>
+    <li><strong>La parte del mapa que mirás</strong> — las imágenes del mapa vienen directamente del Instituto Geográfico Nacional (IGN), que recibe el pedido y tu dirección IP.</li>
   </ul>
+  <p>No vinculamos nada de esto con tu nombre, tu correo ni un identificador de tu dispositivo. La app no te los pide.</p>
 
-  <h2>2. Cómo usamos tus datos</h2>
-  <ul>
-    <li>Para autenticarte y mantener tu sesión.</li>
-    <li>Para enviarte alertas meteorológicas y notificaciones a las que te suscribiste.</li>
-    <li>Para mejorar la estabilidad de la app mediante diagnósticos anónimos.</li>
-  </ul>
+  <h2>2. Tu ubicación</h2>
+  <p>La app lee la ubicación del teléfono solo mientras está abierta, cuando le pedís consultar dónde estás y le diste permiso. No te sigue en segundo plano. Después, ese punto se trata como cualquier otro que consultes. Podés quitar el permiso en los ajustes del teléfono y seguir usando la app.</p>
 
-  <h2>3. Compartir datos</h2>
-  <p>No vendemos tus datos. Solo los compartimos con:</p>
-  <ul>
-    <li><strong>Google / Apple</strong> — cuando usás inicio de sesión social (sujeto a sus propias políticas de privacidad).</li>
-    <li><strong>Nuestros proveedores de infraestructura</strong> — para alojamiento y almacenamiento, bajo acuerdos de procesamiento de datos.</li>
-  </ul>
+  <h2>3. Qué queda en tu teléfono</h2>
+  <p>Tu permiso, los datos de tu vuelo, el idioma, el tema, las direcciones recientes y una copia de las zonas se guardan en tu teléfono. Si borrás la app, se borran.</p>
 
-  <h2>4. Retención de datos</h2>
-  <p>Tus datos de cuenta se conservan mientras la cuenta esté activa. Podés solicitar su eliminación en cualquier momento (ver Sección 6).</p>
+  <h2>4. Qué guarda nuestro servidor</h2>
+  <p>El servidor guarda en memoria por poco tiempo el clima de un punto, sin registrar quién lo pidió. Como cualquier servidor web, puede guardar registros técnicos con direcciones IP y pedidos, que pueden incluir coordenadas o textos de búsqueda. Los usamos solo para corregir fallas y frenar abusos.</p>
 
-  <h2>5. Seguridad</h2>
-  <p>Las contraseñas se hashean con bcrypt y nunca se almacenan en texto plano. Todo el tráfico entre la app y nuestros servidores usa HTTPS/TLS.</p>
+  <h2>5. Quién más recibe datos</h2>
+  <p>No vendemos datos. Nuestro servidor le pide el pronóstico a <a href="https://open-meteo.com/">Open-Meteo</a> y le envía las coordenadas del punto, pero no tu dirección IP. El IGN recibe los pedidos de mapas descritos en la sección 1. Los enlaces de la app abren otros sitios, que tienen sus propias políticas.</p>
 
-  <h2>6. Tus derechos</h2>
-  <p>Podés solicitar acceso, corrección o eliminación de tus datos personales escribiendo a <a href="mailto:tomas@aquiles.dev">tomas@aquiles.dev</a>. Respondemos en un plazo de 30 días.</p>
+  <h2>6. Seguridad</h2>
+  <p>La app se conecta a nuestro servidor con HTTPS.</p>
 
-  <h2>7. Menores de edad</h2>
-  <p>La app no está dirigida a menores de 13 años. No recopilamos datos de menores de manera intencional.</p>
+  <h2>7. Tus derechos</h2>
+  <p>Podés pedir acceso, corrección o eliminación de tus datos personales escribiendo a <a href="mailto:tomas@aquiles.dev">tomas@aquiles.dev</a>. Respondemos en un plazo de 30 días. En Argentina, la Agencia de Acceso a la Información Pública es el órgano de control de la Ley 25.326 de protección de datos personales.</p>
 
-  <h2>8. Cambios en esta política</h2>
-  <p>Podemos actualizar esta política. La versión vigente siempre estará disponible en <a href="https://dondevolar.aquiles.dev/privacy">dondevolar.aquiles.dev/privacy</a>. El uso continuado de la app implica la aceptación de los cambios.</p>
+  <h2>8. Menores de edad</h2>
+  <p>La app no está dirigida a menores de 13 años.</p>
 
-  <h2>9. Contacto</h2>
-  <p><a href="mailto:tomas@aquiles.dev">tomas@aquiles.dev</a></p>
+  <h2>9. Cambios y contacto</h2>
+  <p>La versión vigente de esta política está siempre en <a href="https://dondevolar.aquiles.dev/privacy">dondevolar.aquiles.dev/privacy</a>. Consultas: <a href="mailto:tomas@aquiles.dev">tomas@aquiles.dev</a>.</p>
 </body>
 </html>''',
 );

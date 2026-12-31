@@ -37,6 +37,7 @@ class AppContainer {
   });
 
   static AppContainer? _instance;
+  static Future<AppContainer>? _starting;
 
   /// Runtime configuration loaded from the environment.
   final AppConfig config;
@@ -90,12 +91,23 @@ class AppContainer {
   }
 
   /// Connects to Postgres, runs migrations, and wires all services.
-  static Future<AppContainer> initialize() async {
-    if (_instance != null) return _instance!;
+  ///
+  /// Requests that arrive while it starts wait for the same start. When it
+  /// fails, the next request tries again.
+  static Future<AppContainer> initialize() async =>
+      _instance ??
+      await (_starting ??= _start().whenComplete(() => _starting = null));
+
+  static Future<AppContainer> _start() async {
     final config = AppConfig.fromEnvironment();
     validateZoneFeedPath(config.zoneFeedPath);
     final database = await Database.connect(config);
-    await database.runMigrations();
+    try {
+      await database.runMigrations();
+    } on Object {
+      await database.close();
+      rethrow;
+    }
     final jwtService = JwtService(config);
     final authService = AuthService(database: database, config: config);
     final weatherService = WeatherService(

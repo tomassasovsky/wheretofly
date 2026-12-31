@@ -90,6 +90,16 @@ class AppConfig {
     );
   }
 
+  /// Whether [env] opens the routes for accounts, posts and messages.
+  ///
+  /// The published app only shows the map, so in production they are closed
+  /// unless `ACCOUNTS_ENABLED=true`.
+  static bool accountsEnabledIn(Map<String, String> env) {
+    final setting = env['ACCOUNTS_ENABLED']?.trim().toLowerCase() ?? '';
+    if (setting.isNotEmpty) return setting == 'true';
+    return (env['APP_ENV'] ?? env['DART_ENV'])?.toLowerCase() != 'production';
+  }
+
   /// PostgreSQL connection URI (local dev). Ignored when [postgresHost] is set.
   final String databaseUrl;
 
