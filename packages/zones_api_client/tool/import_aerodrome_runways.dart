@@ -18,11 +18,12 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 
-import 'package:http/http.dart' as http;
 import 'package:zones_api_client/src/aip_zone_parser.dart';
 import 'package:zones_api_client/src/geo.dart';
 import 'package:zones_api_client/src/madhel_aerodromes.g.dart';
 import 'package:zones_api_client/src/madhel_zone_mapper.dart';
+
+import 'src/source_client.dart';
 
 /// A runway belongs to the nearest aerodrome, if it passes this close to it.
 const _maxDistanceMeters = 1500.0;
@@ -31,19 +32,6 @@ const _maxDistanceMeters = 1500.0;
 /// direction.
 const _maxGapMeters = 60.0;
 const _maxTurnDegrees = 3.0;
-
-final _overpass = Uri.parse('https://overpass-api.de/api/interpreter');
-
-final _ign = Uri.parse('https://wms.ign.gob.ar/geoserver/ows').replace(
-  queryParameters: {
-    'service': 'WFS',
-    'version': '2.0.0',
-    'request': 'GetFeature',
-    'typeNames': 'ign:lineas_de_transporte_aereo_GB055',
-    'srsName': 'EPSG:4326',
-    'outputFormat': 'application/json',
-  },
-);
 
 /// The two ends of a runway.
 typedef _Runway = (GeoPoint, GeoPoint);
@@ -56,7 +44,15 @@ Future<void> main() async {
         id: (name: zone.name, position: [zone.longitude, zone.latitude]),
   };
 
-  final [osm, ign] = await Future.wait([_osmRunways(), _ignRunways()]);
+  final client = SourceClient();
+  final List<_Runway> osm;
+  final List<_Runway> ign;
+  try {
+    osm = await _osmRunways(client);
+    ign = await _ignRunways(client);
+  } finally {
+    client.close();
+  }
   final positions = {
     for (final MapEntry(key: id, value: aerodrome) in aerodromes.entries)
       id: aerodrome.position,
@@ -186,49 +182,27 @@ Map<String, List<GeoPoint>> _byAerodrome(
   return result;
 }
 
-Future<List<_Runway>> _osmRunways() async {
-  final response = await http.post(
-    _overpass,
-    headers: {'User-Agent': 'zone-import/1.0'},
-    body: {
-      'data': '[out:json][timeout:100];'
-          'area["ISO3166-1"="AR"][admin_level=2]->.a;'
-          'way["aeroway"="runway"](area.a);out geom;',
-    },
-  ).timeout(const Duration(minutes: 2));
-  if (response.statusCode != 200) {
-    throw HttpException('Overpass: HTTP ${response.statusCode}');
-  }
-  final body =
-      jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
-  if (body['remark'] case final Object remark) {
-    throw HttpException('Overpass: $remark');
-  }
-  return _joined([
-    for (final way in (body['elements'] as List).cast<Map<String, dynamic>>())
-      [
-        for (final point
-            in (way['geometry'] as List).cast<Map<String, dynamic>>())
-          [
-            (point['lon'] as num).toDouble(),
-            (point['lat'] as num).toDouble(),
-          ],
-      ],
-  ]);
-}
+Future<List<_Runway>> _osmRunways(SourceClient client) async => _joined([
+      for (final way in await client.overpass(
+        '[out:json][timeout:100];'
+        'area["ISO3166-1"="AR"][admin_level=2]->.a;'
+        'way["aeroway"="runway"](area.a);out geom;',
+      ))
+        [
+          for (final point
+              in (way['geometry'] as List).cast<Map<String, dynamic>>())
+            [
+              (point['lon'] as num).toDouble(),
+              (point['lat'] as num).toDouble(),
+            ],
+        ],
+    ]);
 
-Future<List<_Runway>> _ignRunways() async {
-  final response = await http.get(_ign).timeout(const Duration(minutes: 2));
-  if (response.statusCode != 200) {
-    throw HttpException('IGN: HTTP ${response.statusCode}');
-  }
-  final collection =
-      jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
-  return _joined([
-    for (final feature in collection['features'] as List)
-      ..._lines((feature as Map)['geometry'] as Map<String, dynamic>),
-  ]);
-}
+Future<List<_Runway>> _ignRunways(SourceClient client) async => _joined([
+      for (final feature
+          in await client.ign('lineas_de_transporte_aereo_GB055'))
+        ..._lines(feature['geometry'] as Map<String, dynamic>),
+    ]);
 
 /// The two farthest points of each line, after joining the pieces of a runway.
 /// A runway mapped as an area gives the ends of its diagonal.

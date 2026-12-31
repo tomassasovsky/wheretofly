@@ -1,0 +1,118 @@
+# Refreshes the zone data from its sources and opens a pull request with the
+# changes. It never merges or publishes: a person reads the pull request.
+#
+# On a pull request that touches this file or the scripts, and when started by
+# hand on another branch, it does the same but opens nothing.
+name: Refresh zones
+
+on:
+  schedule:
+    # Mondays, 06:17 in Argentina. The app stops using zones after 28 days, so
+    # one that fails leaves time for three more.
+    - cron: "17 9 * * 1"
+  workflow_dispatch:
+    inputs:
+      accept_drops:
+        description: Accept that many zones disappeared (check first that they are gone)
+        type: boolean
+        default: false
+  pull_request:
+    paths:
+      - .github/workflows/refresh-zones.yml
+      - packages/zones_api_client/tool/**.dart
+
+permissions:
+  contents: read
+
+# One at a time: ANAC and Overpass limit how often an address may ask.
+concurrency:
+  group: refresh-zones
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      BRANCH: automation/zone-refresh
+      REPORT: ${{ github.workspace }}/../zone-report.md
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dart-lang/setup-dart@v1
+
+      - name: Install dependencies
+        working-directory: packages/zones_api_client
+        run: dart pub get
+
+      - name: Refresh the zones
+        working-directory: packages/zones_api_client
+        env:
+          DROPS: ${{ inputs.accept_drops && '--accept-drops' || '' }}
+        run: dart run tool/refresh_zones.dart --report="$REPORT" $DROPS
+
+      - name: Say which sources take connections
+        if: failure()
+        run: |
+          {
+            echo
+            echo "| Source | Connection from this machine |"
+            echo "| --- | --- |"
+            for host in datos.anac.gob.ar ais.anac.gob.ar wms.ign.gob.ar \
+              overpass-api.de s3.amazonaws.com; do
+              if error=$(curl -sS -o /dev/null --head --max-time 30 "https://$host/" 2>&1); then
+                echo "| $host | yes |"
+              else
+                echo "| $host | no: $error |"
+              fi
+            done
+          } >> "$REPORT"
+
+      - name: Show the report
+        if: always()
+        run: if [ -f "$REPORT" ]; then cat "$REPORT" >> "$GITHUB_STEP_SUMMARY"; fi
+
+      - name: Test the package
+        working-directory: packages/zones_api_client
+        run: dart test
+
+      - name: Open or update the pull request
+        if: github.ref_name == github.event.repository.default_branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.event.repository.default_branch }}
+        run: |
+          day=$(date -u +%F)
+          title="chore: refresh the zones ($day)"
+          {
+            cat "$REPORT"
+            echo
+            echo "Before merging:"
+            echo "- select \"Approve workflows to run\" below, to start the CI;"
+            echo "- check that each removed zone is really gone, and that no closed site came back under a new id (\`_closedSites\` in \`import_sites.dart\`);"
+            echo "- do not add commits here: the next run replaces them."
+            echo
+            echo "After merging, rebuild the \`api\` image so the server publishes the new feed."
+          } > "$RUNNER_TEMP/body.md"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$BRANCH"
+          git add -- packages/zones_api_client/lib/src/*.g.dart \
+            packages/zones_api_client/tool/traced_borders.json \
+            feed/zones.geojson backend/data/zones.geojson
+          git commit -m "$title"
+          # This branch belongs to this workflow. Only the last run counts.
+          git push --force origin "$BRANCH"
+
+          number=$(gh pr list --head "$BRANCH" --base "$BASE" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh pr edit "$number" --title "$title" --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh pr create --base "$BASE" --head "$BRANCH" --title "$title" --body-file "$RUNNER_TEMP/body.md" || {
+              echo "The pull request could not be opened. Allow it in Settings > Actions > General > \"Allow GitHub Actions to create and approve pull requests\", or open it by hand from the branch \`$BRANCH\`." >> "$GITHUB_STEP_SUMMARY"
+              exit 1
+            }
+          fi
