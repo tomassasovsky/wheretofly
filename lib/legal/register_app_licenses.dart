@@ -1,7 +1,16 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 
-/// Registers data-source attributions shown in [LicensePage] / [showLicensePage].
+/// Names of the entries added by [registerAppLicenses], in the order in which
+/// the licences page lists them.
+const appLicenseNames = [
+  'Map data',
+  'Flight restriction zones',
+  'Place search',
+  'Weather overlay',
+  'Weather alerts',
+];
+
+/// Registers the credits of the data sources, next to the package licences.
 void registerAppLicenses() {
   LicenseRegistry.addLicense(() async* {
     yield const LicenseEntryWithLineBreaks(
@@ -16,11 +25,12 @@ void registerAppLicenses() {
     );
     yield const LicenseEntryWithLineBreaks(
       <String>['Flight restriction zones'],
-      'Zones combine ANAC MADHEL open data, national park boundaries from\n'
-      'the Instituto Geográfico Nacional (IGN), runways, sites, power lines\n'
-      'and borders from OpenStreetMap (© contributors, ODbL), terrain from\n'
-      'Terrain Tiles (Mapzen), and optional OpenAIP exports, published via\n'
-      'the Dónde Volar API.\n'
+      'Zones combine the ANAC AIP, ANAC MADHEL open data, national park\n'
+      'boundaries and sites from the Instituto Geográfico Nacional (IGN),\n'
+      'runways, sites, power lines and borders from OpenStreetMap\n'
+      '(© contributors, ODbL), terrain from Terrain Tiles (Mapzen), and\n'
+      'optional OpenAIP exports, published via the Dónde Volar API.\n'
+      'https://ais.anac.gob.ar/aip\n'
       'https://www.ign.gob.ar/\n'
       'https://datos.anac.gob.ar/madhel/\n'
       'https://www.openstreetmap.org/copyright\n'

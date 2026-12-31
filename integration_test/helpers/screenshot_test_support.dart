@@ -1,15 +1,16 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:where_to_fly/app/router/app_routes.dart';
 import 'package:where_to_fly/app/router/root_navigator_key.dart';
+import 'package:where_to_fly/l10n/gen/app_localizations.dart';
 import 'package:where_to_fly/map/cubit/map_cubit.dart';
 import 'package:where_to_fly/map/cubit/map_search_cubit.dart';
 import 'package:where_to_fly/map/view/map_page.dart';
+import 'package:where_to_fly/ui/ui.dart';
 
 /// Pumps frames for [duration] without `pumpAndSettle`
 /// (map tiles never settle).
@@ -113,16 +114,17 @@ Future<void> openMapScreen(WidgetTester tester) async {
   );
 }
 
+/// The wind switch is in the legend panel.
+Future<void> openMapLegend(WidgetTester tester) async {
+  final context = _mapBlocContext(tester);
+  final legend = find.bySemanticsLabel(AppLocalizations.of(context).mapLegend);
+  await tester.tap(legend.first);
+  await pumpFor(tester, const Duration(milliseconds: 500));
+}
+
 Future<void> popTopRoute(WidgetTester tester) async {
-  final back = find.byType(BackButton);
-  if (back.evaluate().isNotEmpty) {
-    await tester.tap(back);
-    return;
-  }
-  final arrow = find.byIcon(Icons.arrow_back);
-  if (arrow.evaluate().isNotEmpty) {
-    await tester.tap(arrow);
-  }
+  final back = find.byType(AppBackButton);
+  if (back.evaluate().isNotEmpty) await tester.tap(back);
 }
 
 Future<void> dismissModalBottomSheet(WidgetTester tester) async {

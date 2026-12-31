@@ -138,3 +138,16 @@ extension ZoneCategoryL10n on ZoneCategory {
     }
   }
 }
+
+extension FlightModalityShortL10n on FlightModality {
+  /// Label for one line with the whole flight.
+  String l10nShort(AppLocalizations l10n) {
+    return switch (this) {
+      FlightModality.vlos => 'VLOS',
+      FlightModality.evlos => 'EVLOS',
+      FlightModality.bvlosFpv => l10n.modBvlos,
+      FlightModality.night => l10n.modNight,
+      FlightModality.overPeople => l10n.modOverPeople,
+    };
+  }
+}

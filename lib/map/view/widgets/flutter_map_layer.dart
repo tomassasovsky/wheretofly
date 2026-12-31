@@ -1,18 +1,19 @@
 import 'dart:async';
 import 'dart:math' show Point;
 
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:where_to_fly/map/cubit/map_cubit.dart';
 import 'package:where_to_fly/map/map_camera_controller.dart';
 import 'package:where_to_fly/map/map_config.dart';
 import 'package:where_to_fly/map/map_initializer.dart';
-import 'package:where_to_fly/map/map_layout.dart';
 import 'package:where_to_fly/map/map_theme.dart';
 import 'package:where_to_fly/map/map_visible_bounds.dart';
-import 'package:where_to_fly/map/map_zone_flutter_map_markers.dart';
+import 'package:where_to_fly/map/map_zone_overlay_builder.dart';
 import 'package:where_to_fly/map/map_zoom_limits.dart';
+import 'package:where_to_fly/map/view/widgets/map_pin.dart';
+import 'package:where_to_fly/map/view/widgets/map_zone_layer.dart';
 import 'package:where_to_fly/map/wind/open_meteo_wind_tile_provider.dart';
 import 'package:where_to_fly/map/wind_map_config.dart';
 
@@ -24,8 +25,8 @@ class FlutterMapLayer extends StatefulWidget {
     required this.state,
     required this.onTap,
     required this.padding,
-    this.onCameraIdle,
-    this.onCameraMove,
+    this.onBasemapAvailable,
+    this.basemapReset,
     this.showWindLayer = false,
     super.key,
   });
@@ -39,8 +40,13 @@ class FlutterMapLayer extends StatefulWidget {
   final MapState state;
   final ValueChanged<LatLng> onTap;
   final EdgeInsets padding;
-  final VoidCallback? onCameraIdle;
-  final VoidCallback? onCameraMove;
+
+  /// Called with false when the basemap tiles stop loading, and with true when
+  /// one loads again.
+  final ValueChanged<bool>? onBasemapAvailable;
+
+  /// Loads the basemap tiles again on each event.
+  final Stream<void>? basemapReset;
 
   /// When true, draws Open-Meteo gust tiles on the map.
   final bool showWindLayer;
@@ -78,6 +84,11 @@ class _FlutterMapLayerState extends State<FlutterMapLayer>
   MapVisibleBounds? _visibleBounds;
   var _tileUrlTemplate = '';
   var _initialTilesPrimed = false;
+  var _basemapErrors = 0;
+  var _basemapFailed = false;
+
+  /// One missing tile is normal. This many in a row mean no connection.
+  static const _basemapErrorLimit = 4;
 
   /// After the user enables wind once, keep the [TileLayer] mounted and toggle
   /// opacity. Unmounting clears flutter_map tile state and the layer often
@@ -104,7 +115,6 @@ class _FlutterMapLayerState extends State<FlutterMapLayer>
   @override
   void didUpdateWidget(FlutterMapLayer oldWidget) {
     super.didUpdateWidget(oldWidget);
-    widget.controller.setPadding(widget.padding);
     final template = MapConfig.tileUrlTemplateFor(widget.brightness);
     if (template != _tileUrlTemplate) {
       setState(() => _tileUrlTemplate = template);
@@ -218,13 +228,25 @@ class _FlutterMapLayerState extends State<FlutterMapLayer>
     );
   }
 
-  void _onPositionChanged(MapCamera camera, bool hasGesture) {
-    _syncCameraState();
-    if (hasGesture) {
-      widget.onCameraMove?.call();
-    } else {
-      widget.onCameraIdle?.call();
+  void _onBasemapTileError() {
+    _basemapErrors++;
+    if (_basemapFailed || _basemapErrors < _basemapErrorLimit) return;
+    _setBasemapFailed(failed: true);
+  }
+
+  Widget _basemapTileBuilder(BuildContext _, Widget tile, TileImage image) {
+    if (image.imageInfo != null && !image.loadError) {
+      _basemapErrors = 0;
+      if (_basemapFailed) _setBasemapFailed(failed: false);
     }
+    return tile;
+  }
+
+  void _setBasemapFailed({required bool failed}) {
+    _basemapFailed = failed;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) widget.onBasemapAvailable?.call(!failed);
+    });
   }
 
   @override
@@ -246,7 +268,7 @@ class _FlutterMapLayerState extends State<FlutterMapLayer>
             options: MapOptions(
               interactionOptions: MapConfig.interactionOptions,
               minZoom: effectiveMinZoom,
-              backgroundColor: Colors.transparent,
+              backgroundColor: placeholder.withValues(alpha: 0),
               maxZoom: 18,
               initialCenter: MapInitializer.argentinaCenter,
               initialZoom: effectiveMinZoom,
@@ -255,7 +277,7 @@ class _FlutterMapLayerState extends State<FlutterMapLayer>
                 bounds: MapInitializer.argentinaBounds,
               ),
               onTap: (_, point) => widget.onTap(point),
-              onPositionChanged: _onPositionChanged,
+              onPositionChanged: (_, __) => _syncCameraState(),
             ),
             children: [
               if (!FlutterMapLayer.debugSkipNetworkTiles)
@@ -263,6 +285,11 @@ class _FlutterMapLayerState extends State<FlutterMapLayer>
                   urlTemplate: _tileUrlTemplate,
                   tms: MapConfig.tilesUseTmsRows,
                   userAgentPackageName: MapConfig.tileUserAgentPackageName,
+                  evictErrorTileStrategy:
+                      EvictErrorTileStrategy.notVisibleRespectMargin,
+                  reset: widget.basemapReset,
+                  tileBuilder: _basemapTileBuilder,
+                  errorTileCallback: (_, __, ___) => _onBasemapTileError(),
                 ),
               if (WindMapConfig.enabled && _windLayerRetained)
                 _WindGustTileLayer(
@@ -270,55 +297,35 @@ class _FlutterMapLayerState extends State<FlutterMapLayer>
                   tileProvider: _windTileProvider,
                   reset: _windLayerReset.stream,
                 ),
-              ..._buildZoneLayers(),
-              const _BasemapAttribution(),
+              MapZoneLayer(
+                styles: MapZoneOverlayBuilder.circles(
+                  widget.state,
+                  visibleBounds: _visibleBounds,
+                  zoom: _zoom,
+                  isDark: widget.brightness == Brightness.dark,
+                ),
+              ),
+              if (MapZoneOverlayBuilder.selectedPoint(widget.state)
+                  case final point?)
+                MarkerLayer(
+                  markers: [
+                    Marker(
+                      point: point,
+                      width: MapPin.width,
+                      height: MapPin.height,
+                      // The dot at the bottom of the pin is the point.
+                      alignment: const Alignment(0, -0.85),
+                      child: IgnorePointer(
+                        child: MapPin(
+                          status: widget.state.assessment?.status,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
             ],
           );
         },
-      ),
-    );
-  }
-
-  /// Zone overlays: exact polygons (drawn first, beneath) and true-meter
-  /// circles for point-only zones, plus the selection marker.
-  List<Widget> _buildZoneLayers() {
-    final layers = MapZoneFlutterMapMarkers.build(
-      state: widget.state,
-      visibleBounds: _visibleBounds,
-      zoom: _zoom,
-      isDark: widget.brightness == Brightness.dark,
-      brightness: widget.brightness,
-    );
-    return [
-      if (layers.polygons.isNotEmpty)
-        PolygonLayer(
-          polygons: layers.polygons,
-        ),
-      CircleLayer(circles: layers.circles),
-    ];
-  }
-}
-
-/// Credit for the basemap provider, above the bottom config bar.
-class _BasemapAttribution extends StatelessWidget {
-  const _BasemapAttribution();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Align(
-      alignment: Alignment.bottomLeft,
-      child: Padding(
-        padding: EdgeInsets.only(
-          left: 14,
-          bottom: MapLayout.configBarStackHeight(context) + 4,
-        ),
-        child: Text(
-          MapConfig.attribution,
-          style: theme.textTheme.labelSmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
       ),
     );
   }

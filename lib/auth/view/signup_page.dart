@@ -1,8 +1,11 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:where_to_fly/auth/auth_cubit.dart';
 import 'package:where_to_fly/auth/auth_navigation.dart';
+import 'package:where_to_fly/auth/view/auth_form.dart';
 import 'package:where_to_fly/l10n/gen/app_localizations.dart';
+import 'package:where_to_fly/ui/ui.dart';
 
 /// Account registration screen.
 class SignUpPage extends StatefulWidget {
@@ -34,69 +37,70 @@ class _SignUpPageState extends State<SignUpPage> {
     navigateAfterAuthentication(context);
   }
 
+  void _submit() => unawaited(
+        context.read<AuthCubit>().signUp(
+              email: _emailController.text.trim(),
+              password: _passwordController.text,
+              handle: _handleController.text.trim(),
+              displayName: _displayNameController.text.trim(),
+            ),
+      );
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.authSignUpTitle)),
-      body: BlocConsumer<AuthCubit, AuthState>(
-        listenWhen: (previous, current) =>
-            current.isAuthenticated && !previous.isAuthenticated,
-        listener: (context, state) => _navigateAway(),
-        builder: (context, state) {
-          return ListView(
-            padding: const EdgeInsets.all(20),
-            children: [
-              TextField(
-                controller: _emailController,
-                keyboardType: TextInputType.emailAddress,
-                decoration: InputDecoration(labelText: l10n.authEmail),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _passwordController,
-                obscureText: true,
-                decoration: InputDecoration(labelText: l10n.authPassword),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _handleController,
-                decoration: InputDecoration(labelText: l10n.authHandle),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _displayNameController,
-                decoration: InputDecoration(labelText: l10n.authDisplayName),
-              ),
-              if (state.errorMessage != null) ...[
-                const SizedBox(height: 12),
-                Text(
-                  state.errorMessage!,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
-                ),
-              ],
-              const SizedBox(height: 20),
-              FilledButton(
-                onPressed: state.isLoading || state.isAuthenticated
-                    ? null
-                    : () => context.read<AuthCubit>().signUp(
-                          email: _emailController.text.trim(),
-                          password: _passwordController.text,
-                          handle: _handleController.text.trim(),
-                          displayName: _displayNameController.text.trim(),
-                        ),
-                child: state.isLoading
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : Text(l10n.authSignUpTitle),
-              ),
-            ],
-          );
-        },
-      ),
+    return BlocConsumer<AuthCubit, AuthState>(
+      listenWhen: (previous, current) =>
+          current.isAuthenticated && !previous.isAuthenticated,
+      listener: (context, state) => _navigateAway(),
+      builder: (context, state) {
+        final canSubmit = !state.isLoading && !state.isAuthenticated;
+        return AuthForm(
+          title: l10n.authSignUpTitle,
+          error: switch (state.errorMessage) {
+            null => null,
+            'auth_signup_failed' => l10n.authSignUpFailed,
+            final message => message,
+          },
+          submitLabel: l10n.authSignUpTitle,
+          loading: state.isLoading,
+          onSubmit: canSubmit ? _submit : null,
+          fields: [
+            AppTextField(
+              controller: _emailController,
+              label: l10n.authEmail,
+              keyboardType: TextInputType.emailAddress,
+              textInputAction: TextInputAction.next,
+              autocorrect: false,
+              autofillHints: const [AutofillHints.email],
+            ),
+            AppTextField(
+              controller: _passwordController,
+              label: l10n.authPassword,
+              obscureText: true,
+              autocorrect: false,
+              textInputAction: TextInputAction.next,
+              autofillHints: const [AutofillHints.newPassword],
+            ),
+            AppTextField(
+              controller: _handleController,
+              label: l10n.authHandle,
+              autocorrect: false,
+              textInputAction: TextInputAction.next,
+              autofillHints: const [AutofillHints.newUsername],
+              prefix: Text('@', style: context.text.body),
+            ),
+            AppTextField(
+              controller: _displayNameController,
+              label: l10n.authDisplayName,
+              textCapitalization: TextCapitalization.words,
+              textInputAction: TextInputAction.done,
+              autofillHints: const [AutofillHints.name],
+              onSubmitted: canSubmit ? (_) => _submit() : null,
+            ),
+          ],
+        );
+      },
     );
   }
 }

@@ -1,9 +1,11 @@
+import 'dart:async';
+
 import 'package:auth_repository/auth_repository.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:messaging_repository/messaging_repository.dart';
 import 'package:where_to_fly/l10n/gen/app_localizations.dart';
 import 'package:where_to_fly/messaging/cubit/chat_cubit.dart';
+import 'package:where_to_fly/ui/ui.dart';
 
 /// Single thread chat view with message bubbles.
 class ChatPage extends StatefulWidget {
@@ -57,138 +59,116 @@ class _ChatView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: Column(
-        children: [
-          Expanded(
-            child: BlocBuilder<ChatCubit, ChatState>(
-              builder: (context, state) {
-                if (state.status == ChatStatus.loading &&
-                    state.messages.isEmpty) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-                if (state.status == ChatStatus.error &&
-                    state.messages.isEmpty) {
-                  return Center(
-                    child: Text(
-                      state.errorMessage == 'chat_load_failed'
-                          ? l10n.chatLoadFailed
-                          : (state.errorMessage ?? l10n.chatLoadFailed),
-                    ),
-                  );
-                }
-                if (state.messages.isEmpty) {
-                  return Center(child: Text(l10n.chatEmpty));
-                }
-                return ListView.builder(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 16,
-                  ),
-                  itemCount: state.messages.length,
-                  itemBuilder: (context, index) {
-                    final message = state.messages[index];
-                    final isMine = message.senderId == state.currentUserId;
-                    return Align(
-                      alignment:
-                          isMine ? Alignment.centerRight : Alignment.centerLeft,
-                      child: Container(
-                        margin: const EdgeInsets.only(bottom: 8),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 10,
-                        ),
-                        constraints: BoxConstraints(
-                          maxWidth: MediaQuery.sizeOf(context).width * 0.75,
-                        ),
-                        decoration: BoxDecoration(
-                          color: isMine
-                              ? theme.colorScheme.primary
-                              : theme.colorScheme.surfaceContainerHighest,
-                          borderRadius: BorderRadius.only(
-                            topLeft: const Radius.circular(18),
-                            topRight: const Radius.circular(18),
-                            bottomLeft: Radius.circular(isMine ? 18 : 4),
-                            bottomRight: Radius.circular(isMine ? 4 : 18),
-                          ),
-                        ),
-                        child: Text(
-                          message.body,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: isMine
-                                ? theme.colorScheme.onPrimary
-                                : theme.colorScheme.onSurface,
-                          ),
-                        ),
-                      ),
-                    );
-                  },
-                );
-              },
+    return CupertinoPageScaffold(
+      backgroundColor: context.palette.background,
+      navigationBar: AppNavigationBar(title: title),
+      child: BlocConsumer<ChatCubit, ChatState>(
+        listenWhen: (previous, current) =>
+            previous.status == ChatStatus.sending &&
+            current.status == ChatStatus.loaded,
+        listener: (context, state) {
+          if (state.errorMessage == null) {
+            controller.clear();
+            return;
+          }
+          // The text stays in the field to try again.
+          context.showToast(l10n.chatSendFailed, tone: AppTone.critical);
+        },
+        builder: (context, state) => Column(
+          children: [
+            Expanded(child: _messages(context, state)),
+            AppComposer(
+              controller: controller,
+              placeholder: l10n.chatInputHint,
+              sendLabel: l10n.send,
+              sending: state.status == ChatStatus.sending,
+              onSend: () => unawaited(
+                context.read<ChatCubit>().send(controller.text),
+              ),
             ),
-          ),
-          BlocBuilder<ChatCubit, ChatState>(
-            builder: (context, state) {
-              return Material(
-                elevation: 8,
-                child: SafeArea(
-                  top: false,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: TextField(
-                            controller: controller,
-                            textInputAction: TextInputAction.send,
-                            minLines: 1,
-                            maxLines: 4,
-                            decoration: InputDecoration(
-                              hintText: l10n.chatInputHint,
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(24),
-                              ),
-                              contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 10,
-                              ),
-                            ),
-                            onSubmitted: state.status == ChatStatus.sending
-                                ? null
-                                : (_) => _send(context),
-                          ),
-                        ),
-                        IconButton(
-                          onPressed: state.status == ChatStatus.sending
-                              ? null
-                              : () => _send(context),
-                          icon: state.status == ChatStatus.sending
-                              ? const SizedBox(
-                                  width: 20,
-                                  height: 20,
-                                  child:
-                                      CircularProgressIndicator(strokeWidth: 2),
-                                )
-                              : const Icon(Icons.send),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              );
-            },
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
-  Future<void> _send(BuildContext context) async {
-    final text = controller.text;
-    controller.clear();
-    await context.read<ChatCubit>().send(text);
+  Widget _messages(BuildContext context, ChatState state) {
+    final l10n = AppLocalizations.of(context);
+    if (state.messages.isEmpty) {
+      return switch (state.status) {
+        ChatStatus.error => AppStateView(
+            icon: CupertinoIcons.wifi_slash,
+            title: l10n.chatLoadFailed,
+            actionLabel: l10n.retry,
+            onAction: () => unawaited(context.read<ChatCubit>().load()),
+          ),
+        ChatStatus.initial || ChatStatus.loading => const AppLoadingView(),
+        _ => AppStateView(
+            icon: CupertinoIcons.chat_bubble_2,
+            title: l10n.chatEmpty,
+          ),
+      };
+    }
+    final messages = state.messages.reversed.toList();
+    return LayoutBuilder(
+      builder: (context, constraints) => ListView.builder(
+        // Starts at the newest message, at the bottom.
+        reverse: true,
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.sm,
+          MediaQuery.paddingOf(context).top + AppSpacing.md,
+          AppSpacing.sm,
+          AppSpacing.sm,
+        ),
+        itemCount: messages.length,
+        itemBuilder: (context, index) => _Bubble(
+          text: messages[index].body,
+          isMine: messages[index].senderId == state.currentUserId,
+          maxWidth: constraints.maxWidth * 0.78,
+        ),
+      ),
+    );
+  }
+}
+
+class _Bubble extends StatelessWidget {
+  const _Bubble({
+    required this.text,
+    required this.isMine,
+    required this.maxWidth,
+  });
+
+  final String text;
+  final bool isMine;
+  final double maxWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    const round = Radius.circular(20);
+    const corner = Radius.circular(6);
+    return Align(
+      alignment: isMine ? Alignment.centerRight : Alignment.centerLeft,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+        constraints: BoxConstraints(maxWidth: maxWidth),
+        decoration: BoxDecoration(
+          color: isMine ? palette.ink : palette.surface,
+          borderRadius: BorderRadius.only(
+            topLeft: round,
+            topRight: round,
+            bottomLeft: isMine ? round : corner,
+            bottomRight: isMine ? corner : round,
+          ),
+        ),
+        child: Text(
+          text,
+          style: context.text.body.copyWith(
+            color: isMine ? palette.onInk : palette.ink,
+          ),
+        ),
+      ),
+    );
   }
 }

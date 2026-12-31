@@ -37,7 +37,7 @@ void main() {
       isA<MapSearchState>()
           .having((s) => s.focusPoint?.latitude, 'lat', -34.608)
           .having(
-            (s) => s.resolvedAddressLabel,
+            (s) => s.placeLabel,
             'label',
             'Plaza de Mayo, Buenos Aires',
           ),

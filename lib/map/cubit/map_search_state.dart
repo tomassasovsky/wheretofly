@@ -9,7 +9,7 @@ class MapSearchState extends Equatable {
     this.results = const [],
     this.searchError,
     this.locating = false,
-    this.resolvedAddressLabel,
+    this.placeLabel,
     this.focusPoint,
     this.locationFailure,
     this.outsideArgentina = false,
@@ -22,8 +22,9 @@ class MapSearchState extends Equatable {
   final GeocodingFailure? searchError;
   final bool locating;
 
-  /// Label to show in the search field after reverse geocode or pick.
-  final String? resolvedAddressLabel;
+  /// Name of the selected point, from a search result or a reverse lookup.
+  /// Null while it is unknown.
+  final String? placeLabel;
 
   /// When set, the map should move here and then call
   /// [MapSearchCubit.clearFocusPoint].
@@ -39,8 +40,8 @@ class MapSearchState extends Equatable {
     GeocodingFailure? searchError,
     bool clearSearchError = false,
     bool? locating,
-    String? resolvedAddressLabel,
-    bool clearResolvedLabel = false,
+    String? placeLabel,
+    bool clearPlaceLabel = false,
     LatLng? focusPoint,
     bool clearFocusPoint = false,
     LocationFailure? locationFailure,
@@ -54,9 +55,7 @@ class MapSearchState extends Equatable {
       results: results ?? this.results,
       searchError: clearSearchError ? null : (searchError ?? this.searchError),
       locating: locating ?? this.locating,
-      resolvedAddressLabel: clearResolvedLabel
-          ? null
-          : (resolvedAddressLabel ?? this.resolvedAddressLabel),
+      placeLabel: clearPlaceLabel ? null : (placeLabel ?? this.placeLabel),
       focusPoint: clearFocusPoint ? null : (focusPoint ?? this.focusPoint),
       locationFailure: clearLocationFailure
           ? null
@@ -73,7 +72,7 @@ class MapSearchState extends Equatable {
         results,
         searchError,
         locating,
-        resolvedAddressLabel,
+        placeLabel,
         focusPoint,
         locationFailure,
         outsideArgentina,

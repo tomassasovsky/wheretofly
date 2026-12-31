@@ -11,6 +11,8 @@ class MapState extends Equatable {
     this.zonesAreOutdated = false,
     this.selectedPoint,
     this.assessment,
+    this.heightAdvice,
+    this.focusedZone,
   });
 
   /// The permission level the user has selected they hold.
@@ -37,6 +39,31 @@ class MapState extends Equatable {
   /// The assessment for [selectedPoint] under [permission]/[modality] (if any).
   final FlightAssessment? assessment;
 
+  /// The lower band in which the answer is better (if any).
+  final HeightAdvice? heightAdvice;
+
+  /// The zone the user picked in the answer, highlighted on the map (if any).
+  final FlyZone? focusedZone;
+
+  /// This state with a new answer for [selectedPoint].
+  MapState withAssessment(
+    FlightAssessment assessment, {
+    required HeightAdvice? heightAdvice,
+  }) {
+    return MapState(
+      permission: permission,
+      modality: modality,
+      altitudeRange: altitudeRange,
+      zones: zones,
+      zonesDate: zonesDate,
+      zonesAreOutdated: zonesAreOutdated,
+      selectedPoint: selectedPoint,
+      assessment: assessment,
+      heightAdvice: heightAdvice,
+      focusedZone: focusedZone,
+    );
+  }
+
   MapState copyWith({
     PermissionLevel? permission,
     FlightModality? modality,
@@ -45,7 +72,8 @@ class MapState extends Equatable {
     DateTime? zonesDate,
     bool? zonesAreOutdated,
     LatLng? selectedPoint,
-    FlightAssessment? assessment,
+    FlyZone? focusedZone,
+    bool clearFocusedZone = false,
     bool clearSelection = false,
   }) {
     return MapState(
@@ -57,7 +85,11 @@ class MapState extends Equatable {
       zonesAreOutdated: zonesAreOutdated ?? this.zonesAreOutdated,
       selectedPoint:
           clearSelection ? null : (selectedPoint ?? this.selectedPoint),
-      assessment: clearSelection ? null : (assessment ?? this.assessment),
+      assessment: clearSelection ? null : assessment,
+      heightAdvice: clearSelection ? null : heightAdvice,
+      focusedZone: clearSelection || clearFocusedZone
+          ? null
+          : (focusedZone ?? this.focusedZone),
     );
   }
 
@@ -71,5 +103,7 @@ class MapState extends Equatable {
         zonesAreOutdated,
         selectedPoint,
         assessment,
+        heightAdvice,
+        focusedZone,
       ];
 }

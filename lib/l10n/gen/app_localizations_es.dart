@@ -15,20 +15,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get yourPermission => 'Tu permiso';
 
   @override
-  String get tapHint =>
-      'Tocá un punto del mapa para ver si podés volar. Datos orientativos — verificá siempre con ANAC antes de operar.';
-
-  @override
   String get permissionsAndResources => 'Permisos y recursos';
 
   @override
-  String get verdictAllowed => 'Podés volar aquí';
+  String get verdictAllowed => 'Podés volar acá';
 
   @override
   String get verdictAllowedWithPermission => 'Podés volar con tu permiso';
 
   @override
-  String get verdictNotAllowed => 'No podés volar aquí';
+  String get verdictNotAllowed => 'No podés volar acá';
 
   @override
   String get verdictUncertain => 'No estamos seguros';
@@ -52,19 +48,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get socialVerdictUnavailable => 'Veredicto no disponible';
 
   @override
-  String permissionConsidered(Object label, Object category) {
-    return 'Permiso considerado: $label ($category)';
-  }
+  String get coversZone => 'Tu permiso cubre esta zona';
 
   @override
-  String get noZones =>
-      'No hay zonas restringidas registradas en este punto. Aplican las reglas generales de la Categoría Abierta: VLOS, de día, hasta 122 m y lejos de personas.';
-
-  @override
-  String get coversZone => '✓ Tu permiso cubre esta zona';
-
-  @override
-  String get notCoversZone => '✗ Tu permiso no cubre esta zona';
+  String get notCoversZone => 'Tu permiso no cubre esta zona';
 
   @override
   String get howToRequest => 'Cómo solicitar permiso';
@@ -77,7 +64,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get resourcesIntro =>
-      'Cómo solicitar cada nivel de permiso en Argentina. Los enlaces abren páginas oficiales de ANAC y del Estado. Esta guía es orientativa: la fuente válida es ANAC.';
+      'Cómo solicitar cada permiso en Argentina. La fuente válida es ANAC.';
 
   @override
   String get locateMe => 'Usar mi ubicación';
@@ -112,13 +99,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get searchNoResults => 'No se encontraron resultados.';
 
   @override
-  String get searchNetworkError => 'No se pudo buscar. Revisá tu conexión.';
-
-  @override
   String get language => 'Idioma';
 
   @override
-  String get languageSystem => 'Predeterminado del sistema';
+  String get languageSystem => 'Sistema';
 
   @override
   String get languageSpanish => 'Español';
@@ -157,9 +141,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String modalityRequires(Object modality, Object category) {
     return '$modality requiere $category.';
   }
-
-  @override
-  String get tapToCheck => 'Tocá el mapa para consultar un punto';
 
   @override
   String get done => 'Listo';
@@ -251,7 +232,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Vuelo sobre personas o aglomeraciones. Requiere autorización operacional (Categoría Específica).';
 
   @override
-  String get zcControlled => 'Espacio aéreo controlado (CTR)';
+  String get zcControlled => 'Espacio aéreo controlado';
 
   @override
   String get zcProhibited => 'Zona prohibida';
@@ -282,7 +263,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get resSpecSummary =>
-      'Para volar en espacio aéreo controlado o áreas restringidas necesitás un permiso caso por caso: coordinación con la torre (ATC), con la Administración de Parques Nacionales o con la autoridad de la instalación.';
+      'Para volar en espacio aéreo controlado, cerca de un aeródromo o helipuerto, o en un área restringida necesitás un permiso caso por caso, aunque tengas autorización comercial.';
 
   @override
   String get r1Title => 'Marco normativo de drones (ANAC)';
@@ -331,7 +312,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get r7Desc =>
-      'Coordinación con la dependencia de control de tránsito aéreo del aeropuerto involucrado.';
+      'Coordinación con el control de tránsito aéreo del aeropuerto.';
 
   @override
   String get r8Title => 'Áreas naturales protegidas (APN)';
@@ -348,25 +329,15 @@ class AppLocalizationsEs extends AppLocalizations {
       'Consultá avisos a aviadores y la publicación de información aeronáutica antes de cada vuelo.';
 
   @override
-  String get plannedAltitude => 'Altitud prevista (AGL)';
+  String get plannedAltitude => 'Altitud prevista';
 
   @override
   String get plannedAltitudeHintOpen =>
-      'Configurá despegue (suele ser 0 m) hasta tu altura máxima. La Categoría Abierta suele ser hasta 122 m AGL. Se incluyen espacios en la subida.';
+      'La Categoría Abierta llega hasta 122 m. También cuentan las zonas que cruzás al subir.';
 
   @override
   String get plannedAltitudeHintExtended =>
-      'Configurá despegue hasta altura máxima. Por encima de 122 m necesitás Categoría Específica de ANAC o permiso escrito con tu techo.';
-
-  @override
-  String altitudeRangeMeters(String min, String max) {
-    return '$min–$max m AGL';
-  }
-
-  @override
-  String altitudeRangeConsidered(String min, String max) {
-    return 'Altitud considerada: $min–$max m AGL';
-  }
+      'Por encima de 122 m necesitás una autorización de Categoría Específica de ANAC, o un permiso escrito que indique tu altitud máxima.';
 
   @override
   String altitudeMeters(String meters) {
@@ -374,69 +345,54 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String altitudeConsidered(String meters) {
-    return 'Altitud considerada: $meters m AGL';
-  }
-
-  @override
-  String get zoneVerticalUnknown =>
-      'Activo a todas las altitudes (límites verticales desconocidos)';
+  String get zoneVerticalUnknown => 'Se considera activa a toda altitud.';
 
   @override
   String zoneVerticalRangeAgl(Object lower, Object upper) {
-    return '$lower–$upper m AGL';
+    return '$lower–$upper m sobre el terreno';
   }
 
   @override
   String zoneVerticalFloorAgl(Object lower) {
-    return 'Piso: $lower m AGL';
+    return 'Desde $lower m sobre el terreno';
   }
 
   @override
   String zoneVerticalCeilingAgl(Object upper) {
-    return 'Techo: $upper m AGL';
+    return 'Hasta $upper m sobre el terreno';
   }
 
   @override
   String zoneVerticalFloorMsl(Object lower) {
-    return 'Piso: $lower m MSL (aprox.)';
+    return 'Desde unos $lower m sobre el nivel del mar';
   }
 
   @override
   String zoneVerticalCeilingMsl(Object upper) {
-    return 'Techo: $upper m MSL (aprox.)';
+    return 'Hasta unos $upper m sobre el nivel del mar';
   }
 
   @override
-  String get zonesSkippedByAltitude => 'No activas a tu altitud (referencia)';
-
-  @override
-  String get zoneSkippedAltitude => 'Inactiva a tu altitud prevista';
+  String get zonesSkippedByAltitude => 'Zonas fuera de tu altitud';
 
   @override
   String get mslGroundElevationDisclaimer =>
-      'Los límites en MSL asumen suelo a nivel del mar cerca. En montaña, las comprobaciones verticales pueden ser aproximadas.';
-
-  @override
-  String minimumFlightRequirement(Object label, Object category) {
-    return 'Requisito mínimo: $label ($category)';
-  }
+      'Las alturas sobre el nivel del mar se comparan como si el suelo estuviera al nivel del mar. En la montaña el resultado puede ser incorrecto; consultá la AIP.';
 
   @override
   String get flightNotPossibleHere =>
-      'No es posible volar aquí con ninguna autorización estándar.';
+      'Ninguna autorización habitual permite volar acá.';
 
   @override
   String get controlledAirspaceCoordination =>
-      'Espacio aéreo controlado cerca — coordiná con ATC antes de volar. Tu autorización no reemplaza el clearance de torre.';
+      'Coordiná con ATC antes de volar. Tu autorización no reemplaza la de la torre.';
 
   @override
   String get permCommercialConfigHint =>
-      'Autorización nacional ANAC de Categoría Específica. No reemplaza coordinación con ATC ni permisos locales.';
+      'Categoría Específica. No reemplaza el permiso de ATC ni el del lugar.';
 
   @override
-  String get permSpecialConfigHint =>
-      'Ya tenés aprobación caso por caso para este lugar (ATC, APN, instalación).';
+  String get permSpecialConfigHint => 'Ya tenés aprobación para este lugar.';
 
   @override
   String get authLoginTitle => 'Iniciar sesión';
@@ -476,10 +432,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get authContinueWithoutAccount => 'Continuar sin cuenta';
 
   @override
-  String get splashLoading => 'Comprobando tu sesión…';
-
-  @override
-  String get weatherAdvisoryTitle => 'Alerta meteorológica';
+  String get splashLoading => 'Cargando zonas…';
 
   @override
   String weatherWind(Object speed, Object gust) {
@@ -488,7 +441,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get weatherDisclaimer =>
-      'Solo orientativo — responsabilidad del piloto según RAAC 100.';
+      'Solo orientativo. La responsabilidad es del piloto según la RAAC 100.';
 
   @override
   String get weatherReasonSmnAlert => 'Alerta meteorológica activa (SMN)';
@@ -497,19 +450,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get weatherReasonWindHigh => 'Viento demasiado fuerte para volar';
 
   @override
-  String get weatherReasonWindElevated => 'Viento elevado para drones ligeros';
+  String get weatherReasonWindElevated => 'Viento fuerte para drones livianos';
 
   @override
-  String get weatherReasonWindModerate => 'Precaución por viento moderado';
+  String get weatherReasonWindModerate => 'Precaución: viento moderado';
 
   @override
   String get weatherReasonFavorable => 'Condiciones favorables';
-
-  @override
-  String get mapLayerZones => 'Zonas';
-
-  @override
-  String get mapLayerWind => 'Viento';
 
   @override
   String get mapWindOverlayToggle => 'Mostrar ráfagas de viento';
@@ -518,21 +465,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get mapWindLegendTitle => 'Ráfagas de viento (10 m)';
 
   @override
-  String get mapWindLegendUnit => 'm/s';
-
-  @override
-  String get openMeteoAttribution => '© Open-Meteo · DWD ICON';
-
-  @override
   String get weatherLoading => 'Cargando clima…';
 
   @override
-  String get weatherRequiresAuth =>
-      'Iniciá sesión para ver el clima en este punto.';
-
-  @override
   String get weatherFetchFailed =>
-      'Clima no disponible. La verificación de zona sigue vigente.';
+      'La respuesta sobre las zonas sigue valiendo.';
 
   @override
   String get weatherNetworkTimeout =>
@@ -544,7 +481,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get weatherUpstreamUnavailable =>
-      'El servicio de clima no responde. La verificación de zona sigue vigente.';
+      'El servicio de clima no responde. La respuesta sobre las zonas sigue valiendo.';
 
   @override
   String zoneFeedStale(DateTime date) {
@@ -562,7 +499,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get weatherAlertsTitle => 'Alertas meteorológicas';
 
   @override
-  String get weatherAlertSave => 'Alertarme aquí';
+  String get weatherAlertSave => 'Alertarme acá';
 
   @override
   String get weatherAlertSaved => 'Alerta meteorológica guardada.';
@@ -579,11 +516,8 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get socialFeedTitle => 'Comunidad';
-
-  @override
   String get socialFeedEmpty =>
-      'Todavía no hay reels. Seguí pilotos para ver sus fotos y videos de consultas de vuelo.';
+      'Seguí a otros pilotos para ver sus consultas acá.';
 
   @override
   String get socialCreatePostMediaHint =>
@@ -603,11 +537,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get socialCreatePostTitle => 'Compartir consulta';
 
   @override
-  String get socialCreatePostHint =>
-      'Agregá un comentario para tus seguidores (opcional).';
-
-  @override
-  String get socialCaptionLabel => 'Comentario';
+  String get socialCaptionLabel => 'Comentario (opcional)';
 
   @override
   String get socialPublish => 'Publicar';
@@ -646,9 +576,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get navFeed => 'Inicio';
 
   @override
-  String get navExplore => 'Explorar';
-
-  @override
   String get navMap => 'Mapa';
 
   @override
@@ -658,16 +585,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get navProfile => 'Perfil';
 
   @override
-  String get exploreSearchHint => 'Buscar pilotos por @usuario';
-
-  @override
-  String get exploreShortcuts => 'Accesos directos';
-
-  @override
   String get exploreResourcesSubtitle => 'Permisos, guías y enlaces oficiales';
-
-  @override
-  String get exploreMapSubtitle => 'Consultá dónde podés volar';
 
   @override
   String get messagesRequiresAuth => 'Iniciá sesión para ver tus mensajes.';
@@ -677,7 +595,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get messagesEmptySubtitle =>
-      'Los mensajes directos con otros pilotos aparecerán aquí.';
+      'Los mensajes con otros pilotos aparecen acá.';
 
   @override
   String get messagesLoadFailed => 'No se pudieron cargar tus mensajes.';
@@ -724,17 +642,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get socialFlyCheckMissing => 'Faltan datos de la consulta de vuelo.';
 
   @override
-  String get socialReelBadge => 'REEL';
-
-  @override
   String get socialReelRetryVideo => 'Reintentar video';
 
   @override
   String get flightDataSourcesTitle => 'De dónde salen los datos';
-
-  @override
-  String get flightDataSourcesIntro =>
-      'Esta app te ayuda a explorar dónde podés volar según la normativa argentina de drones. Combina datos públicos, zonas curadas y el nivel de permiso que elijas. Solo orientativo: confirmá siempre con ANAC, NOTAM y el AIP oficial antes de operar.';
 
   @override
   String get flightDataSourcesHowWeDecideTitle =>
@@ -742,95 +653,558 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get flightDataSourcesHowWeDecideBody =>
-      'Al tocar el mapa, verificamos si algún círculo de restricción cubre ese punto y si tu nivel de permiso y modalidad de vuelo (recreativo, comercial, etc.) están permitidos. Las reglas de altitud y VLOS de la Res. ANAC 550/2025 y el RAAC 100 se resumen en el veredicto.';
+      'Cuando tocás el mapa, vemos qué zonas contienen ese punto a la altitud prevista, y si tu permiso y tu modalidad de vuelo están permitidos en cada una. Las reglas de altitud y alcance visual son de la Resolución ANAC 550/2025 y la RAAC 100.';
 
   @override
   String get flightDataSourcesPermissionsTitle => 'Tu permiso y modalidad';
 
   @override
   String get flightDataSourcesPermissionsBody =>
-      'Las categorías de permiso (categoría abierta recreativa, categoría específica, operador certificado, etc.) siguen el marco de ANAC (Res. 550/2025 y RAAC 100). Las elegís en la app; no se descargan de una API gubernamental. En Permisos y recursos está cómo obtener cada autorización.';
+      'El permiso lo elegís en la app; no se verifica con ningún registro. Las categorías siguen la Resolución ANAC 550/2025 y la RAAC 100.';
 
   @override
-  String get flightDataSourcesZonesTitle => 'Zonas de restricción en el mapa';
+  String get flightDataSourcesZonesTitle => 'Zonas de restricción';
 
   @override
   String get flightDataSourcesZoneMadhelTitle => 'ANAC MADHEL';
 
   @override
   String get flightDataSourcesZoneMadhelBody =>
-      'Aeródromos y helipuertos del conjunto abierto MADHEL (ANAC). Se muestran como círculos de protección alrededor de las coordenadas publicadas. La app también guarda una copia empaquetada para uso sin conexión.';
+      'Aeródromos y helipuertos. La zona de un aeródromo se mide desde las cabeceras de sus pistas; si no se conocen, desde la posición publicada.';
 
   @override
   String get flightDataSourcesZoneOpenAipTitle => 'OpenAIP';
 
   @override
   String get flightDataSourcesZoneOpenAipBody =>
-      'Espacio aéreo mantenido por la comunidad (áreas controladas, restricciones, TMA, etc.) de OpenAIP, fusionado en el servidor cuando está configurado. Los espacios aéreos se dibujan con su contorno publicado.';
+      'Espacio aéreo mantenido por la comunidad, con su contorno publicado.';
 
   @override
-  String get flightDataSourcesZoneCuratedTitle => 'Parques y zonas curadas';
+  String get flightDataSourcesZoneCuratedTitle =>
+      'Sitios de gobierno e infraestructura';
 
   @override
   String get flightDataSourcesZoneCuratedBody =>
-      'Los límites de parques y reservas nacionales son del Instituto Geográfico Nacional (IGN). Los sitios de gobierno y la infraestructura crítica son círculos aproximados del proyecto.';
-
-  @override
-  String get flightDataSourcesZoneFeedTitle => 'Feed de zonas de Dónde Volar';
+      'Contornos y posiciones del IGN y de OpenStreetMap, y algunos medidos en imágenes satelitales. Los sitios con posición y sin contorno se muestran como un círculo.';
 
   @override
   String get flightDataSourcesZoneFeedBody =>
-      'El backend fusiona MADHEL, OpenAIP y fuentes curadas en un feed GeoJSON publicado. La app descarga actualizaciones por API cuando hay red y usa la última copia en caché o empaquetada si no.';
-
-  @override
-  String get flightDataSourcesSearchTitle => 'Búsqueda de lugares';
-
-  @override
-  String get flightDataSourcesSearchBody =>
-      'La búsqueda de ciudad o dirección pasa por la API de Dónde Volar, que consulta un Photon autoalojado con datos de OpenStreetMap (índice Argentina). Contiene datos © colaboradores OSM bajo ODbL.';
-
-  @override
-  String get flightDataSourcesWeatherTitle => 'Advisory meteorológico';
-
-  @override
-  String get flightDataSourcesWeatherBody =>
-      'Viento y temperatura en el punto tocado provienen de Open-Meteo (DWD ICON). Las alertas cortas activas usan el feed CAP RSS del SMN. El clima no cambia la geometría de zonas; solo agrega una capa de aviso.';
+      'Nuestro servidor une estas fuentes. La app las descarga cuando hay conexión y, si no, usa la última copia guardada.';
 
   @override
   String get flightDataSourcesWeatherOpenMeteoTitle => 'Open-Meteo';
 
   @override
   String get flightDataSourcesWeatherOpenMeteoBody =>
-      'Ráfagas horarias y campos relacionados para la capa de viento y la tarjeta de consulta.';
+      'Viento y ráfagas (modelo DWD ICON).';
 
   @override
-  String get flightDataSourcesWeatherSmnTitle =>
-      'SMN (Servicio Meteorológico Nacional)';
+  String get flightDataSourcesWeatherSmnTitle => 'SMN';
 
   @override
   String get flightDataSourcesWeatherSmnBody =>
-      'Alertas meteorológicas oficiales de Argentina (CAP RSS) cuando hay un aviso activo en la zona.';
+      'Alertas meteorológicas oficiales.';
 
   @override
   String get flightDataSourcesDisclaimer =>
-      'Los límites de zona son círculos simplificados y pueden estar incompletos o desactualizados. ANAC, operadores de aeródromo, NOTAM y el AIP oficial son la fuente autoritativa. No operes basándote solo en esta app.';
+      'Las zonas pueden estar incompletas o desactualizadas. Faltan los corredores de helicópteros de Buenos Aires, el corredor Sarmiento de Córdoba y los edificios públicos que no están en OpenStreetMap. ANAC, los aeródromos, los NOTAM y la AIP son las fuentes válidas.';
 
   @override
   String get flightDataSourcesSettingsSubtitle =>
       'Zonas, marco de permisos, búsqueda y clima';
 
   @override
-  String get flightDataSourcesOpenLink => 'Abrir sitio oficial';
-
-  @override
   String get flightDataSourcesMapLink => '¿De dónde salen estos datos?';
-
-  @override
-  String get flightDataSourcesResourcesLink => 'Cómo armamos el mapa';
 
   @override
   String get privacyPolicy => 'Política de privacidad';
 
   @override
   String get privacyPolicySubtitle => 'Cómo manejamos tus datos';
+
+  @override
+  String get goToMap => 'Ir al mapa';
+
+  @override
+  String get close => 'Cerrar';
+
+  @override
+  String get back => 'Volver';
+
+  @override
+  String get retry => 'Reintentar';
+
+  @override
+  String get send => 'Enviar';
+
+  @override
+  String get remove => 'Quitar';
+
+  @override
+  String listAnd(String first, String last) {
+    return '$first y $last';
+  }
+
+  @override
+  String reasonInsideZone(String zone) {
+    return 'Está dentro de $zone, que tu permiso no cubre.';
+  }
+
+  @override
+  String reasonInsideZoneMore(String zone, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count zonas',
+      one: '1 zona',
+    );
+    return 'Está dentro de $zone y $_temp0 más que tu permiso no cubre.';
+  }
+
+  @override
+  String reasonClosedZone(String category, String zone) {
+    return '$category: $zone. Ningún permiso habitual la cubre.';
+  }
+
+  @override
+  String reasonHeight(int min, int max, String zone) {
+    return 'Con $min–$max m entrás en esta zona: $zone.';
+  }
+
+  @override
+  String get reasonNoZones =>
+      'No hay zonas restringidas registradas en este punto.';
+
+  @override
+  String reasonClearBelow(int max, String zone) {
+    return 'No hay zonas registradas hasta $max m. Más arriba entrás en esta: $zone.';
+  }
+
+  @override
+  String get reasonCovered => 'Tu permiso cubre todas las zonas de este punto.';
+
+  @override
+  String get reasonCoveredAtc =>
+      'Tu permiso cubre todas las zonas de este punto. Coordiná con ATC antes de volar.';
+
+  @override
+  String reasonDataOld(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Los datos de zonas son del $dateString. Consultá la AIP y los NOTAM antes de volar.';
+  }
+
+  @override
+  String get reasonDataOldUnknown =>
+      'No sabemos de cuándo son los datos de zonas. Consultá la AIP y los NOTAM antes de volar.';
+
+  @override
+  String withThisFlight(String place) {
+    return '$place, con este vuelo';
+  }
+
+  @override
+  String heightAdviceAllowed(int max) {
+    return 'Hasta $max m podés volar';
+  }
+
+  @override
+  String heightAdviceCovered(int max) {
+    return 'Hasta $max m tu permiso cubre el vuelo';
+  }
+
+  @override
+  String heightAdviceBody(String zone, int max) {
+    return '$zone: empieza a $max m sobre el terreno.';
+  }
+
+  @override
+  String heightAdviceAction(int min, int max) {
+    return 'Cambiar mi vuelo a $min–$max m';
+  }
+
+  @override
+  String answerChangesAt(int max, String zone) {
+    return 'La respuesta cambia a $max m, donde empieza esta zona: $zone.';
+  }
+
+  @override
+  String get whoCanAuthorise => 'Quién puede autorizarlo';
+
+  @override
+  String get authorityAtc => 'el control de tránsito aéreo (ATC)';
+
+  @override
+  String get authorityParks => 'la Administración de Parques Nacionales';
+
+  @override
+  String get authorityAerodrome => 'el jefe del aeródromo';
+
+  @override
+  String get authorityHeliport => 'el titular de cada helipuerto';
+
+  @override
+  String get authorityFacility => 'la autoridad de la instalación';
+
+  @override
+  String get authorityArea => 'la autoridad a cargo de la zona';
+
+  @override
+  String minimumPermit(String label) {
+    return 'Requisito mínimo: $label.';
+  }
+
+  @override
+  String get commercialNotEnough =>
+      'Una autorización comercial sola no alcanza.';
+
+  @override
+  String zonesHere(int count) {
+    return 'Zonas en este punto ($count)';
+  }
+
+  @override
+  String zoneRadius(String km) {
+    return '$km km de radio';
+  }
+
+  @override
+  String zoneNameCtr(String name) {
+    return 'Zona de control $name';
+  }
+
+  @override
+  String zoneNameTma(String name) {
+    return 'Área terminal $name';
+  }
+
+  @override
+  String zoneNameAtz(String name) {
+    return 'Zona de tránsito $name';
+  }
+
+  @override
+  String zoneNameHeliport(String name) {
+    return 'Helipuerto $name';
+  }
+
+  @override
+  String heliportsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count helipuertos',
+      one: '1 helipuerto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String heliportNearest(String km) {
+    return 'el más cercano a $km km';
+  }
+
+  @override
+  String get showOnMap => 'Ver en el mapa';
+
+  @override
+  String get backToAnswer => 'Volver a la respuesta';
+
+  @override
+  String zoneOfficialName(String name) {
+    return 'Nombre oficial: $name';
+  }
+
+  @override
+  String get coordinates => 'Coordenadas';
+
+  @override
+  String zoneDataDate(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Datos de zonas del $dateString';
+  }
+
+  @override
+  String get zoneDataDateUnknown => 'Datos de zonas sin fecha conocida';
+
+  @override
+  String staleTitle(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Datos del $dateString: desactualizados';
+  }
+
+  @override
+  String get staleTitleUnknown => 'Datos sin fecha conocida';
+
+  @override
+  String get guidanceOnly =>
+      'Datos orientativos. Verificá siempre con ANAC antes de volar.';
+
+  @override
+  String get beforeTakeOff => 'Antes de despegar';
+
+  @override
+  String get mapPromptTitle => '¿Puedo volar acá?';
+
+  @override
+  String get mapPromptBody => 'Tocá el mapa o buscá un lugar.';
+
+  @override
+  String get checkMyLocation => 'Consultar mi ubicación';
+
+  @override
+  String get locating => 'Buscando tu ubicación…';
+
+  @override
+  String get flightSetup => 'Tu vuelo';
+
+  @override
+  String get seeZonesAndPermits => 'Ver zonas y permisos';
+
+  @override
+  String get seeDetails => 'Ver detalles';
+
+  @override
+  String get hideDetails => 'Ocultar detalles';
+
+  @override
+  String get locationDeniedTitle => 'No podemos ver tu ubicación';
+
+  @override
+  String get locationDeniedBody =>
+      'Activá el permiso de ubicación en los ajustes del teléfono, o tocá un punto del mapa.';
+
+  @override
+  String get openPhoneSettings => 'Abrir ajustes del teléfono';
+
+  @override
+  String get mapLegend => 'Referencias del mapa';
+
+  @override
+  String get legendRestricted => 'Zona restringida, aeródromo o helipuerto';
+
+  @override
+  String get zoomIn => 'Acercar';
+
+  @override
+  String get zoomOut => 'Alejar';
+
+  @override
+  String get clearSearch => 'Borrar búsqueda';
+
+  @override
+  String get basemapUnavailableTitle => 'El fondo del mapa no carga.';
+
+  @override
+  String get basemapUnavailableBody =>
+      'Las zonas y las respuestas siguen funcionando con los datos guardados.';
+
+  @override
+  String windLegendMax(int max) {
+    return '$max m/s o más';
+  }
+
+  @override
+  String altitudeAboveGround(int min, int max) {
+    return '$min–$max m sobre el terreno';
+  }
+
+  @override
+  String get lowestAltitude => 'Altitud mínima';
+
+  @override
+  String get highestAltitude => 'Altitud máxima';
+
+  @override
+  String lockedRequires(String category) {
+    return 'Requiere: $category';
+  }
+
+  @override
+  String get searching => 'Buscando…';
+
+  @override
+  String get searchFailedTitle => 'No se pudo buscar';
+
+  @override
+  String get searchFailedBody =>
+      'Revisá tu conexión. El mapa sigue funcionando: podés tocar un punto.';
+
+  @override
+  String get searchNoResultsBody =>
+      'Revisá cómo está escrito, o tocá el punto en el mapa.';
+
+  @override
+  String get settingsSectionApp => 'App';
+
+  @override
+  String get settingsSectionData => 'Datos y normas';
+
+  @override
+  String get settingsSectionAbout => 'Acerca de';
+
+  @override
+  String dataFreshness(DateTime date, int days) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Zonas actualizadas el $dateString. Pasados $days días sin actualizar, la app responde «No estamos seguros».';
+  }
+
+  @override
+  String dataFreshnessOld(DateTime date, int days) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Zonas actualizadas el $dateString, hace más de $days días. Hasta que se actualicen, la app responde «No estamos seguros» donde no encuentra restricciones.';
+  }
+
+  @override
+  String get dataFreshnessUnknown =>
+      'No sabemos cuándo se actualizaron las zonas. La app responde «No estamos seguros» donde no encuentra restricciones.';
+
+  @override
+  String get otherPermits => 'Otros permisos';
+
+  @override
+  String get allPermits => 'Permisos';
+
+  @override
+  String get flightDataSourcesZoneAipTitle => 'ANAC AIP';
+
+  @override
+  String get flightDataSourcesZoneAipBody =>
+      'Zonas de control, prohibidas y restringidas, con su contorno publicado. Algunos tramos por calles, vías y costa están simplificados. Las superficies de aproximación las calcula el proyecto con las pistas y el terreno.';
+
+  @override
+  String get flightDataSourcesZoneParksTitle => 'Parques nacionales';
+
+  @override
+  String get flightDataSourcesZoneParksBody =>
+      'Límites del Instituto Geográfico Nacional (IGN).';
+
+  @override
+  String get flightDataSourcesOtherTitle => 'Clima y búsqueda';
+
+  @override
+  String get flightDataSourcesOsmTitle => 'OpenStreetMap';
+
+  @override
+  String get flightDataSourcesOsmBody =>
+      'Sitios, líneas eléctricas, pistas y límites de las zonas, y búsqueda de ciudades y direcciones. Datos © colaboradores de OpenStreetMap, con licencia ODbL.';
+
+  @override
+  String get appName => 'Dónde Volar';
+
+  @override
+  String get authSignUpFailed =>
+      'No se pudo crear la cuenta. Revisá tus datos y la conexión.';
+
+  @override
+  String get weatherAlertSaveFailed => 'No se pudo guardar la alerta.';
+
+  @override
+  String get weatherAlertsFailed =>
+      'No se pudieron actualizar tus alertas meteorológicas.';
+
+  @override
+  String get findPilots => 'Buscar pilotos';
+
+  @override
+  String get openProfile => 'Ver perfil';
+
+  @override
+  String get exploreEmptyBody =>
+      'Escribí el usuario exacto para abrir el perfil.';
+
+  @override
+  String commentsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count comentarios',
+      one: '1 comentario',
+      zero: 'Sin comentarios',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get socialFeedEmptyTitle => 'Todavía no hay publicaciones';
+
+  @override
+  String get socialCreatePostFailed => 'No se pudo publicar. Intentá de nuevo.';
+
+  @override
+  String get socialFollowFailed =>
+      'No se pudo enviar la solicitud. Intentá de nuevo.';
+
+  @override
+  String get socialCommentFailed =>
+      'No se pudo enviar el comentario. Intentá de nuevo.';
+
+  @override
+  String get chatSendFailed =>
+      'No se pudo enviar el mensaje. Intentá de nuevo.';
+
+  @override
+  String get photoUnavailable => 'Foto no disponible';
+
+  @override
+  String get videoUnavailable => 'Video no disponible';
+
+  @override
+  String get selectedPoint => 'Punto elegido';
+
+  @override
+  String reasonNoZonesAtHeight(int min, int max) {
+    return 'No hay zonas restringidas registradas en este punto entre $min y $max m.';
+  }
+
+  @override
+  String get authorityAnac => 'ANAC';
+
+  @override
+  String get zoneNameUnnamed => 'Zona sin nombre';
+
+  @override
+  String get reasonUnknownHeight =>
+      'Algunas zonas empiezan a una altura sobre el nivel del mar que no se puede comparar con exactitud con la tuya.';
+
+  @override
+  String altitudeBand(int min, int max) {
+    return '$min–$max m';
+  }
+
+  @override
+  String get weatherUnavailable => 'Clima no disponible';
+
+  @override
+  String weatherWindOnly(String speed) {
+    return 'Viento $speed m/s';
+  }
+
+  @override
+  String get generalRules =>
+      'Reglas generales: volá de día, con el dron a la vista, a menos de 122 m y lejos de las personas.';
+
+  @override
+  String get licenseMapData => 'Datos del mapa';
+
+  @override
+  String get licenseZones => 'Zonas de restricción de vuelo';
+
+  @override
+  String get licensePlaceSearch => 'Búsqueda de lugares';
+
+  @override
+  String get licenseWeatherOverlay => 'Capa de viento';
+
+  @override
+  String get licenseWeatherAlerts => 'Alertas meteorológicas';
 }

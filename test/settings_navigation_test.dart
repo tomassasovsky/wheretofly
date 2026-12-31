@@ -77,7 +77,7 @@ void main() {
 
     await pumpRouterFrames(tester, frames: 5);
 
-    await tester.pageBack();
+    await tester.tap(find.bySemanticsLabel('Back'));
     await pumpRouterFrames(tester, frames: 5);
 
     expect(router.state.uri.path, const MapTabRoute().location);

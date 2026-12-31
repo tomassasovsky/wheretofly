@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:where_to_fly/auth/auth_navigation.dart';
@@ -17,20 +17,17 @@ void main() {
       routes: [
         GoRoute(
           path: '/map',
-          builder: (context, state) =>
-              const Scaffold(body: Center(child: Text('Map'))),
+          builder: (context, state) => const Center(child: Text('Map')),
         ),
         GoRoute(
           path: '/auth/login',
-          builder: (context, state) => const Scaffold(
-            body: Center(child: Text('Login')),
-          ),
+          builder: (context, state) => const Center(child: Text('Login')),
         ),
       ],
     );
 
     await tester.pumpWidget(
-      MaterialApp.router(routerConfig: router),
+      CupertinoApp.router(routerConfig: router),
     );
     await tester.pump();
 

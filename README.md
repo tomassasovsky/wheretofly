@@ -1,6 +1,6 @@
 # where_to_fly.ar — Dónde Volar 🇦🇷🚁
 
-[![Flutter](https://img.shields.io/badge/Flutter-3.6+-02569B?logo=flutter)](https://flutter.dev)
+[![Flutter](https://img.shields.io/badge/Flutter-3.47+-02569B?logo=flutter)](https://flutter.dev)
 [![Dart](https://img.shields.io/badge/Dart-3.6+-0175C2?logo=dart)](https://dart.dev)
 
 ![where_to_fly — Know where you can and can't fly your drone across Argentina](where_to_fly-portfolio-cover.png)
@@ -33,7 +33,7 @@ Tap anywhere on the map and the app tells you whether you may fly there for your
 ### App experience
 
 - **Bilingual (EN / ES)** — UI via Flutter `gen-l10n`; regulatory text stays in Spanish to match ANAC terminology.
-- **Light & dark themes** — Material 3, persisted; map style follows appearance.
+- **Light & dark themes** — Cupertino and custom components (`lib/ui/`), persisted; map style follows appearance.
 - **Layered monorepo** — VGV-style packages under `packages/`, Bloc + GoRouter in `lib/`.
 
 ## Architecture
@@ -88,10 +88,10 @@ The basemap is **Argenmap** from the Instituto Geográfico Nacional (IGN): `mapa
 
 ### Wind field (Open-Meteo)
 
-Off by default: `map-tiles.open-meteo.com` no longer resolves. Build with `--dart-define=WIND_MAP_ENABLED=true` to show the **wind** FAB; the wind and store screenshot tests in `integration_test/` need that flag too. Android/desktop decode `.om` tiles in-app (WASM in `assets/om/`, GPL-2.0-only). iOS and other targets fetch PNG tiles from the backend at `GET /v1/wind/tiles/{z}/{x}/{y}.png` (same API host as weather). Optional dev server: `dart run tooling/om_tile_server/bin/server.dart` with `--dart-define=WIND_TILE_BASE_URL=http://127.0.0.1:8765`.
+Off by default: `map-tiles.open-meteo.com` no longer resolves. Build with `--dart-define=WIND_MAP_ENABLED=true` to show the **wind** switch in the map legend; the wind and store screenshot tests in `integration_test/` need that flag too. Android/desktop decode `.om` tiles in-app (WASM in `assets/om/`, GPL-2.0-only). iOS and other targets fetch PNG tiles from the backend at `GET /v1/wind/tiles/{z}/{x}/{y}.png` (same API host as weather). Optional dev server: `dart run tooling/om_tile_server/bin/server.dart` with `--dart-define=WIND_TILE_BASE_URL=http://127.0.0.1:8765`.
 
 ```bash
-flutter run --dart-define=WIND_MAP_ENABLED=true   # show the wind FAB
+flutter run --dart-define=WIND_MAP_ENABLED=true   # show the wind switch in the map legend
 ```
 
 ### Platform permissions

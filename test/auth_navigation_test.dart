@@ -1,5 +1,5 @@
 import 'package:auth_repository/auth_repository.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -10,6 +10,7 @@ import 'package:where_to_fly/auth/auth_navigation.dart';
 import 'package:where_to_fly/auth/view/login_page.dart';
 import 'package:where_to_fly/auth/view/signup_page.dart';
 import 'package:where_to_fly/l10n/gen/app_localizations.dart';
+import 'package:where_to_fly/l10n/localizations_delegates.dart';
 
 import 'helpers/app_mode_test_helper.dart';
 
@@ -26,18 +27,15 @@ const _demoSession = AuthSession(
 List<RouteBase> _authTestRoutes() => [
       GoRoute(
         path: '/map',
-        builder: (context, state) =>
-            const Scaffold(body: Center(child: Text('Map tab'))),
+        builder: (context, state) => const Center(child: Text('Map tab')),
       ),
       GoRoute(
         path: '/feed',
-        builder: (context, state) =>
-            const Scaffold(body: Center(child: Text('Feed tab'))),
+        builder: (context, state) => const Center(child: Text('Feed tab')),
       ),
       GoRoute(
         path: '/messages',
-        builder: (context, state) =>
-            const Scaffold(body: Center(child: Text('Messages tab'))),
+        builder: (context, state) => const Center(child: Text('Messages tab')),
       ),
       GoRoute(
         path: '/auth/login',
@@ -73,8 +71,8 @@ void main() {
     await tester.pumpWidget(
       BlocProvider.value(
         value: authCubit,
-        child: MaterialApp.router(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+        child: CupertinoApp.router(
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           routerConfig: router,
         ),
