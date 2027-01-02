@@ -188,4 +188,7 @@ Protected areas and AIP zones are drawn with their outline. In the feed each zon
 
 ## License
 
-See repository license files. Open-Meteo wind WASM assets under `assets/om/` are GPL-2.0-only.
+The code is under the [MIT licence](LICENSE), with these exceptions:
+
+- The Open-Meteo wind modules in `assets/om/` are under [GPL-2.0-only](LICENSES/GPL-2.0-only.txt).
+- The zone data in `feed/` and `backend/data/` contains OpenStreetMap data, under the [ODbL](https://www.openstreetmap.org/copyright). The other sources are listed above and in the app's licences page.
